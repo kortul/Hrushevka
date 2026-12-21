@@ -16,11 +16,18 @@
 
 **Проверка модели:** текущий файл OpenPlan3D содержит 30 сегментов стен, 8 дверей, 4 окна, 6 значков розеток и 4 значка выключателей. Программа распознала только одну комнату площадью 21,03 м²; это не площадь всей квартиры. Модель нужно завершить и проверить перед расчётами.
 
+## Видеоразбор: от эскиза к 3D CAD
+
+В отдельном руководстве разобран ролик архитектора о работе с ChatGPT и FreeCAD: от фотографий ручных эскизов и проверки 2D-планов до редактируемой 3D-модели и архива версий. Выделены ошибки, которые автор обнаружил сам, и практическая адаптация для обмеров квартиры, кухни и мебели.
+
+[Открыть разбор и рабочий процесс «Эскиз → CAD»](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/ai/sketch-to-cad-workflow.md).
+
 ## Как использовать ИИ в ремонте
 
 В проект добавлен рабочий регламент для ChatGPT, Codex, Claude Code и других помощников: анализ планов и обмеров, исследование материалов, расчёты, сравнение смет, подготовка заданий подрядчикам и обновление базы. Отдельно сохранён навык Prompt Improver — он помогает формулировать задачу без лишних технических ограничений.
 
 - [Как использовать ИИ в проекте ремонта](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/AI_WORKFLOW.md)
+- [Видеоразбор: от эскиза к CAD-модели](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/ai/sketch-to-cad-workflow.md)
 - [Навык Prompt Improver](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/ai/skills/prompt-improver/SKILL.md)
 - [Обязательные инструкции AI-агентам](https://github.com/kortul/Hrushevka/blob/main/AGENTS.md)
 
@@ -126,6 +133,12 @@
 - [Шаблоны обмеров, материалов, смет и предложений](https://github.com/kortul/Hrushevka/tree/main/Renovation_DB/templates)
 - [Материалы электрики](https://github.com/kortul/Hrushevka/tree/main/Electric)
 - [Обмеры OpenPlan3D](https://github.com/kortul/Hrushevka/tree/main/Plan_Measure)
+
+## Источники по ИИ и CAD
+
+- [Видео: от ручного наброска до эскизного проекта](https://www.youtube.com/watch?v=8FbbvlpjFDo)
+- [FreeCAD — возможности и форматы](https://www.freecad.org/features/)
+- [FreeCAD — BIM Workbench](https://github.com/FreeCAD/FreeCAD-documentation/blob/main/wiki/BIM_Workbench.md)
 
 ## Источники по кухне
 

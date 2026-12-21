@@ -260,6 +260,115 @@
       ],
       "requires_site_inspection": true,
       "approved_for_purchase": false
+    },
+    {
+      "id": "AI-SKETCH-CAD-001",
+      "title": "Рабочий процесс ИИ: от эскиза к проверяемой CAD-модели",
+      "category": [
+        "ai",
+        "cad",
+        "planning",
+        "3d-modeling",
+        "renovation"
+      ],
+      "path": "../knowledge/ai/sketch-to-cad-workflow.md",
+      "status": "needs_check",
+      "scope": "Планировка существующей квартиры, моделирование мебели и подготовка эскизных чертежей",
+      "summary": "Из видео архитектора извлечён процесс: исходные эскизы и контекст → итерационная проверка 2D-планов → редактируемая CAD-модель → визуальная и геометрическая проверка → комплект документов и архив версий. Для Hrushevka подход адаптирован к обмерам OpenPlan3D и проектированию интерьера.",
+      "rules": [
+        {
+          "id": "CAD01",
+          "statement": "Сначала согласовать 2D-планировку и замечания по геометрии, проёмам, осям и размещению объектов; только затем строить подробную 3D-модель.",
+          "status": "verified",
+          "sources": [
+            "SRC-VIDEO-ARCH-AI"
+          ]
+        },
+        {
+          "id": "CAD02",
+          "statement": "Проверять нативную редактируемую CAD-модель, а не ограничиваться рендером или картинкой; модель может содержать ошибки даже после нескольких итераций.",
+          "status": "verified",
+          "sources": [
+            "SRC-VIDEO-ARCH-AI"
+          ]
+        },
+        {
+          "id": "CAD03",
+          "statement": "Планы, фасады/развёртки, разрезы и 3D должны быть сверены между собой; автор видео прямо показывает ошибки и недостающие элементы в полученном комплекте.",
+          "status": "verified",
+          "sources": [
+            "SRC-VIDEO-ARCH-AI"
+          ]
+        },
+        {
+          "id": "CAD04",
+          "statement": "Сохранять отдельные версии, исходные материалы, редактируемые файлы, экспорты и README с описанием состава.",
+          "status": "verified",
+          "sources": [
+            "SRC-VIDEO-ARCH-AI"
+          ]
+        },
+        {
+          "id": "CAD05",
+          "statement": "FreeCAD имеет параметрические CAD-возможности и BIM Workbench; официальная документация описывает стены, балки, окна, лестницы, мебель, IFC и 2D-чертежи через TechDraw.",
+          "status": "verified",
+          "sources": [
+            "SRC-FREECAD-OFFICIAL",
+            "SRC-FREECAD-BIM"
+          ]
+        },
+        {
+          "id": "CAD06",
+          "statement": "FreeCAD может быть кандидатом для пилота на одной комнате или кухонном модуле, но его не следует автоматически назначать заменой OpenPlan3D или Maya.",
+          "status": "needs_check",
+          "sources": [
+            "SRC-FREECAD-OFFICIAL",
+            "SRC-FREECAD-BIM"
+          ]
+        },
+        {
+          "id": "CAD07",
+          "statement": "Наличие серверной FreeCAD-среды внутри конкретной сессии ChatGPT, скорость выполнения задач и автоматическая генерация полного комплекта файлов не гарантируются для всех пользователей и задач.",
+          "status": "needs_check",
+          "sources": [
+            "SRC-VIDEO-ARCH-AI"
+          ]
+        },
+        {
+          "id": "CAD08",
+          "statement": "Ранее сохранённая модель OpenPlan3D Hrushevka была неполной и распознавала одну комнату площадью 21,03 м²; перед использованием в CAD нужно сверить актуальную версию модели и ручные замеры.",
+          "status": "needs_check",
+          "sources": []
+        },
+        {
+          "id": "CAD09",
+          "statement": "AI-визуализация и черновая CAD-модель не подтверждают безопасность газа, электрики, несущих конструкций, гидроизоляции или пригодность инженерных решений.",
+          "status": "verified",
+          "sources": [
+            "SRC-VIDEO-ARCH-AI"
+          ]
+        }
+      ],
+      "source_ids": [
+        "SRC-VIDEO-ARCH-AI",
+        "SRC-FREECAD-OFFICIAL",
+        "SRC-FREECAD-BIM",
+        "SRC-FREECAD-DOWNLOAD"
+      ],
+      "tags": [
+        "ChatGPT",
+        "FreeCAD",
+        "OpenPlan3D",
+        "эскиз",
+        "CAD",
+        "BIM",
+        "планировка",
+        "чертежи",
+        "версии",
+        "контроль"
+      ],
+      "requires_site_inspection": true,
+      "approved_for_purchase": false
     }
   ]
 }
