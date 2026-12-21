@@ -723,7 +723,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         dimensionsVisible=!dimensionsVisible;
         dimensionToggle.classList.toggle("is-active",dimensionsVisible);
         dimensionToggle.setAttribute("aria-pressed",String(dimensionsVisible));
-        dimensionToggle.textContent=dimensionsVisible?"Размеры: вкл":"Размеры: выкл";
+        const dimensionLabel=dimensionToggle.querySelector(".dock-label");
+        if(dimensionLabel)dimensionLabel.textContent=dimensionsVisible?"Размеры: вкл":"Размеры";
+        else dimensionToggle.textContent=dimensionsVisible?"Размеры: вкл":"Размеры: выкл";
         updateDimensionVisibility();
       });
     }
