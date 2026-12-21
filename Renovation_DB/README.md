@@ -1,6 +1,7 @@
 # База знаний по ремонту Hrushevka
 
-[**Открыть HTML-справочник сейчас ↗**](https://raw.githack.com/kortul/Hrushevka/main/docs/index.html)  
+[**Открыть 3D-модель квартиры ↗**](https://raw.githack.com/kortul/Hrushevka/main/docs/index.html?mode=asbuilt)  
+[Открыть отдельную базу знаний ремонта](https://raw.githack.com/kortul/Hrushevka/main/docs/database.html) · [Вкладка дизайн-проекта](https://raw.githack.com/kortul/Hrushevka/main/docs/index.html?mode=design)  
 [Официальный адрес GitHub Pages](https://kortul.github.io/Hrushevka/) (после включения Pages в Settings → Pages → Source → GitHub Actions).
 
 Рабочая база проекта: технические инструкции, замеры, материалы, сметы, предложения подрядчиков и решения по квартире.
@@ -8,8 +9,11 @@
 ## Содержание
 
 - [PROJECT.md](PROJECT.md) — паспорт квартиры и известные ограничения.
+- [../docs/design/DESIGN_BRIEF.md](../docs/design/DESIGN_BRIEF.md) — отдельное техническое задание для дизайн-проекта Astra и координаты 3D-сцены.
 - [AI_WORKFLOW.md](AI_WORKFLOW.md) — как использовать ИИ для планирования, исследований, расчётов, подрядчиков и ведения базы.
 - [knowledge/ai/sketch-to-cad-workflow.md](knowledge/ai/sketch-to-cad-workflow.md) — анализ видео и процесс перехода от эскиза к проверяемой CAD-модели.
+- [knowledge/modeling/3d-workflow.md](knowledge/modeling/3d-workflow.md) — где вести точную геометрию в OpenPlan3D, FreeCAD BIM и Blender.
+- [knowledge/electric/switches.md](knowledge/electric/switches.md) — фото-референсы старых выключателей и список того, что нужно проверить.
 - [.agents/skills/prompt-improver/SKILL.md](../.agents/skills/prompt-improver/SKILL.md) — правила создания коротких и эффективных промптов.
 - [../AGENTS.md](../AGENTS.md) — краткие правила для AI-агентов, работающих с репозиторием.
 - [knowledge/walls/concrete-painting.md](knowledge/walls/concrete-painting.md) — технология подготовки и покраски бетонных стен.
