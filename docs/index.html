@@ -35,6 +35,10 @@
         <i></i>
         <span class="viewer-outline-tag">ЭСКИЗНАЯ ГЕОМЕТРИЯ</span>
       </div>
+      <nav class="viewer-variant-switch" aria-label="Версия плана">
+        <a class="variant-tab is-active" data-plan-mode="asbuilt" href="?mode=asbuilt" aria-current="page">Как есть</a>
+        <a class="variant-tab" data-plan-mode="design" href="?mode=design">Дизайн <span>3D</span></a>
+      </nav>
       <nav class="viewer-actions" aria-label="Основная навигация">
         <a class="viewer-database-link" href="./database.html"><span aria-hidden="true">▤</span> База знаний</a>
         <button id="themeToggle" class="viewer-theme-toggle" type="button" aria-label="Переключить цветовую тему" aria-pressed="true"><span aria-hidden="true">☼</span><span class="viewer-theme-label">Светлая тема</span></button>
@@ -86,6 +90,13 @@
     </aside>
 
     <div class="model-compass viewer-compass" aria-label="Север сверху"><span>N</span><b>↑</b><small>СЕВЕР</small></div>
+
+    <section class="design-notice" id="designNotice" aria-live="polite" hidden>
+      <span class="viewer-eyebrow">DESIGN / 01</span>
+      <strong>Дизайн-проект ещё не загружен</strong>
+      <p>Эта вкладка предназначена для отдельной 3D-версии от Astra. Обмерная модель «Как есть» сохранена отдельно и не будет перезаписана.</p>
+      <a href="https://github.com/kortul/Hrushevka/blob/main/docs/design/DESIGN_BRIEF.md" target="_blank" rel="noopener">Открыть техническое задание для Astra ↗</a>
+    </section>
 
     <div class="viewer-hint" aria-live="polite">
       <span class="hint-desktop">ЛКМ — вращение <i>·</i> ПКМ — панорамирование <i>·</i> колесо — масштаб</span>
