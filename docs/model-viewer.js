@@ -1,0 +1,182 @@
+import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
+
+(async function initApartmentViewer(){
+  const canvas=document.getElementById("apartmentCanvas");
+  const viewport=document.getElementById("apartmentViewport");
+  const loading=document.getElementById("modelLoading");
+  const errorBox=document.getElementById("modelError");
+  if(!canvas||!viewport)return;
+
+  try{
+    const response=await fetch("./model-data.json",{cache:"no-cache"});
+    if(!response.ok)throw new Error("model-data.json: "+response.status);
+    const data=await response.json();
+
+    const scene=new THREE.Scene();
+    const isDark=()=>document.documentElement.dataset.theme!=="light";
+    const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+    renderer.outputColorSpace=THREE.SRGBColorSpace;
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure=1.08;
+
+    const b=data.bounds;
+    const minX=b.minX*10,maxX=b.maxX*10,minZ=b.minY*10,maxZ=b.maxY*10;
+    const center=new THREE.Vector3((minX+maxX)/2,0,(minZ+maxZ)/2);
+    const width=maxX-minX,depth=maxZ-minZ;
+    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group();
+    scene.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup);
+
+    const wallMaterial=new THREE.MeshStandardMaterial({color:0x9ca99f,roughness:0.88});
+    const partitionMaterial=new THREE.MeshStandardMaterial({color:0x78877d,roughness:0.9});
+    const doorMaterial=new THREE.MeshStandardMaterial({color:0x9b7654,roughness:0.72});
+    const glassMaterial=new THREE.MeshPhysicalMaterial({color:0x75b9d1,roughness:0.18,metalness:0.08,transparent:true,opacity:0.62,transmission:0.12});
+    const frameMaterial=new THREE.MeshStandardMaterial({color:0xd3ddd8,roughness:0.5});
+    const furnitureMaterials={
+      sofa:new THREE.MeshStandardMaterial({color:0x647e79,roughness:0.95}),
+      bathtub:new THREE.MeshStandardMaterial({color:0xd8ded9,roughness:0.34}),
+      sink_b:new THREE.MeshStandardMaterial({color:0x9daea5,roughness:0.62}),
+      toilet:new THREE.MeshStandardMaterial({color:0xe2e6df,roughness:0.32})
+    };
+    scene.add(new THREE.HemisphereLight(0xe9f4ed,0x27342d,2.0));
+    const key=new THREE.DirectionalLight(0xfff0d9,2.1);key.position.set(-4500,9000,5200);scene.add(key);
+    const fill=new THREE.DirectionalLight(0x9ec5d5,0.75);fill.position.set(6000,4200,-6000);scene.add(fill);
+
+    const floorMat=new THREE.MeshStandardMaterial({color:0x4a514b,roughness:0.94});
+    const floor=new THREE.Mesh(new THREE.PlaneGeometry(width+360,depth+360),floorMat);
+    floor.rotation.x=-Math.PI/2;floor.position.set(center.x,-42,center.z);floorGroup.add(floor);
+    const grid=new THREE.GridHelper(Math.max(width,depth)+600,54,0x62766a,0x34433a);
+    grid.position.set(center.x,-34,center.z);floorGroup.add(grid);
+
+    function wallBox(group,x,z,y,along,height,thick,angle,material){
+      if(along<2||height<2||thick<2)return;
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(along,height,thick),material);
+      mesh.position.set(x,y,z);mesh.rotation.y=angle;group.add(mesh);
+    }
+
+    // OpenPlan3D source Y is mirrored for the v0.3 north-up plan; north is -Z in this scene.
+    for(const wall of data.walls){
+      const x1=wall.start.x*10,z1=wall.start.y*10;
+      const dx=(wall.end.x-wall.start.x)*10,dz=(wall.end.y-wall.start.y)*10;
+      const len=Math.hypot(dx,dz);if(len<1)continue;
+      const ux=dx/len,uz=dz/len,angle=-Math.atan2(dz,dx),thick=wall.thicknessCm*10;
+      const height=data.metadata.wallHeightMm;
+      const openings=[];
+      for(const d of data.doors.filter(x=>x.wallId===wall.id)){
+        const c=d.position*len,w=d.widthCm*10;
+        openings.push({u0:Math.max(0,c-w/2),u1:Math.min(len,c+w/2),y0:0,y1:Math.min(height,d.heightCm*10),kind:"door"});
+      }
+      for(const w of data.windows.filter(x=>x.wallId===wall.id)){
+        const c=w.position*len,ww=w.widthCm*10,sill=w.sillHeightCm*10;
+        openings.push({u0:Math.max(0,c-ww/2),u1:Math.min(len,c+ww/2),y0:sill,y1:Math.min(height,sill+w.heightCm*10),kind:"window"});
+      }
+      const uCuts=[0,len],yCuts=[0,height];
+      openings.forEach(o=>{uCuts.push(o.u0,o.u1);yCuts.push(o.y0,o.y1);});
+      const sorted=(arr,max)=>[...new Set(arr.map(v=>Math.max(0,Math.min(v,max)).toFixed(2)))].map(Number).sort((a,b)=>a-b);
+      const us=sorted(uCuts,len),ys=sorted(yCuts,height);
+      for(let i=0;i<us.length-1;i++){
+        for(let j=0;j<ys.length-1;j++){
+          const u0=us[i],u1=us[i+1],y0=ys[j],y1=ys[j+1];
+          if(u1-u0<1||y1-y0<1)continue;
+          const um=(u0+u1)/2,ym=(y0+y1)/2;
+          const hole=openings.some(o=>um>o.u0+0.01&&um<o.u1-0.01&&ym>o.y0+0.01&&ym<o.y1-0.01);
+          if(hole)continue;
+          const mid=(u0+u1)/2;
+          wallBox(wallGroup,x1+ux*mid,z1+uz*mid,(y0+y1)/2,u1-u0,y1-y0,thick,angle,wall.thicknessCm<=5?partitionMaterial:wallMaterial);
+        }
+      }
+      for(const o of openings){
+        const mid=(o.u0+o.u1)/2,px=x1+ux*mid,pz=z1+uz*mid,ow=o.u1-o.u0;
+        if(o.kind==="door"){
+          const leafW=Math.max(ow-55,90),leafH=Math.max(o.y1-35,100);
+          wallBox(doorGroup,px,pz,leafH/2,leafW,leafH,28,angle,doorMaterial);
+        }else{
+          const wh=o.y1-o.y0,frame=34;
+          wallBox(windowGroup,px,pz,(o.y0+o.y1)/2,Math.max(ow-46,40),Math.max(wh-46,40),18,angle,glassMaterial);
+          wallBox(windowGroup,x1+ux*(o.u0+frame/2),z1+uz*(o.u0+frame/2),(o.y0+o.y1)/2,frame,wh,52,angle,frameMaterial);
+          wallBox(windowGroup,x1+ux*(o.u1-frame/2),z1+uz*(o.u1-frame/2),(o.y0+o.y1)/2,frame,wh,52,angle,frameMaterial);
+          wallBox(windowGroup,px,pz,o.y0+frame/2,ow,frame,52,angle,frameMaterial);
+          wallBox(windowGroup,px,pz,o.y1-frame/2,ow,frame,52,angle,frameMaterial);
+        }
+      }
+    }
+
+    for(const item of data.furniture){
+      const w=item.widthCm*10,d=item.depthCm*10,h=item.heightCm*10;
+      const group=new THREE.Group(),mat=furnitureMaterials[item.catalogId]||furnitureMaterials.sink_b;
+      const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);body.position.y=h/2;group.add(body);
+      if(item.catalogId==="sofa"){
+        const back=new THREE.Mesh(new THREE.BoxGeometry(w,Math.min(460,h),Math.min(190,d)),mat);
+        back.position.set(0,h*0.67,-d/2+95);group.add(back);
+      }
+      if(item.catalogId==="bathtub"){
+        const inner=new THREE.Mesh(new THREE.BoxGeometry(Math.max(w-100,100),25,Math.max(d-100,100)),new THREE.MeshStandardMaterial({color:0x90adad,roughness:0.22}));
+        inner.position.y=h-8;group.add(inner);
+      }
+      if(item.catalogId==="sink_b"){
+        const basin=new THREE.Mesh(new THREE.BoxGeometry(w*0.76,55,d*0.72),new THREE.MeshStandardMaterial({color:0xe2e8e2,roughness:0.28}));
+        basin.position.y=h+18;group.add(basin);
+      }
+      if(item.catalogId==="toilet"){
+        const seat=new THREE.Mesh(new THREE.CylinderGeometry(Math.min(w,d)*0.37,Math.min(w,d)*0.4,28,24),new THREE.MeshStandardMaterial({color:0xf0f0e9,roughness:0.25}));
+        seat.position.y=h+12;group.add(seat);
+      }
+      group.position.set(item.position.x*10,0,item.position.y*10);
+      group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
+    }
+
+    const camera=new THREE.PerspectiveCamera(39,1,10,60000);
+    camera.up.set(0,0,-1);
+    let theta=0.72,phi=0.93,radius=Math.max(width,depth)*1.58;
+    const target=new THREE.Vector3(center.x,500,center.z);
+    function placeCamera(){
+      const sin=Math.sin(phi);
+      camera.position.set(target.x+radius*sin*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*sin*Math.cos(theta));
+      camera.lookAt(target);
+    }
+    function resize(){
+      const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
+      renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+    }
+    placeCamera();resize();
+    const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup};
+    document.querySelectorAll("[data-model-layer]").forEach(input=>{
+      input.addEventListener("change",()=>{const group=groups[input.dataset.modelLayer];if(group)group.visible=input.checked;});
+    });
+    let dragging=false,lastX=0,lastY=0;
+    canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+    canvas.addEventListener("pointermove",e=>{
+      if(!dragging)return;
+      const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
+      theta-=dx*0.006;phi=Math.max(0.10,Math.min(1.48,phi+dy*0.005));placeCamera();
+    });
+    const stopDrag=()=>{dragging=false;};
+    canvas.addEventListener("pointerup",stopDrag);canvas.addEventListener("pointercancel",stopDrag);
+    canvas.addEventListener("wheel",e=>{
+      e.preventDefault();radius=Math.max(Math.max(width,depth)*0.6,Math.min(Math.max(width,depth)*3.8,radius*Math.exp(e.deltaY*0.001)));placeCamera();
+    },{passive:false});
+    document.getElementById("modelReset")?.addEventListener("click",()=>{
+      theta=0.72;phi=0.93;radius=Math.max(width,depth)*1.58;target.set(center.x,500,center.z);placeCamera();
+    });
+    document.getElementById("modelTop")?.addEventListener("click",()=>{
+      theta=0;phi=0.09;radius=Math.max(width,depth)*1.48;target.set(center.x,0,center.z);placeCamera();
+    });
+
+    function syncTheme(){
+      const dark=isDark();scene.background=new THREE.Color(dark?0x111a15:0xdfe7e0);
+      floorMat.color.setHex(dark?0x4a514b:0xc9cfc5);
+      wallMaterial.color.setHex(dark?0x9ca99f:0x777e76);
+      partitionMaterial.color.setHex(dark?0x78877d:0x969d94);
+    }
+    syncTheme();window.addEventListener("hrushevka-theme-change",syncTheme);
+    if("ResizeObserver" in window)new ResizeObserver(resize).observe(viewport);
+    else window.addEventListener("resize",resize);
+    function animate(){requestAnimationFrame(animate);renderer.render(scene,camera);}
+    animate();
+    if(loading)loading.hidden=true;
+  }catch(err){
+    console.error("Hrushevka 3D viewer:",err);
+    if(loading)loading.hidden=true;
+    if(errorBox)errorBox.hidden=false;
+  }
+})();

@@ -1,0 +1,533 @@
+{
+  "metadata": {
+    "title": "Hrushevka apartment model",
+    "source": "kortul/Hrushevka / Plan_Measure/plan_21Dec_4pm35min.json",
+    "sourceUpdatedAt": "2026-12-21T13:32:48.536Z",
+    "orientation": "North is up on plan. The source Y-axis is mirrored so north-side windows stay at the top. +X east.",
+    "wallHeightMm": 2500,
+    "wallHeightStatus": "estimate / needs_check: source wall fields are 2350–2400 mm; earlier ceiling measurement was approximately 2500 mm.",
+    "note": "Schematic model for visualization, not a construction drawing."
+  },
+  "bounds": {
+    "minX": -610,
+    "maxX": 200,
+    "minY": -249.15743391184185,
+    "maxY": 300.00000000000006
+  },
+  "walls": [
+    {
+      "id": "8BA63B59-E8F3-4717-BD87-16BB9FC27F94",
+      "start": {
+        "x": -610,
+        "y": -249.15743391184182
+      },
+      "end": {
+        "x": -310,
+        "y": -249.15743391184182
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "C8DD2CF5-FEF3-4067-B6A5-1E9AD56EEC95",
+      "start": {
+        "x": 34.99988399106856,
+        "y": 150
+      },
+      "end": {
+        "x": 70.00000000000001,
+        "y": 150
+      },
+      "thicknessCm": 5
+    },
+    {
+      "id": "00D27F51-3B49-4504-93CF-C74A2FC22C4C",
+      "start": {
+        "x": 70.00000000000001,
+        "y": 150
+      },
+      "end": {
+        "x": 199.16596549833667,
+        "y": 148.84124362561278
+      },
+      "thicknessCm": 5
+    },
+    {
+      "id": "C4F9BD0B-C5F7-491E-9C71-BF5A2D696AAE",
+      "start": {
+        "x": -50,
+        "y": 160
+      },
+      "end": {
+        "x": -50,
+        "y": 65
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "8F9920EC-721D-4371-A7AE-1C1A8F22FAA9",
+      "start": {
+        "x": -310,
+        "y": 160
+      },
+      "end": {
+        "x": -310,
+        "y": -155
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "DB19B179-36A1-4A9E-A06B-42539814D8C9",
+      "start": {
+        "x": -50.53667816431181,
+        "y": -249.15743391184182
+      },
+      "end": {
+        "x": 4.463321835688195,
+        "y": -249.15743391184182
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "A2FFC832-0A3B-46E2-AF88-7D0169679C19",
+      "start": {
+        "x": 4.463321835688191,
+        "y": -249.15743391184182
+      },
+      "end": {
+        "x": 160,
+        "y": -249.15743391184182
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "BE8AAA0E-6E93-4D99-AA67-219D19DF94E4",
+      "start": {
+        "x": 160,
+        "y": -249.15743391184182
+      },
+      "end": {
+        "x": 200,
+        "y": -249.15743391184182
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "07195E80-DAF8-400D-89BD-773644B711DC",
+      "start": {
+        "x": -310,
+        "y": -249.15743391184182
+      },
+      "end": {
+        "x": -50.53667816431184,
+        "y": -249.15743391184182
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "D09F47F3-EF4B-498E-A7B9-3909954832D3",
+      "start": {
+        "x": -50,
+        "y": 65
+      },
+      "end": {
+        "x": -50.5366781643118,
+        "y": -249.1574339118418
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "57950BB8-79AD-4F8B-8344-05553AA87391",
+      "start": {
+        "x": 34.165965498336725,
+        "y": 13.841243625612787
+      },
+      "end": {
+        "x": 34.99988399106855,
+        "y": 63.83428894141126
+      },
+      "thicknessCm": 5
+    },
+    {
+      "id": "32634BC9-6F3E-4F1C-8271-5F556CBB3448",
+      "start": {
+        "x": 34.99988399106855,
+        "y": 63.834288941411266
+      },
+      "end": {
+        "x": 34.99988399106855,
+        "y": 150
+      },
+      "thicknessCm": 5
+    },
+    {
+      "id": "E94CA06E-FFD2-46FB-8846-99A35079717D",
+      "start": {
+        "x": -610,
+        "y": -155
+      },
+      "end": {
+        "x": -610,
+        "y": -249.15743391184182
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "73C5FE5E-0BF9-47DB-BE79-6B9BF708AB05",
+      "start": {
+        "x": 199.1659654983367,
+        "y": 300
+      },
+      "end": {
+        "x": 70.00000000000003,
+        "y": 300
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "91A50BA8-2BEF-44D9-839C-667ECBD8B060",
+      "start": {
+        "x": -610,
+        "y": -155
+      },
+      "end": {
+        "x": -310,
+        "y": -155
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "862C4359-67F2-49F3-8CA7-627E56F4ED16",
+      "start": {
+        "x": 69.99999999999999,
+        "y": 300
+      },
+      "end": {
+        "x": -310,
+        "y": 300
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "6CEF9257-65CB-4835-B9C5-D266F346298D",
+      "start": {
+        "x": 199.1659654983367,
+        "y": 148.8412436256128
+      },
+      "end": {
+        "x": 199.1659654983367,
+        "y": 230.00000000000003
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "8AAB3ADF-BC9E-4F5A-9322-0C95ECB98DF1",
+      "start": {
+        "x": 199.1659654983367,
+        "y": 230.00000000000006
+      },
+      "end": {
+        "x": 199.1659654983367,
+        "y": 300.00000000000006
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "0BC5643C-8BD1-4B2C-9884-D82444F0A199",
+      "start": {
+        "x": -610,
+        "y": 300
+      },
+      "end": {
+        "x": -610,
+        "y": -155
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "427E9E2A-61CA-4738-AC78-73C661981F8F",
+      "start": {
+        "x": -310,
+        "y": 300
+      },
+      "end": {
+        "x": -610,
+        "y": 300
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "986A90AE-CFF0-4FE6-B197-2015117B1DB2",
+      "start": {
+        "x": 199.1659654983367,
+        "y": 13.84124362561279
+      },
+      "end": {
+        "x": 199.1659654983367,
+        "y": 148.84124362561278
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "03B72FC6-D0E9-4DF9-9982-17B52E2838C4",
+      "start": {
+        "x": 200,
+        "y": -249.15743391184185
+      },
+      "end": {
+        "x": 199.16596549833673,
+        "y": 13.84124362561279
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "FB0DEFB0-4CAB-4E7B-8DD9-2F2735FBAA50",
+      "start": {
+        "x": 199.16596549833673,
+        "y": 13.841243625612776
+      },
+      "end": {
+        "x": 34.16596549833672,
+        "y": 13.841243625612798
+      },
+      "thicknessCm": 10
+    },
+    {
+      "id": "DA8E31A7-B188-4932-83C7-265173E81D21",
+      "start": {
+        "x": -50,
+        "y": 65
+      },
+      "end": {
+        "x": 34.99988399106855,
+        "y": 63.83428894141127
+      },
+      "thicknessCm": 10
+    },
+    {
+      "id": "7F0F3A61-AE10-4727-806B-07EF7CDD4960",
+      "start": {
+        "x": -310,
+        "y": 160
+      },
+      "end": {
+        "x": -50.00000000000003,
+        "y": 160.00000000000003
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
+      "start": {
+        "x": -310,
+        "y": 300
+      },
+      "end": {
+        "x": -310,
+        "y": 160
+      },
+      "thicknessCm": 12
+    },
+    {
+      "id": "DA03B070-E20D-462F-BF38-EEEA9EF3085C",
+      "start": {
+        "x": 70,
+        "y": 300.00000000000006
+      },
+      "end": {
+        "x": 70,
+        "y": 230.00000000000006
+      },
+      "thicknessCm": 5
+    },
+    {
+      "id": "BB7AB236-4935-4450-B5DE-113ACF4CCEF6",
+      "start": {
+        "x": 70,
+        "y": 230
+      },
+      "end": {
+        "x": 70,
+        "y": 150
+      },
+      "thicknessCm": 5
+    },
+    {
+      "id": "35EE7B1A-EC64-4455-B775-BB71D39D2CF5",
+      "start": {
+        "x": 70,
+        "y": 230.00000000000003
+      },
+      "end": {
+        "x": 199.16596549833667,
+        "y": 230.00000000000003
+      },
+      "thicknessCm": 5
+    },
+    {
+      "id": "1qbbyxqw",
+      "start": {
+        "x": -310,
+        "y": -155
+      },
+      "end": {
+        "x": -310,
+        "y": -249.15743391184182
+      },
+      "thicknessCm": 12
+    }
+  ],
+  "doors": [
+    {
+      "id": "24EBB996-F2C6-4C07-922C-49513D2CD1AD",
+      "wallId": "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
+      "position": 0.5002972808137416,
+      "widthCm": 93,
+      "heightCm": 200
+    },
+    {
+      "id": "B87E49C3-8AA4-4FC1-A50F-82D43D60BF34",
+      "wallId": "7F0F3A61-AE10-4727-806B-07EF7CDD4960",
+      "position": 0.6720279612485109,
+      "widthCm": 93,
+      "heightCm": 200
+    },
+    {
+      "id": "0218d0vu",
+      "wallId": "DA8E31A7-B188-4932-83C7-265173E81D21",
+      "position": 0.5640246743093329,
+      "widthCm": 75,
+      "heightCm": 210
+    },
+    {
+      "id": "w6he68qr",
+      "wallId": "32634BC9-6F3E-4F1C-8271-5F556CBB3448",
+      "position": 0.5341507164254633,
+      "widthCm": 75,
+      "heightCm": 210
+    },
+    {
+      "id": "tzz9cs5h",
+      "wallId": "BB7AB236-4935-4450-B5DE-113ACF4CCEF6",
+      "position": 0.48483444577529866,
+      "widthCm": 75,
+      "heightCm": 210
+    },
+    {
+      "id": "z363l5by",
+      "wallId": "DA03B070-E20D-462F-BF38-EEEA9EF3085C",
+      "position": 0.48449447479996727,
+      "widthCm": 75,
+      "heightCm": 210
+    },
+    {
+      "id": "jsmm3p9p",
+      "wallId": "862C4359-67F2-49F3-8CA7-627E56F4ED16",
+      "position": 0.11885730084026015,
+      "widthCm": 75,
+      "heightCm": 210
+    },
+    {
+      "id": "hjzmf6ko",
+      "wallId": "91A50BA8-2BEF-44D9-839C-667ECBD8B060",
+      "position": 0.7920589866938457,
+      "widthCm": 90,
+      "heightCm": 210
+    }
+  ],
+  "windows": [
+    {
+      "id": "C4A8DA4D-7B73-42E5-9B9F-9ADF79E4BB8B",
+      "wallId": "8BA63B59-E8F3-4717-BD87-16BB9FC27F94",
+      "position": 0.3478937350377011,
+      "widthCm": 150,
+      "heightCm": 120,
+      "sillHeightCm": 90
+    },
+    {
+      "id": "0609150D-9F30-4989-A3FA-A6041B27129D",
+      "wallId": "A2FFC832-0A3B-46E2-AF88-7D0169679C19",
+      "position": 0.498274753676606,
+      "widthCm": 155,
+      "heightCm": 120,
+      "sillHeightCm": 90
+    },
+    {
+      "id": "8E8E22E8-D2FC-4A0F-B22A-162D89096382",
+      "wallId": "07195E80-DAF8-400D-89BD-773644B711DC",
+      "position": 0.5182727541348394,
+      "widthCm": 158.30789804,
+      "heightCm": 120,
+      "sillHeightCm": 90
+    },
+    {
+      "id": "C5602074-A71F-4152-9D70-0EBA35C9DD0B",
+      "wallId": "91A50BA8-2BEF-44D9-839C-667ECBD8B060",
+      "position": 0.3196309167617577,
+      "widthCm": 150,
+      "heightCm": 120,
+      "sillHeightCm": 90
+    }
+  ],
+  "furniture": [
+    {
+      "id": "F91FB896-7A41-46C3-B31E-80DDD1A26CB0",
+      "catalogId": "bathtub",
+      "position": {
+        "x": 115.00000000000001,
+        "y": 55.00000000000001
+      },
+      "rotation": 0.3002155892560302,
+      "widthCm": 148,
+      "depthCm": 68,
+      "heightCm": 54.94742393
+    },
+    {
+      "id": "C75FB9CE-76B1-4969-A2EF-383B46E3D2BA",
+      "catalogId": "sink_b",
+      "position": {
+        "x": 172.6510719683367,
+        "y": 120
+      },
+      "rotation": 90,
+      "widthCm": 49.87990558,
+      "depthCm": 41.02978706,
+      "heightCm": 30.00000715
+    },
+    {
+      "id": "2D7D8D55-549F-4D87-A4E1-54365200FE77",
+      "catalogId": "sink_b",
+      "position": {
+        "x": 160,
+        "y": -70
+      },
+      "rotation": 90.1816986198105,
+      "widthCm": 51.25926137,
+      "depthCm": 39.93113637,
+      "heightCm": 21.68262005
+    },
+    {
+      "id": "58FFB2A6-B599-4E8A-8C7B-703DD7BC02EF",
+      "catalogId": "sofa",
+      "position": {
+        "x": -380,
+        "y": 30
+      },
+      "rotation": 90.31231237980803,
+      "widthCm": 183.15622807,
+      "depthCm": 98.80564809,
+      "heightCm": 98.81916046
+    },
+    {
+      "id": "DEC74C94-12A8-4A81-A05A-C5CE08A4AFFD",
+      "catalogId": "toilet",
+      "position": {
+        "x": 135.44268446212342,
+        "y": 192.98499536465434
+      },
+      "rotation": 90.31226798358517,
+      "widthCm": 58.69598985,
+      "depthCm": 69.26464438,
+      "heightCm": 80.72741032
+    }
+  ]
+}

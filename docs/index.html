@@ -1,14 +1,15 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f4f1eb">
+  <meta name="theme-color" content="#101713">
   <meta name="description" content="Практическая база знаний по ремонту квартиры Hrushevka: использование ИИ, кухня, мебельные корпуса, EGGER, отделка стен и материалы.">
   <title>Hrushevka — справочник ремонта</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d473e'/%3E%3Cpath d='M18 14v36m0-18 25-18M29 32l16 18' stroke='%23f4f1eb' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
+  <script type="module" src="./model-viewer.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -23,6 +24,7 @@
         <kbd>⌘ K</kbd>
       </label>
       <a class="repo-link" href="https://github.com/kortul/Hrushevka/tree/main/Renovation_DB" target="_blank" rel="noopener">GitHub ↗</a>
+      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Переключить цветовую тему"><span aria-hidden="true">☼</span><span class="theme-toggle-label">Светлая тема</span></button>
     </div>
   </header>
 
@@ -69,6 +71,7 @@
     <div class="layout wrap">
       <aside class="sidebar">
         <div class="side-title">НАВИГАЦИЯ</div>
+        <a class="side-link model-nav-link" href="#model"><span>3D</span> Модель квартиры</a>
         <a class="side-link active" href="#overview"><span>01</span> Объект и правила</a>
         <a class="side-link" href="#kitchen"><span>02</span> Кухня и мебель</a>
         <a class="side-link" href="#concrete"><span>03</span> Покраска бетона</a>
@@ -83,6 +86,48 @@
       </aside>
 
       <div class="content">
+        
+        <section id="model" class="content-section model-section searchable" data-search="3d модель квартиры визуализация стены окна двери мебель север план openplan3d вращение масштаб">
+          <div class="section-head">
+            <div><p class="eyebrow">00 / SPATIAL MODEL</p><h2>Объёмная модель квартиры</h2></div>
+            <span class="status status-warn">Эскизная геометрия</span>
+          </div>
+          <p class="section-intro">Интерактивная модель построена по последнему экспорту OpenPlan3D. Окна расположены на северной стороне — север находится вверху плана. Геометрию можно вращать, приближать и смотреть сверху; это визуализация текущих обмеров, а не рабочий чертёж.</p>
+          <div class="model-card">
+            <div class="model-toolbar">
+              <div class="model-caption"><b>HRUSHEVKA / MODEL 03</b><small>+X восток · север ↑ · размеры в мм</small></div>
+              <div class="model-layers" aria-label="Видимость слоёв модели">
+                <label><input type="checkbox" data-model-layer="walls" checked>Стены</label>
+                <label><input type="checkbox" data-model-layer="floor" checked>Пол</label>
+                <label><input type="checkbox" data-model-layer="windows" checked>Окна</label>
+                <label><input type="checkbox" data-model-layer="doors" checked>Двери</label>
+                <label><input type="checkbox" data-model-layer="furniture" checked>Мебель</label>
+              </div>
+            </div>
+            <div class="model-viewport" id="apartmentViewport">
+              <canvas id="apartmentCanvas" aria-label="Интерактивная трёхмерная модель квартиры"></canvas>
+              <div class="model-compass" aria-label="Север сверху"><span>N</span><b>↑</b><small>СЕВЕР</small></div>
+              <div class="model-hint">Перетаскивайте мышью для вращения · колесо — масштаб</div>
+              <div class="model-loading" id="modelLoading">Загружаем 3D-модель…</div>
+              <div class="model-error" id="modelError" hidden>Не удалось загрузить 3D-сцену. Проверьте подключение к библиотеке WebGL / Three.js.</div>
+            </div>
+            <div class="model-controls">
+              <div class="model-buttons">
+                <button class="model-button" id="modelReset" type="button">Общий вид</button>
+                <button class="model-button" id="modelTop" type="button">Вид сверху</button>
+              </div>
+              <span class="model-control-note">ЛКМ / touch — вращение · прокрутка — приближение</span>
+            </div>
+            <div class="model-stats">
+              <span><b>30</b> стеновых сегментов</span>
+              <span><b>8</b> дверных проёмов</span>
+              <span><b>4</b> окна</span>
+              <span><b>2 500 мм</b> высота стен — оценка, требует проверки</span>
+            </div>
+          </div>
+          <p class="micro-note">Ограничения модели: OpenPlan3D распознал только одну комнату (21,03 м²), поэтому это не подтверждение полной площади квартиры. Мебель показана упрощёнными объёмами. Высота 2 500 мм — предварительная: в исходном плане отдельные стены имеют 2 350–2 400 мм. Перед ремонтом размеры и привязки необходимо проверить на объекте.</p>
+        </section>
+
         <section id="overview" class="content-section searchable" data-search="объект квартира хрущёвка план обмеры правила проекта электричество газ бюджет высота">
           <div class="section-head"><div><p class="eyebrow">01 / PROJECT</p><h2>Сначала — факты об объекте</h2></div><span class="status status-warn">Есть что проверить</span></div>
           <p class="section-intro">Справочник относится к нашей квартире, но некоторые исходные размеры пока предварительные. Для заказов и смет используем только проверенные обмеры.</p>

@@ -1,4 +1,24 @@
 (() => {
+  // Dark is the default theme; the visitor can switch back to the original light palette.
+  const themeToggle = document.getElementById("themeToggle");
+  const themeRoot = document.documentElement;
+  function setTheme(theme) {
+    const next = theme === "light" ? "light" : "dark";
+    themeRoot.dataset.theme = next;
+    try { localStorage.setItem("hrushevka-theme", next); } catch (e) {}
+    if (themeToggle) {
+      const isDark = next === "dark";
+      themeToggle.setAttribute("aria-pressed", String(isDark));
+      themeToggle.innerHTML = '<span aria-hidden="true">' + (isDark ? '☼' : '☾') + '</span><span class="theme-toggle-label">' + (isDark ? 'Светлая тема' : 'Тёмная тема') + '</span>';
+    }
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next === "dark" ? "#101713" : "#f4f1eb");
+    window.dispatchEvent(new CustomEvent("hrushevka-theme-change", {detail:{theme:next}}));
+  }
+  let savedTheme = "dark";
+  try { savedTheme = localStorage.getItem("hrushevka-theme") || "dark"; } catch (e) {}
+  setTheme(savedTheme);
+  if (themeToggle) themeToggle.addEventListener("click", () => setTheme(themeRoot.dataset.theme === "dark" ? "light" : "dark"));
+
   const ids = ["perimeter","height","openings","coats","coverage","reserve"];
   const fields = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
   const fmt = n => new Intl.NumberFormat("ru-RU",{minimumFractionDigits:2,maximumFractionDigits:2}).format(n);
