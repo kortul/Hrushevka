@@ -181,7 +181,7 @@
     if(loading)loading.hidden=true;
     if(errorBox){
       const detail=err&&err.message?err.message:String(err);
-      errorBox.textContent="Не удалось запустить 3D-сцену.\\nПричина: "+detail+"\\nПроверьте поддержку WebGL 2 и аппаратное ускорение браузера.";
+      errorBox.textContent="Не удалось запустить 3D-сцену.\nПричина: "+detail+"\nПроверьте поддержку WebGL 2 и аппаратное ускорение браузера.";
       errorBox.hidden=false;
     }
   }
