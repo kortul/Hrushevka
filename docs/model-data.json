@@ -1,8 +1,8 @@
 {
   "metadata": {
     "title": "Hrushevka apartment model",
-    "source": "kortul/Hrushevka / Plan_Measure/plan_21Dec_4pm35min.json",
-    "sourceUpdatedAt": "2026-12-21T13:32:48.536Z",
+    "source": "kortul/Hrushevka / Plan_Measure/plan_21Dec_9pm43min.json",
+    "sourceUpdatedAt": "2026-12-21T18:43:41.206Z",
     "orientation": "North is up on plan. The source Y-axis is mirrored so north-side windows stay at the top. +X east.",
     "wallHeightMm": 2500,
     "wallHeightStatus": "estimate / needs_check: source wall fields are 2350–2400 mm; earlier ceiling measurement was approximately 2500 mm.",
@@ -61,7 +61,7 @@
         "x": -50,
         "y": 65
       },
-      "thicknessCm": 12
+      "thicknessCm": 10
     },
     {
       "id": "8F9920EC-721D-4371-A7AE-1C1A8F22FAA9",
@@ -73,7 +73,7 @@
         "x": -310,
         "y": -155
       },
-      "thicknessCm": 12
+      "thicknessCm": 10
     },
     {
       "id": "DB19B179-36A1-4A9E-A06B-42539814D8C9",
@@ -133,7 +133,7 @@
         "x": -50.5366781643118,
         "y": -249.1574339118418
       },
-      "thicknessCm": 12
+      "thicknessCm": 10
     },
     {
       "id": "57950BB8-79AD-4F8B-8344-05553AA87391",
@@ -142,16 +142,16 @@
         "y": 13.841243625612787
       },
       "end": {
-        "x": 34.99988399106855,
-        "y": 63.83428894141126
+        "x": 34.99200768043637,
+        "y": 63.83439695923405
       },
       "thicknessCm": 5
     },
     {
       "id": "32634BC9-6F3E-4F1C-8271-5F556CBB3448",
       "start": {
-        "x": 34.99988399106855,
-        "y": 63.834288941411266
+        "x": 34.99200768043637,
+        "y": 63.83439695923405
       },
       "end": {
         "x": 34.99988399106855,
@@ -193,7 +193,7 @@
         "x": -310,
         "y": -155
       },
-      "thicknessCm": 12
+      "thicknessCm": 10
     },
     {
       "id": "862C4359-67F2-49F3-8CA7-627E56F4ED16",
@@ -298,8 +298,8 @@
         "y": 65
       },
       "end": {
-        "x": 34.99988399106855,
-        "y": 63.83428894141127
+        "x": 34.99200768043637,
+        "y": 63.83439695923405
       },
       "thicknessCm": 10
     },
@@ -313,7 +313,7 @@
         "x": -50.00000000000003,
         "y": 160.00000000000003
       },
-      "thicknessCm": 12
+      "thicknessCm": 10
     },
     {
       "id": "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
@@ -325,7 +325,7 @@
         "x": -310,
         "y": 160
       },
-      "thicknessCm": 12
+      "thicknessCm": 10
     },
     {
       "id": "DA03B070-E20D-462F-BF38-EEEA9EF3085C",
@@ -373,7 +373,7 @@
         "x": -310,
         "y": -249.15743391184182
       },
-      "thicknessCm": 12
+      "thicknessCm": 10
     }
   ],
   "doors": [
@@ -394,7 +394,7 @@
     {
       "id": "0218d0vu",
       "wallId": "DA8E31A7-B188-4932-83C7-265173E81D21",
-      "position": 0.5640246743093329,
+      "position": 0.511310497626187,
       "widthCm": 75,
       "heightCm": 210
     },
@@ -509,7 +509,7 @@
       "id": "58FFB2A6-B599-4E8A-8C7B-703DD7BC02EF",
       "catalogId": "sofa",
       "position": {
-        "x": -380,
+        "x": -390,
         "y": 30
       },
       "rotation": 90.31231237980803,
@@ -528,6 +528,19 @@
       "widthCm": 58.69598985,
       "depthCm": 69.26464438,
       "heightCm": 80.72741032
+    },
+    {
+      "id": "uwjmglym",
+      "catalogId": "washer_dryer",
+      "position": {
+        "x": 173.1659654983367,
+        "y": 263.3000000000001
+      },
+      "rotation": 90,
+      "widthCm": 60,
+      "depthCm": 40,
+      "heightCm": 85,
+      "dimensionsNote": "OpenPlan3D catalog defaults: 60×65×85 cm; explicit source depth override: 40 cm."
     }
   ]
 }

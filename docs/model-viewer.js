@@ -38,7 +38,8 @@
       sofa:new THREE.MeshStandardMaterial({color:0x647e79,roughness:0.95}),
       bathtub:new THREE.MeshStandardMaterial({color:0xd8ded9,roughness:0.34}),
       sink_b:new THREE.MeshStandardMaterial({color:0x9daea5,roughness:0.62}),
-      toilet:new THREE.MeshStandardMaterial({color:0xe2e6df,roughness:0.32})
+      toilet:new THREE.MeshStandardMaterial({color:0xe2e6df,roughness:0.32}),
+      washer_dryer:new THREE.MeshStandardMaterial({color:0xd9dedb,roughness:0.68})
     };
     scene.add(new THREE.HemisphereLight(0xe9f4ed,0x27342d,2.0));
     const key=new THREE.DirectionalLight(0xfff0d9,2.1);key.position.set(-4500,9000,5200);scene.add(key);
@@ -122,6 +123,20 @@
       if(item.catalogId==="toilet"){
         const seat=new THREE.Mesh(new THREE.CylinderGeometry(Math.min(w,d)*0.37,Math.min(w,d)*0.4,28,24),new THREE.MeshStandardMaterial({color:0xf0f0e9,roughness:0.25}));
         seat.position.y=h+12;group.add(seat);
+      }
+      if(item.catalogId==="washer_dryer"){
+        const fasciaMat=new THREE.MeshStandardMaterial({color:0x727d80,roughness:0.58});
+        const trimMat=new THREE.MeshStandardMaterial({color:0x9ca7a7,metalness:0.28,roughness:0.38});
+        const glassMat=new THREE.MeshStandardMaterial({color:0x26383e,metalness:0.22,roughness:0.22});
+        const fascia=new THREE.Mesh(new THREE.BoxGeometry(w*0.84,82,14),fasciaMat);
+        fascia.position.set(0,h-54,d/2+8);group.add(fascia);
+        const knob=new THREE.Mesh(new THREE.CylinderGeometry(22,22,14,24),trimMat);
+        knob.rotation.x=Math.PI/2;knob.position.set(-w*0.25,h-54,d/2+20);group.add(knob);
+        const doorRadius=Math.min(w,h)*0.22;
+        const doorRing=new THREE.Mesh(new THREE.TorusGeometry(doorRadius,13,10,36),trimMat);
+        doorRing.position.set(0,h*0.43,d/2+10);group.add(doorRing);
+        const doorGlass=new THREE.Mesh(new THREE.CircleGeometry(doorRadius-13,32),glassMat);
+        doorGlass.position.set(0,h*0.43,d/2+14);group.add(doorGlass);
       }
       group.position.set(item.position.x*10,0,item.position.y*10);
       group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
