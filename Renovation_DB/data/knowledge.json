@@ -1,0 +1,155 @@
+{
+  "schema_version": 1,
+  "project": "Hrushevka",
+  "updated_at": "2026-12-21",
+  "items": [
+    {
+      "id": "WALL-PAINT-001",
+      "title": "Подготовка и покраска бетонных стен",
+      "category": [
+        "walls",
+        "finishing",
+        "painting"
+      ],
+      "path": "../knowledge/walls/concrete-painting.md",
+      "status": "needs_check",
+      "scope": "Внутренние бетонные и минеральные стены квартиры",
+      "summary": "Подготовить сухое, прочное, чистое основание; подобрать совместимые ремонтный состав, грунтовку и краску под конкретный тип основания и помещение.",
+      "rules": [
+        {
+          "id": "R01",
+          "statement": "Сначала определить тип и состояние основания; не выбирать грунтовку только по названию «глубокого проникновения».",
+          "status": "verified",
+          "sources": [
+            "SRC-KNAUF-PRIMER",
+            "SRC-KNAUF-BETOGRUND"
+          ]
+        },
+        {
+          "id": "R02",
+          "statement": "Плотный гладкий бетон перед некоторыми гипсовыми составами требует адгезионного грунта; Betogrund — пример конкретного продукта для такой задачи.",
+          "status": "manufacturer_specific",
+          "sources": [
+            "SRC-KNAUF-BETOGRUND"
+          ]
+        },
+        {
+          "id": "R03",
+          "statement": "Количество слоёв грунта и время сушки определяются техлистом продукта и впитываемостью основания; универсальное требование «два слоя, 2–4 часа» не подтверждено.",
+          "status": "verified",
+          "sources": [
+            "SRC-KNAUF-PRIMER"
+          ]
+        },
+        {
+          "id": "R04",
+          "statement": "По EN 13300 класс 1 наиболее стоек к мокрому истиранию, далее стойкость снижается к классу 5.",
+          "status": "verified",
+          "sources": [
+            "SRC-DUFA-WET-SCRUB"
+          ]
+        },
+        {
+          "id": "R05",
+          "statement": "Обычная интерьерная краска не заменяет гидроизоляционную систему в зоне прямого контакта с водой.",
+          "status": "verified",
+          "sources": [
+            "SRC-STO-PURAN"
+          ]
+        },
+        {
+          "id": "R06",
+          "statement": "Расход 150–200 мл/м² на слой не является универсальной нормой; считать по техлисту выбранной краски и делать пробный выкрас.",
+          "status": "verified",
+          "sources": [
+            "SRC-DUFA-ARCTIC",
+            "SRC-DUFA-HARMONIE",
+            "SRC-DUFA-LATEXMATT"
+          ]
+        },
+        {
+          "id": "R07",
+          "statement": "В техлистах отдельных красок встречается около 8–14 м²/л на слой по гладкой поверхности и 6–8 м²/л по неровной впитывающей поверхности.",
+          "status": "manufacturer_specific",
+          "sources": [
+            "SRC-DUFA-ARCTIC",
+            "SRC-DUFA-HARMONIE",
+            "SRC-DUFA-LATEXMATT"
+          ]
+        },
+        {
+          "id": "R08",
+          "statement": "Выбор гипсовой или цементной шпаклёвки зависит от помещения, основания и техлиста; цементная шпаклёвка сама по себе не является гидроизоляцией.",
+          "status": "manufacturer_specific",
+          "sources": [
+            "SRC-KNAUF-MULTIFINISH"
+          ]
+        }
+      ],
+      "rejected_claims": [
+        {
+          "claim": "Для любого бетона нужна грунтовка глубокого проникновения.",
+          "reason": "Гладкий плотный бетон может требовать адгезионный грунт.",
+          "status": "rejected"
+        },
+        {
+          "claim": "Любую стену всегда нужно грунтовать в два слоя с сушкой 2–4 часа.",
+          "reason": "Число слоёв и время сушки зависят от продукта и основания.",
+          "status": "rejected"
+        },
+        {
+          "claim": "Для ванной достаточно выбрать латексную или силиконовую краску.",
+          "reason": "В душевой нужна предназначенная для мокрой зоны система; обычная интерьерная краска не заменяет гидроизоляцию.",
+          "status": "rejected"
+        },
+        {
+          "claim": "Расход краски 150–200 мл/м² можно применять как универсальный стандарт.",
+          "reason": "Расход зависит от продукта, фактуры и впитываемости.",
+          "status": "rejected"
+        },
+        {
+          "claim": "Отклонение более 5 мм/м автоматически требует сплошной шпаклёвки.",
+          "reason": "Решение определяется качеством поверхности, видом отделки и требованиями к плоскости.",
+          "status": "rejected"
+        }
+      ],
+      "calculation_example": {
+        "room_m": {
+          "length": 4,
+          "width": 3,
+          "height": 2.5
+        },
+        "gross_wall_area_m2": 35,
+        "coats": 2,
+        "coverage_m2_per_l_per_coat": 10,
+        "reserve_fraction": 0.15,
+        "estimated_liters_before_opening_deductions": 8.05,
+        "formula": "(wall_area_m2 * coats / coverage_m2_per_l_per_coat) * (1 + reserve_fraction)",
+        "note": "Пример до вычета окон и дверей; укрывистость 10 м²/л условная, заменить цифрой из техлиста."
+      },
+      "source_ids": [
+        "SRC-USER-ARTICLE",
+        "SRC-KNAUF-BETOGRUND",
+        "SRC-KNAUF-PRIMER",
+        "SRC-KNAUF-MULTIFINISH",
+        "SRC-DUFA-WET-SCRUB",
+        "SRC-DUFA-ARCTIC",
+        "SRC-DUFA-HARMONIE",
+        "SRC-DUFA-LATEXMATT",
+        "SRC-STO-PURAN"
+      ],
+      "tags": [
+        "бетон",
+        "стены",
+        "грунтовка",
+        "шпаклёвка",
+        "краска",
+        "расход",
+        "ванная",
+        "кухня"
+      ],
+      "requires_site_inspection": true,
+      "approved_for_purchase": false
+    }
+  ]
+}

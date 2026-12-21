@@ -1,0 +1,1 @@
+room_id;room_name;measurement_date;length_m;width_m;height_m;wall_perimeter_m;gross_wall_area_m2;ceiling_area_m2;floor_area_m2;door_area_m2;window_area_m2;net_wall_area_m2;wall_substrate;wall_condition;floor_condition;ceiling_condition;moisture_notes;measurement_source;verified_by;status;notes
