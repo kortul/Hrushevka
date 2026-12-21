@@ -2,6 +2,14 @@
   const root = document.documentElement;
   const themeToggle = document.getElementById("themeToggle");
   const layersDrawer = document.getElementById("layersDrawer");
+  const mode = new URLSearchParams(window.location.search).get("mode") === "design" ? "design" : "asbuilt";
+  document.body.dataset.viewMode = mode;
+  document.querySelectorAll("[data-plan-mode]").forEach(link => {
+    const active = link.dataset.planMode === mode;
+    link.classList.toggle("is-active", active);
+    if (active) link.setAttribute("aria-current", "page");
+    else link.removeAttribute("aria-current");
+  });
 
   function setTheme(theme) {
     const next = theme === "light" ? "light" : "dark";
@@ -34,6 +42,15 @@
   }
   adaptLayerDrawer();
   window.addEventListener("resize", adaptLayerDrawer);
+  if (mode === "design") {
+    if (layersDrawer) layersDrawer.hidden = true;
+    const projectCard = document.querySelector(".viewer-project-card");
+    if (projectCard) projectCard.hidden = true;
+    document.querySelectorAll("#modelDimensionsToggle,#modelAreaToggle").forEach(button => {
+      button.hidden = true;
+      button.disabled = true;
+    });
+  }
 
   const closeArea = document.querySelector(".viewer-area-close");
   const areaPanel = document.getElementById("modelAreaPanel");
