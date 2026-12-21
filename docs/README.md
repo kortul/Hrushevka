@@ -1,7 +1,8 @@
 # Hrushevka — справочник ремонта
 
-> Практическая онлайн-страница для сверки с технологиями, материалами и расчётами.  
-> Интерактивная HTML-версия: [открыть сейчас через Raw.githack](https://raw.githack.com/kortul/Hrushevka/main/docs/index.html). Официальный адрес GitHub Pages: **https://kortul.github.io/Hrushevka/** (после включения Pages в Settings → Pages → Source → GitHub Actions).
+> Главная страница проекта — полноэкранная интерактивная 3D-модель квартиры. База знаний вынесена отдельно.  
+> **3D-модель:** [открыть через Raw.githack](https://raw.githack.com/kortul/Hrushevka/main/docs/index.html) · **База знаний:** [открыть через Raw.githack](https://raw.githack.com/kortul/Hrushevka/main/docs/database.html)  
+> Официальный адрес GitHub Pages: **https://kortul.github.io/Hrushevka/** (если GitHub Pages включён для репозитория).
 
 ## Квартира и исходные ограничения
 
