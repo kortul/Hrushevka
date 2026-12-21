@@ -168,12 +168,78 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       roomGroup.add(badge);
     }
 
+    // Utility symbols in the 3D scene are vector pictograms, not text labels.
+    function makeSymbolIconSprite(kind,color,size=240){
+      const iconCanvas=document.createElement("canvas");
+      iconCanvas.width=128;iconCanvas.height=128;
+      const ctx=iconCanvas.getContext("2d");
+      if(!ctx)return null;
+      ctx.clearRect(0,0,128,128);
+      ctx.fillStyle="rgba(16,23,19,0.94)";
+      ctx.strokeStyle=color;
+      ctx.lineWidth=7;
+      ctx.beginPath();ctx.arc(64,64,57,0,Math.PI*2);ctx.fill();ctx.stroke();
+      ctx.strokeStyle="#f5f8f5";ctx.fillStyle="#f5f8f5";
+      ctx.lineWidth=7;ctx.lineCap="round";ctx.lineJoin="round";
+      if(kind==="outlet"){
+        ctx.beginPath();ctx.arc(64,64,34,0,Math.PI*2);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(53,53);ctx.lineTo(53,70);ctx.moveTo(75,53);ctx.lineTo(75,70);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(54,85);ctx.quadraticCurveTo(64,94,74,85);ctx.stroke();
+      }else if(kind==="switch"){
+        ctx.beginPath();ctx.roundRect(39,29,50,70,10);ctx.stroke();
+        ctx.beginPath();ctx.moveTo(64,43);ctx.lineTo(64,84);ctx.stroke();
+        ctx.beginPath();ctx.arc(64,48,4,0,Math.PI*2);ctx.fill();
+      }else if(kind==="gas"){
+        ctx.beginPath();
+        ctx.moveTo(65,24);
+        ctx.bezierCurveTo(75,42,99,53,92,81);
+        ctx.bezierCurveTo(88,101,73,109,58,103);
+        ctx.bezierCurveTo(38,97,30,79,39,62);
+        ctx.bezierCurveTo(44,52,54,44,55,31);
+        ctx.bezierCurveTo(62,41,68,48,68,59);
+        ctx.bezierCurveTo(78,49,76,37,65,24);
+        ctx.closePath();ctx.fill();
+        ctx.fillStyle=color;
+        ctx.beginPath();ctx.moveTo(64,68);
+        ctx.bezierCurveTo(76,80,73,94,63,97);
+        ctx.bezierCurveTo(51,93,51,82,64,68);
+        ctx.closePath();ctx.fill();
+      }else if(kind==="water"){
+        ctx.beginPath();
+        ctx.moveTo(64,25);
+        ctx.bezierCurveTo(75,43,94,62,90,81);
+        ctx.bezierCurveTo(87,99,75,108,64,108);
+        ctx.bezierCurveTo(48,108,36,96,36,80);
+        ctx.bezierCurveTo(36,62,52,43,64,25);
+        ctx.closePath();ctx.stroke();
+        ctx.beginPath();ctx.moveTo(48,81);ctx.quadraticCurveTo(57,73,66,81);ctx.quadraticCurveTo(75,89,82,80);ctx.stroke();
+      }else if(kind==="light"){
+        ctx.beginPath();
+        ctx.moveTo(43,55);
+        ctx.bezierCurveTo(43,32,85,27,87,55);
+        ctx.bezierCurveTo(87,69,76,75,73,85);
+        ctx.lineTo(55,85);
+        ctx.bezierCurveTo(52,75,43,69,43,55);
+        ctx.closePath();ctx.stroke();
+        ctx.beginPath();ctx.moveTo(55,92);ctx.lineTo(73,92);
+        ctx.moveTo(57,101);ctx.lineTo(71,101);
+        ctx.moveTo(58,85);ctx.lineTo(58,71);
+        ctx.lineTo(69,79);ctx.lineTo(69,69);ctx.stroke();
+      }
+      const texture=new THREE.CanvasTexture(iconCanvas);
+      texture.colorSpace=THREE.SRGBColorSpace;
+      const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:true,depthWrite:false});
+      const sprite=new THREE.Sprite(material);
+      sprite.scale.set(size,size,1);
+      return sprite;
+    }
+
     const markerStyle={
-      sym_outlet:{title:"РОЗЕТКА",subtitle:"электрика",color:"#20b98b"},
-      sym_switch:{title:"ВЫКЛЮЧАТЕЛЬ",subtitle:"выключатель света",color:"#f0b84c"},
-      sym_gas_line:{title:"ГАЗ",subtitle:"точка газовой линии",color:"#ed8451"},
-      sym_water_supply:{title:"ВОДА",subtitle:"точка водоснабжения",color:"#55b9ee"},
-      sym_ceiling_light:{title:"ЛЮСТРА",subtitle:"потолочный светильник",color:"#e9d477"}
+      sym_outlet:{icon:"outlet",color:"#20b98b"},
+      sym_switch:{icon:"switch",color:"#f0b84c"},
+      sym_gas_line:{icon:"gas",color:"#ed8451"},
+      sym_water_supply:{icon:"water",color:"#55b9ee"},
+      sym_ceiling_light:{icon:"light",color:"#e9d477"}
     };
     const lightLevel=Math.max(100,Number(data.metadata.wallHeightMm)||2500)-90;
     for(const symbol of data.symbols||[]){
@@ -186,11 +252,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }else{
         y=110; // OpenPlan3D did not export elevation for gas/water symbols; visual placeholder only.
       }
-      const width=symbol.catalogId==="sym_switch"?590:symbol.catalogId==="sym_water_supply"?460:440;
-      const badge=makeBadgeSprite(style.title,style.subtitle,style.color,width,126);
-      if(!badge)continue;
-      badge.position.set(symbol.position.x*10,y,symbol.position.y*10);
-      markerGroup.add(badge);
+      const icon=makeSymbolIconSprite(style.icon,style.color);
+      if(!icon)continue;
+      icon.position.set(symbol.position.x*10,y,symbol.position.y*10);
+      markerGroup.add(icon);
       if(symbol.catalogId==="sym_ceiling_light"){
         const lightDisc=new THREE.Mesh(
           new THREE.CylinderGeometry(82,82,18,24),
