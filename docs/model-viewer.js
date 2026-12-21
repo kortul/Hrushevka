@@ -1,5 +1,4 @@
 import { OrbitControls } from "./vendor/OrbitControls.js";
-import { GLTFLoader } from "./vendor/GLTFLoader.js";
 
 // Three.js is bundled locally to avoid third-party CDN/network failures.
 
@@ -617,6 +616,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
     let designLoaded=false;
     if(isDesignMode){
       try{
+        const {GLTFLoader}=await import("./vendor/GLTFLoader.js");
         const gltf=await new GLTFLoader().loadAsync("./design/scene.glb");
         designScene=gltf.scene;
         // The design GLB contract is metres, Y-up, aligned to the OpenPlan origin/axes.
