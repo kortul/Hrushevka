@@ -84,3 +84,14 @@
 .model-stats b{color:var(--green2);font-weight:800}
 @media(max-width:900px){.model-toolbar{align-items:flex-start;flex-direction:column}.model-layers{justify-content:flex-start}}
 @media(max-width:700px){.topbar{flex-wrap:wrap}.top-actions{margin-left:auto}.theme-toggle{min-height:34px;padding:0 8px;font-size:10px}.theme-toggle .theme-toggle-label{display:none}.model-viewport{height:430px;min-height:350px}.model-controls{align-items:flex-start;flex-direction:column}.model-control-note{font-size:9px}.model-stats{gap:7px 13px}}
+
+/* Wall structural classification legend */
+.wall-legend{display:flex;align-items:center;gap:10px 22px;flex-wrap:wrap;padding:11px 17px;border-bottom:1px solid var(--line);background:var(--white)}
+.wall-legend-item{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:11px}
+.wall-legend-item b{color:var(--ink);font-weight:750}
+.wall-legend-item strong{color:var(--ink);font-weight:800;font-variant-numeric:tabular-nums}
+.wall-legend-swatch{display:inline-block;width:11px;height:11px;border-radius:3px;box-shadow:0 0 0 1px #00000018}
+.wall-legend-load-bearing{background:#e36a62}
+.wall-legend-non-bearing{background:#55a9df}
+.wall-legend-note{margin-left:auto;color:var(--muted);font-size:10px}
+@media(max-width:700px){.wall-legend{gap:9px 16px}.wall-legend-note{width:100%;margin-left:18px}}

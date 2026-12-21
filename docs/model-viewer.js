@@ -15,6 +15,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const response=await fetch("./model-data.json",{cache:"no-cache"});
     if(!response.ok)throw new Error("model-data.json: "+response.status);
     const data=await response.json();
+    const loadBearingWallCount=data.walls.filter(w=>Math.abs(Number(w.thicknessCm)-12)<0.01).length;
+    const nonLoadBearingWallCount=data.walls.length-loadBearingWallCount;
+    const loadBearingCountEl=document.getElementById("loadBearingCount");
+    const nonLoadBearingCountEl=document.getElementById("nonLoadBearingCount");
+    if(loadBearingCountEl)loadBearingCountEl.textContent=String(loadBearingWallCount);
+    if(nonLoadBearingCountEl)nonLoadBearingCountEl.textContent=String(nonLoadBearingWallCount);
 
     const scene=new THREE.Scene();
     const isDark=()=>document.documentElement.dataset.theme!=="light";
@@ -31,8 +37,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group();
     scene.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup);
 
-    const wallMaterial=new THREE.MeshStandardMaterial({color:0x9ca99f,roughness:0.88});
-    const partitionMaterial=new THREE.MeshStandardMaterial({color:0x78877d,roughness:0.9});
+    // Structural color coding: exactly 12 cm = load-bearing; all other thicknesses = non-load-bearing.
+    const loadBearingMaterial=new THREE.MeshStandardMaterial({color:0xe36a62,roughness:0.88});
+    const nonLoadBearingMaterial=new THREE.MeshStandardMaterial({color:0x55a9df,roughness:0.9});
     const doorMaterial=new THREE.MeshStandardMaterial({color:0x9b7654,roughness:0.72});
     const glassMaterial=new THREE.MeshPhysicalMaterial({color:0x75b9d1,roughness:0.18,metalness:0.08,transparent:true,opacity:0.62,transmission:0.12});
     const frameMaterial=new THREE.MeshStandardMaterial({color:0xd3ddd8,roughness:0.5});
@@ -87,7 +94,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           const hole=openings.some(o=>um>o.u0+0.01&&um<o.u1-0.01&&ym>o.y0+0.01&&ym<o.y1-0.01);
           if(hole)continue;
           const mid=(u0+u1)/2;
-          wallBox(wallGroup,x1+ux*mid,z1+uz*mid,(y0+y1)/2,u1-u0,y1-y0,thick,angle,wall.thicknessCm<=5?partitionMaterial:wallMaterial);
+           const isLoadBearing=Math.abs(Number(wall.thicknessCm)-12)<0.01;
+           wallBox(wallGroup,x1+ux*mid,z1+uz*mid,(y0+y1)/2,u1-u0,y1-y0,thick,angle,isLoadBearing?loadBearingMaterial:nonLoadBearingMaterial);
         }
       }
       for(const o of openings){
@@ -224,15 +232,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     function syncTheme(){
       const dark=isDark();scene.background=new THREE.Color(dark?0x111a15:0xdfe7e0);
       floorMat.color.setHex(dark?0x4a514b:0xc9cfc5);
-      wallMaterial.color.setHex(dark?0x9ca99f:0x777e76);
-      partitionMaterial.color.setHex(dark?0x78877d:0x969d94);
+      loadBearingMaterial.color.setHex(dark?0xe36a62:0xb9363f);
+      nonLoadBearingMaterial.color.setHex(dark?0x55a9df:0x176fae);
     }
     syncTheme();window.addEventListener("hrushevka-theme-change",syncTheme);
-    if("ResizeObserver" in window)new ResizeObserver(resize).observe(viewport);
-    else window.addEventListener("resize",resize);
-    function animate(){requestAnimationFrame(animate);renderer.render(scene,camera);}
-    animate();
-    if(loading)loading.hidden=true;
   }catch(err){
     console.error("Hrushevka 3D viewer:",err);
     if(loading)loading.hidden=true;

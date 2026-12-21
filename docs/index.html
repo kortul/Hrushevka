@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d473e'/%3E%3Cpath d='M18 14v36m0-18 25-18M29 32l16 18' stroke='%23f4f1eb' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
-  <script type="module" src="./model-viewer.js?v=20261221-grade-optimizer-controls"></script>
+  <script type="module" src="./model-viewer.js?v=20261221-wall-types"></script>
 </head>
 <body>
   <header class="topbar">
@@ -105,6 +105,11 @@
                 <label><input type="checkbox" data-model-layer="furniture" checked>Мебель</label>
               </div>
             </div>
+            <div class="wall-legend" aria-label="Обозначения типов стен">
+              <span class="wall-legend-item"><i class="wall-legend-swatch wall-legend-load-bearing"></i><b>Несущие</b><span>12 см · <strong id="loadBearingCount">14</strong></span></span>
+              <span class="wall-legend-item"><i class="wall-legend-swatch wall-legend-non-bearing"></i><b>Ненесущие</b><span>остальные · <strong id="nonLoadBearingCount">16</strong></span></span>
+              <span class="wall-legend-note">Цвет по толщине сегмента из плана</span>
+            </div>
             <div class="model-viewport" id="apartmentViewport">
               <canvas id="apartmentCanvas" aria-label="Интерактивная трёхмерная модель квартиры"></canvas>
               <div class="model-compass" aria-label="Север сверху"><span>N</span><b>↑</b><small>СЕВЕР</small></div>
@@ -127,7 +132,7 @@
               <span><b>2 500 мм</b> высота стен — оценка, требует проверки</span>
             </div>
           </div>
-          <p class="micro-note">Ограничения модели: OpenPlan3D распознал только одну комнату (21,03 м²), поэтому это не подтверждение полной площади квартиры. Мебель показана упрощёнными объёмами; стиральная машина использует каталожные ширину и высоту OpenPlan3D с заданной глубиной 400 мм. Высота 2 500 мм — предварительная: в исходном плане отдельные стены имеют 2 350–2 400 мм. Перед ремонтом размеры и привязки необходимо проверить на объекте.</p>
+          <p class="micro-note">Цветовая классификация — рабочая маркировка по заданному правилу: 12 см — несущая, все остальные толщины — ненесущие. Толщина сама по себе не подтверждает конструктивный статус стены: перед демонтажом, переносом проёмов или штроблением несущих конструкций нужно сверить серию дома, техпаспорт и проектное решение со специалистом. Ограничения модели: OpenPlan3D распознал только одну комнату (21,03 м²), поэтому это не подтверждение полной площади квартиры. Мебель показана упрощёнными объёмами; высота стен 2 500 мм предварительная и требует проверки.</p>
         </section>
 
         <section id="overview" class="content-section searchable" data-search="объект квартира хрущёвка план обмеры правила проекта электричество газ бюджет высота">
