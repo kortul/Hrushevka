@@ -1,4 +1,5 @@
 import { OrbitControls } from "./vendor/OrbitControls.js";
+import { GLTFLoader } from "./vendor/GLTFLoader.js";
 
 // Three.js is bundled locally to avoid third-party CDN/network failures.
 
@@ -7,6 +8,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   const viewport=document.getElementById("apartmentViewport");
   const loading=document.getElementById("modelLoading");
   const errorBox=document.getElementById("modelError");
+  const designNotice=document.getElementById("designNotice");
+  const isDesignMode=new URLSearchParams(window.location.search).get("mode")==="design";
+  document.body.dataset.viewMode=isDesignMode?"design":"asbuilt";
   if(!canvas||!viewport)return;
 
   try{
@@ -15,6 +19,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const response=await fetch("./model-data.json",{cache:"no-cache"});
     if(!response.ok)throw new Error("model-data.json: "+response.status);
     const data=await response.json();
+    if(isDesignMode&&loading){
+      const loadingTitle=loading.querySelector("strong");
+      const loadingNote=loading.querySelector("small");
+      if(loadingTitle)loadingTitle.textContent="Загружаем дизайн-проект";
+      if(loadingNote)loadingNote.textContent="Отдельная 3D-сцена · версия Astra";
+    }
     const loadBearingWallCount=data.walls.filter(w=>Math.abs(Number(w.thicknessCm)-12)<0.01).length;
     const nonLoadBearingWallCount=data.walls.length-loadBearingWallCount;
     const loadBearingCountEl=document.getElementById("loadBearingCount");
@@ -38,7 +48,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     roomGroup.visible=false;
     dimension3DGroup.visible=false;
     dimension2DGroup.visible=false;
-    scene.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup,dimension3DGroup,dimension2DGroup);
+    const asBuiltGroup=new THREE.Group();
+    asBuiltGroup.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup,dimension3DGroup,dimension2DGroup);
+    asBuiltGroup.visible=!isDesignMode;
+    scene.add(asBuiltGroup);
 
     // Structural color coding: exactly 12 cm = load-bearing; all other thicknesses = non-load-bearing.
     const loadBearingMaterial=new THREE.MeshStandardMaterial({color:0xe36a62,roughness:0.88});
@@ -600,6 +613,27 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
     }
 
+    let designScene=null;
+    let designLoaded=false;
+    if(isDesignMode){
+      try{
+        const gltf=await new GLTFLoader().loadAsync("./design/scene.glb");
+        designScene=gltf.scene;
+        // The design GLB contract is metres, Y-up, aligned to the OpenPlan origin/axes.
+        designScene.scale.setScalar(1000); // renderer scene units are millimetres
+        designScene.position.set(0,0,0);
+        designScene.updateMatrixWorld(true);
+        scene.add(designScene);
+        designLoaded=true;
+        document.body.dataset.viewMode="design-ready";
+        if(designNotice)designNotice.hidden=true;
+      }catch(designError){
+        console.info("Hrushevka design scene is not available yet:",designError);
+        document.body.dataset.viewMode="design-empty";
+        if(designNotice)designNotice.hidden=false;
+      }
+    }
+
     // 3D uses perspective OrbitControls; 2D uses a true orthographic top plan.
     const camera3D=new THREE.PerspectiveCamera(55,1,1,100000);
     camera3D.up.set(0,1,0);
@@ -819,6 +853,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       areaPointerDown={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
     });
     canvas.addEventListener("pointerup",event=>{
+      if(isDesignMode)return;
       const start=areaPointerDown;
       areaPointerDown=null;
       if(!start||start.pointerId!==event.pointerId)return;
