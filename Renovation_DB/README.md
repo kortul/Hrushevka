@@ -9,6 +9,7 @@
 
 - [PROJECT.md](PROJECT.md) — паспорт квартиры и известные ограничения.
 - [knowledge/walls/concrete-painting.md](knowledge/walls/concrete-painting.md) — технология подготовки и покраски бетонных стен.
+- [knowledge/kitchen/cabinet-kitchen.md](knowledge/kitchen/cabinet-kitchen.md) — предварительная схема кухни: корпуса Неврида, панели EGGER и обработка БАЗИС-КРОЙ.
 - [data/knowledge.json](data/knowledge.json) — машиночитаемые знания со статусами проверки.
 - [templates/room-measurements.csv](templates/room-measurements.csv) — шаблон обмеров.
 - [templates/material-register.csv](templates/material-register.csv) — каталог материалов.

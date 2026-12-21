@@ -16,6 +16,17 @@
 | SRC-DUFA-WET-SCRUB | https://dufa.ru/blog/chto-oznachaet-klass-stojkosti-k-vlazhnomu-istiraniyu-i-kak-on-opredelyaetsya | Объяснение классов мокрого истирания EN 13300 | Сверять класс с паспортом продукта |
 | SRC-STO-PURAN | https://puransatin.ru/dist/assets/pdf/1StoColor_Puran_Satin_RUS.pdf | Пример специализированного покрытия и его ограничения по воде | Не является универсальной системой для душевой |
 
+## Источники по проектированию кухни и мебели
+
+| ID | Источник | Для чего использован | Ограничения |
+|---|---|---|---|
+| SRC-NEVRIDA-KITCHEN | https://www.nevrida.ru/kuhonnie-karkasi/ | Каталог кухонных корпусов и модулей без фасадов | Комплектность, размеры и материалы проверять по карточке каждого артикула |
+| SRC-NEVRIDA-MODULES | https://www.nevrida.ru/kuhonnie-karkasi/kuhonnie-moduli | Ассортимент модульных кухонных корпусов | Не подтверждает совместимость с деталями стороннего производителя |
+| SRC-NEVRIDA-LOWER-EXAMPLE | https://www.nevrida.ru/kuhonnie-karkasi/kuhonnie-moduli/shs-90 | Пример нижнего модуля и его комплектности | Пример одной позиции, не спецификация кухни |
+| SRC-NEVRIDA-UPPER-EXAMPLE | https://www.nevrida.ru/kuhonnie-karkasi/kuhonnie-moduli/shn40-60 | Пример верхнего модуля, плиты и кромки | Пример одной позиции, характеристики уточнять перед заказом |
+| SRC-BASIS-EGGER | https://basisrf.ru/catalog/ldsp-egger/ | Ассортимент декоров и плит EGGER | Наличие, склад, формат и цена меняются |
+| SRC-BASIS-KROY | https://basis-kroy.ru/ | Раскрой, кромление, присадка и фрезерование мебельных деталей | Требования к формату спецификации, срокам и приёму материала подтверждать у производства |
+
 ## Приоритет источников
 
 1. Актуальный технический лист выбранного продукта.

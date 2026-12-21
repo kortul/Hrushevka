@@ -16,6 +16,14 @@
 
 **Проверка модели:** текущий файл OpenPlan3D содержит 30 сегментов стен, 8 дверей, 4 окна, 6 значков розеток и 4 значка выключателей. Программа распознала только одну комнату площадью 21,03 м²; это не площадь всей квартиры. Модель нужно завершить и проверить перед расчётами.
 
+## Кухня: предварительная схема комплектации
+
+Рекомендация Оли: рассмотреть готовые кухонные корпуса у [Невриды](https://www.nevrida.ru/kuhonnie-karkasi/), а отдельные декоративные детали заказать из [ЛДСП EGGER в БАЗИС](https://basisrf.ru/catalog/ldsp-egger/). Важное уточнение: услуга изготовления деталей вынесена на отдельную площадку [БАЗИС-КРОЙ](https://basis-kroy.ru/), где заявлены раскрой, кромление, присадка и фрезерование.
+
+Это пока не утверждённая закупочная схема. Нужны точные обмеры кухни, список модулей с артикулами, перечень того, что именно подразумевается под «панелями», единая карта деталей и согласование толщины, кромки, отверстий и фурнитуры. В карточках отдельных модулей Невриды встречается ЛДСП 16 мм и ABS 0,5 мм — характеристики проверять по каждой позиции отдельно. Электрическую нагрузку кухни считать с учётом газовой плиты и предварительного лимита около 3 кВт.
+
+Подробно: [инструкция и чек-лист по кухне](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/kitchen/cabinet-kitchen.md).
+
 ## Покраска бетонных стен — краткий алгоритм
 
 1. **Осмотреть основание.** Найти отслаивания, рыхлые участки, трещины, сколы, высолы, следы протечек, жир и остатки опалубочной смазки. Проверить влажность и ровность.
@@ -103,11 +111,19 @@
 
 - [База знаний Renovation_DB](https://github.com/kortul/Hrushevka/tree/main/Renovation_DB)
 - [Паспорт квартиры](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/PROJECT.md)
+- [Инструкция по кухне](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/kitchen/cabinet-kitchen.md)
 - [Полная инструкция по покраске бетона](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/walls/concrete-painting.md)
 - [База знаний JSON](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/data/knowledge.json)
 - [Шаблоны обмеров, материалов, смет и предложений](https://github.com/kortul/Hrushevka/tree/main/Renovation_DB/templates)
 - [Материалы электрики](https://github.com/kortul/Hrushevka/tree/main/Electric)
 - [Обмеры OpenPlan3D](https://github.com/kortul/Hrushevka/tree/main/Plan_Measure)
+
+## Источники по кухне
+
+- [Неврида — кухонные каркасы](https://www.nevrida.ru/kuhonnie-karkasi/)
+- [Неврида — пример нижнего модуля](https://www.nevrida.ru/kuhonnie-karkasi/kuhonnie-moduli/shs-90)
+- [БАЗИС — ЛДСП EGGER](https://basisrf.ru/catalog/ldsp-egger/)
+- [БАЗИС-КРОЙ — изготовление деталей по размерам](https://basis-kroy.ru/)
 
 ## Источники
 
