@@ -1,4 +1,4 @@
-import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js";
+// Three.js is bundled locally to avoid third-party CDN/network failures.
 
 (async function initApartmentViewer(){
   const canvas=document.getElementById("apartmentCanvas");
@@ -8,6 +8,8 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   if(!canvas||!viewport)return;
 
   try{
+    // Load the bundled library inside the error boundary so import failures are shown in the viewer.
+    const THREE = await import("./vendor/three.module.min.js");
     const response=await fetch("./model-data.json",{cache:"no-cache"});
     if(!response.ok)throw new Error("model-data.json: "+response.status);
     const data=await response.json();
@@ -177,6 +179,10 @@ import * as THREE from "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.m
   }catch(err){
     console.error("Hrushevka 3D viewer:",err);
     if(loading)loading.hidden=true;
-    if(errorBox)errorBox.hidden=false;
+    if(errorBox){
+      const detail=err&&err.message?err.message:String(err);
+      errorBox.textContent="Не удалось запустить 3D-сцену.\\nПричина: "+detail+"\\nПроверьте поддержку WebGL 2 и аппаратное ускорение браузера.";
+      errorBox.hidden=false;
+    }
   }
 })();
