@@ -4,14 +4,13 @@
     "source": "OpenPlan3D project xcwfe6mr / user-provided library backup",
     "sourceUpdatedAt": "2026-12-21T19:33:22.337Z",
     "orientation": "North is up on plan. The source Y-axis is mirrored so north-side windows stay at the top. +X east.",
-    "wallHeightMm": 2500,
-    "wallHeightStatus": "estimate / needs_check: source wall fields are 2350–2400 mm; earlier ceiling measurement was approximately 2500 mm.",
-    "note": "Schematic model for visualization, not a construction drawing.",
+    "wallHeightMm": 2350,
+    "wallHeightStatus": "temporary uniform working height: 235 cm across all 30 walls per user request; needs on-site verification room by room",
+    "note": "Schematic model for visualization, not a construction drawing. All wall heights are temporarily normalized to 2350 mm for the current working model; confirm individually on site before material takeoffs or construction.",
     "sourceFloorId": "0268k7u5",
     "sourceFloorName": "Ground Floor",
     "sourceWallHeightsCm": {
-      "235": 29,
-      "240": 1
+      "235": 30
     },
     "excludedRooms": [
       {
@@ -24,7 +23,8 @@
         "reason": "generic legacy room label; excluded from named-room display"
       }
     ],
-    "symbolElevationNote": "OpenPlan3D did not provide explicit elevations for gas, water and ceiling-light symbols. In the 3D viewer these are shown at approximate anchor heights for visibility only."
+    "symbolElevationNote": "OpenPlan3D did not provide explicit elevations for gas, water and ceiling-light symbols. In the 3D viewer these are shown at approximate anchor heights for visibility only.",
+    "workingGeometryUpdatedAt": "2026-12-22"
   },
   "bounds": {
     "minX": -610,
@@ -59,9 +59,9 @@
         "y": 150
       },
       "thicknessCm": 5,
-      "sourceHeightCm": 240,
-      "startHeightCm": 240,
-      "endHeightCm": 240
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "00D27F51-3B49-4504-93CF-C74A2FC22C4C",
