@@ -16,6 +16,14 @@
 
 **Проверка модели:** текущий файл OpenPlan3D содержит 30 сегментов стен, 8 дверей, 4 окна, 6 значков розеток и 4 значка выключателей. Программа распознала только одну комнату площадью 21,03 м²; это не площадь всей квартиры. Модель нужно завершить и проверить перед расчётами.
 
+## Как использовать ИИ в ремонте
+
+В проект добавлен рабочий регламент для ChatGPT, Codex, Claude Code и других помощников: анализ планов и обмеров, исследование материалов, расчёты, сравнение смет, подготовка заданий подрядчикам и обновление базы. Отдельно сохранён навык Prompt Improver — он помогает формулировать задачу без лишних технических ограничений.
+
+- [Как использовать ИИ в проекте ремонта](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/AI_WORKFLOW.md)
+- [Навык Prompt Improver](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/ai/skills/prompt-improver/SKILL.md)
+- [Обязательные инструкции AI-агентам](https://github.com/kortul/Hrushevka/blob/main/AGENTS.md)
+
 ## Кухня: предварительная схема комплектации
 
 Рекомендация Оли: рассмотреть готовые кухонные корпуса у [Невриды](https://www.nevrida.ru/kuhonnie-karkasi/), а отдельные декоративные детали заказать из [ЛДСП EGGER в БАЗИС](https://basisrf.ru/catalog/ldsp-egger/). Важное уточнение: услуга изготовления деталей вынесена на отдельную площадку [БАЗИС-КРОЙ](https://basis-kroy.ru/), где заявлены раскрой, кромление, присадка и фрезерование.
@@ -111,6 +119,7 @@
 
 - [База знаний Renovation_DB](https://github.com/kortul/Hrushevka/tree/main/Renovation_DB)
 - [Паспорт квартиры](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/PROJECT.md)
+- [Правила использования ИИ](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/AI_WORKFLOW.md)
 - [Инструкция по кухне](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/kitchen/cabinet-kitchen.md)
 - [Полная инструкция по покраске бетона](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/walls/concrete-painting.md)
 - [База знаний JSON](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/data/knowledge.json)
