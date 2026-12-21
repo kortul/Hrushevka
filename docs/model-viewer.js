@@ -128,9 +128,9 @@
     }
 
     const camera=new THREE.PerspectiveCamera(39,1,10,60000);
-    camera.up.set(0,0,-1);
+    camera.up.set(0,1,0); // World vertical: floor down, ceiling up.
     let theta=0.72,phi=0.93,radius=Math.max(width,depth)*1.58;
-    const target=new THREE.Vector3(center.x,500,center.z);
+    const target=new THREE.Vector3(center.x,1100,center.z);
     function placeCamera(){
       const sin=Math.sin(phi);
       camera.position.set(target.x+radius*sin*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*sin*Math.cos(theta));
@@ -158,7 +158,7 @@
       e.preventDefault();radius=Math.max(Math.max(width,depth)*0.6,Math.min(Math.max(width,depth)*3.8,radius*Math.exp(e.deltaY*0.001)));placeCamera();
     },{passive:false});
     document.getElementById("modelReset")?.addEventListener("click",()=>{
-      theta=0.72;phi=0.93;radius=Math.max(width,depth)*1.58;target.set(center.x,500,center.z);placeCamera();
+      theta=0.72;phi=0.93;radius=Math.max(width,depth)*1.58;target.set(center.x,1100,center.z);placeCamera();
     });
     document.getElementById("modelTop")?.addEventListener("click",()=>{
       theta=0;phi=0.09;radius=Math.max(width,depth)*1.48;target.set(center.x,0,center.z);placeCamera();
