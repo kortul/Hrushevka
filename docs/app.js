@@ -80,7 +80,7 @@
     if(e.key==="Escape"){search.value="";search.dispatchEvent(new Event("input"));search.blur();}
   });
 
-  const nav = [...document.querySelectorAll(".side-link")];
+  const nav = [...document.querySelectorAll(".side-link")].filter(a => (a.getAttribute("href") || "").startsWith("#"));
   const sections = nav.map(a=>document.querySelector(a.getAttribute("href"))).filter(Boolean);
   if("IntersectionObserver" in window){
     const observer = new IntersectionObserver(entries=>{
