@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d473e'/%3E%3Cpath d='M18 14v36m0-18 25-18M29 32l16 18' stroke='%23f4f1eb' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
-  <script type="module" src="./model-viewer.js?v=20261221-room-areas"></script>
+  <script type="module" src="./model-viewer.js?v=20261221-dimensions-2d-grid"></script>
 </head>
 <body>
   <header class="topbar">
@@ -135,11 +135,13 @@
             </div>
             <div class="model-controls">
               <div class="model-buttons">
+                <button class="model-button is-active" id="model3D" type="button" aria-pressed="true">3D</button>
+                <button class="model-button" id="modelTop" type="button" aria-pressed="false">2D план</button>
                 <button class="model-button" id="modelReset" type="button">Общий вид</button>
-                <button class="model-button" id="modelTop" type="button">Вид сверху</button>
+                <button class="model-button" id="modelDimensionsToggle" type="button" aria-pressed="false">Размеры: выкл</button>
                 <button class="model-button" id="modelAreaToggle" type="button" aria-controls="modelAreaPanel" aria-expanded="false">Площади комнат</button>
               </div>
-              <span class="model-control-note">ЛКМ — вращение · ПКМ — панорамирование · колесо — зум · клик по полу/стене — площадь</span>
+              <span class="model-control-note">3D: ЛКМ — вращение, ПКМ — панорамирование · 2D: ЛКМ — перемещение плана · колесо — зум</span>
             </div>
             <section class="model-area-panel" id="modelAreaPanel" aria-label="Площади помещений" hidden>
               <div class="model-area-selection" aria-live="polite">

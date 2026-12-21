@@ -34,9 +34,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const minX=b.minX*10,maxX=b.maxX*10,minZ=b.minY*10,maxZ=b.maxY*10;
     const center=new THREE.Vector3((minX+maxX)/2,0,(minZ+maxZ)/2);
     const width=maxX-minX,depth=maxZ-minZ;
-    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group(),roomFloorGroup=new THREE.Group();
+    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group(),roomFloorGroup=new THREE.Group(),dimension3DGroup=new THREE.Group(),dimension2DGroup=new THREE.Group();
     roomGroup.visible=false;
-    scene.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup);
+    dimension3DGroup.visible=false;
+    dimension2DGroup.visible=false;
+    scene.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup,dimension3DGroup,dimension2DGroup);
 
     // Structural color coding: exactly 12 cm = load-bearing; all other thicknesses = non-load-bearing.
     const loadBearingMaterial=new THREE.MeshStandardMaterial({color:0xe36a62,roughness:0.88});
@@ -75,8 +77,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const floorMat=new THREE.MeshStandardMaterial({color:0x4a514b,roughness:0.94});
     const floor=new THREE.Mesh(new THREE.PlaneGeometry(width+360,depth+360),floorMat);
     floor.rotation.x=-Math.PI/2;floor.position.set(center.x,-42,center.z);floorGroup.add(floor);
-    const grid=new THREE.GridHelper(Math.max(width,depth)+600,54,0x62766a,0x34433a);
-    grid.position.set(center.x,-34,center.z);floorGroup.add(grid);
+    const gridGroup=new THREE.Group();
+    floorGroup.add(gridGroup);
+    const gridMinorMaterial=new THREE.LineBasicMaterial({color:0x34433a,transparent:true,opacity:0.72,depthTest:true});
+    const gridMajorMaterial=new THREE.LineBasicMaterial({color:0x62766a,transparent:true,opacity:0.82,depthTest:true});
 
     const wallById=new Map(data.walls.map(w=>[w.id,w]));
     const wallRoomMap=new Map();
@@ -238,9 +242,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       return ordered;
     }
     const roomFloorMaterials=new Map();
+    const roomPlanPolygons=[];
     for(const room of data.rooms||[]){
       const points=roomBoundaryPoints(room);
       if(!points)continue;
+      roomPlanPolygons.push(points.map(point=>({x:point.x*10,z:point.y*10})));
       const shape=new THREE.Shape();
       shape.moveTo(points[0].x*10,-points[0].y*10);
       for(let i=1;i<points.length;i++)shape.lineTo(points[i].x*10,-points[i].y*10);
@@ -257,6 +263,204 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       roomFloorGroup.add(roomFloor);
       roomFloorMaterials.set(room.id,material);
     }
+
+    function mergeGridIntervals(intervals){
+      const sorted=intervals.filter(item=>item[1]-item[0]>8).sort((a,b)=>a[0]-b[0]);
+      const merged=[];
+      for(const interval of sorted){
+        const last=merged[merged.length-1];
+        if(last&&interval[0]<=last[1]+4)last[1]=Math.max(last[1],interval[1]);
+        else merged.push([interval[0],interval[1]]);
+      }
+      return merged;
+    }
+    function polygonLineIntervals(poly,fixed,isVertical){
+      const intersections=[];
+      for(let i=0;i<poly.length;i++){
+        const a=poly[i],b=poly[(i+1)%poly.length];
+        const av=isVertical?a.x:a.z,bv=isVertical?b.x:b.z;
+        if((av<=fixed&&bv>fixed)||(bv<=fixed&&av>fixed)){
+          const t=(fixed-av)/(bv-av);
+          const au=isVertical?a.z:a.x,bu=isVertical?b.z:b.x;
+          intersections.push(au+(bu-au)*t);
+        }
+      }
+      intersections.sort((a,b)=>a-b);
+      const intervals=[];
+      for(let i=0;i+1<intersections.length;i+=2)intervals.push([intersections[i],intersections[i+1]]);
+      return intervals;
+    }
+    function buildClippedGrid(polygons){
+      if(!polygons.length)return;
+      const all=polygons.flat();
+      const bounds={
+        minX:Math.min(...all.map(p=>p.x)),maxX:Math.max(...all.map(p=>p.x)),
+        minZ:Math.min(...all.map(p=>p.z)),maxZ:Math.max(...all.map(p=>p.z))
+      };
+      const spacing=200;
+      const minor=[],major=[];
+      const append=(target,x1,z1,x2,z2)=>target.push(x1,-34,z1,x2,-34,z2);
+      for(let x=Math.ceil(bounds.minX/spacing)*spacing;x<=bounds.maxX;x+=spacing){
+        const intervals=mergeGridIntervals(polygons.flatMap(poly=>polygonLineIntervals(poly,x,true)));
+        const target=Math.abs(x/1000-Math.round(x/1000))<0.00001?major:minor;
+        for(const [z1,z2] of intervals)append(target,x,z1,x,z2);
+      }
+      for(let z=Math.ceil(bounds.minZ/spacing)*spacing;z<=bounds.maxZ;z+=spacing){
+        const intervals=mergeGridIntervals(polygons.flatMap(poly=>polygonLineIntervals(poly,z,false)));
+        const target=Math.abs(z/1000-Math.round(z/1000))<0.00001?major:minor;
+        for(const [x1,x2] of intervals)append(target,x1,z,x2,z);
+      }
+      function addGridLines(values,material){
+        if(!values.length)return;
+        const geometry=new THREE.BufferGeometry();
+        geometry.setAttribute("position",new THREE.Float32BufferAttribute(values,3));
+        gridGroup.add(new THREE.LineSegments(geometry,material));
+      }
+      addGridLines(minor,gridMinorMaterial);
+      addGridLines(major,gridMajorMaterial);
+    }
+    buildClippedGrid(roomPlanPolygons);
+
+    // Dimension graphics use the wall coordinates, not rounded screen positions.
+    const dimensionLineMaterials=new Map();
+    function dimensionLineMaterial(color){
+      if(!dimensionLineMaterials.has(color)){
+        dimensionLineMaterials.set(color,new THREE.LineBasicMaterial({
+          color,transparent:true,opacity:0.94,depthTest:false,depthWrite:false
+        }));
+      }
+      return dimensionLineMaterials.get(color);
+    }
+    function addDimensionLine(group,a,b,color){
+      const geometry=new THREE.BufferGeometry().setFromPoints([a,b]);
+      const line=new THREE.Line(geometry,dimensionLineMaterial(color));
+      line.renderOrder=30;group.add(line);
+      return line;
+    }
+    function makeDimensionLabel(text,color,width){
+      const labelCanvas=document.createElement("canvas");
+      labelCanvas.width=320;labelCanvas.height=88;
+      const ctx=labelCanvas.getContext("2d");
+      if(!ctx)return null;
+      ctx.fillStyle="rgba(13,20,16,0.94)";
+      ctx.strokeStyle=color;ctx.lineWidth=5;
+      ctx.beginPath();ctx.roundRect(4,4,312,80,14);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#f5f8f4";ctx.textAlign="center";ctx.textBaseline="middle";
+      ctx.font="700 34px Arial, sans-serif";ctx.fillText(text,160,45,286);
+      const texture=new THREE.CanvasTexture(labelCanvas);texture.colorSpace=THREE.SRGBColorSpace;
+      const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:false,depthWrite:false,toneMapped:false});
+      const sprite=new THREE.Sprite(material);
+      const labelWidth=width||Math.max(360,Math.min(760,text.length*62+100));
+      sprite.scale.set(labelWidth,labelWidth*0.275,1);
+      sprite.renderOrder=31;
+      return sprite;
+    }
+    const formatCentimetres=value=>{
+      const rounded=Math.round(value*10)/10;
+      return (Number.isInteger(rounded)?String(rounded):rounded.toFixed(1).replace(".",",")) ;
+    };
+    function addPlanDimension(group,dimensionStart,dimensionEnd,referenceStart,referenceEnd,y,label,color,labelWidth){
+      const a=new THREE.Vector3(dimensionStart.x,y,dimensionStart.z);
+      const b=new THREE.Vector3(dimensionEnd.x,y,dimensionEnd.z);
+      const ra=new THREE.Vector3(referenceStart.x,y,referenceStart.z);
+      const rb=new THREE.Vector3(referenceEnd.x,y,referenceEnd.z);
+      addDimensionLine(group,ra,a,color);
+      addDimensionLine(group,rb,b,color);
+      addDimensionLine(group,a,b,color);
+      const direction=new THREE.Vector2(b.x-a.x,b.z-a.z).normalize();
+      const perpendicular=new THREE.Vector2(-direction.y,direction.x);
+      const tick=58;
+      for(const point of [a,b]){
+        const v=new THREE.Vector3(perpendicular.x*tick,0,perpendicular.y*tick);
+        addDimensionLine(group,point.clone().sub(v),point.clone().add(v),color);
+      }
+      const sprite=makeDimensionLabel(label,color,labelWidth);
+      if(sprite){
+        sprite.position.set((a.x+b.x)/2,y+65,(a.z+b.z)/2);
+        group.add(sprite);
+      }
+    }
+    function outwardWallNormal(wall){
+      const dx=(wall.end.x-wall.start.x),dz=(wall.end.y-wall.start.y);
+      const length=Math.hypot(dx,dz)||1;
+      let nx=-dz/length,nz=dx/length;
+      const midX=(wall.start.x+wall.end.x)*5,midZ=(wall.start.y+wall.end.y)*5;
+      if(nx*(center.x-midX)+nz*(center.z-midZ)>0){nx=-nx;nz=-nz;}
+      return {x:nx,z:nz};
+    }
+    function buildDimensionLayer(group,y,is3D){
+      const wallColor=0xd4e7d8,doorColor=0xf0b875,windowColor=0x75c9e8,overallColor=0xffffff;
+      (data.walls||[]).forEach((wall,index)=>{
+        const x1=wall.start.x*10,z1=wall.start.y*10,x2=wall.end.x*10,z2=wall.end.y*10;
+        const lengthCm=Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y);
+        if(lengthCm<2)return;
+        const normal=outwardWallNormal(wall),offset=430+(index%3)*95;
+        addPlanDimension(group,
+          {x:x1+normal.x*offset,z:z1+normal.z*offset},
+          {x:x2+normal.x*offset,z:z2+normal.z*offset},
+          {x:x1,z:z1},{x:x2,z:z2},y,formatCentimetres(lengthCm),wallColor);
+      });
+      for(const wall of data.walls||[]){
+        const dx=(wall.end.x-wall.start.x),dz=(wall.end.y-wall.start.y);
+        const lengthCm=Math.hypot(dx,dz);if(lengthCm<2)continue;
+        const ux=dx/lengthCm,uz=dz/lengthCm,normal=outwardWallNormal(wall);
+        for(const door of (data.doors||[]).filter(item=>item.wallId===wall.id)){
+          const centerCm=Number(door.position)*lengthCm,half=(Number(door.widthCm)||0)/2;
+          const startCm=Math.max(0,centerCm-half),endCm=Math.min(lengthCm,centerCm+half);
+          const refStart={x:(wall.start.x+ux*startCm)*10,z:(wall.start.y+uz*startCm)*10};
+          const refEnd={x:(wall.start.x+ux*endCm)*10,z:(wall.start.y+uz*endCm)*10};
+          const offset=-245;
+          addPlanDimension(group,
+            {x:refStart.x+normal.x*offset,z:refStart.z+normal.z*offset},
+            {x:refEnd.x+normal.x*offset,z:refEnd.z+normal.z*offset},
+            refStart,refEnd,y,
+            "Д "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(door.heightCm)||0),
+            doorColor,690);
+        }
+        for(const window of (data.windows||[]).filter(item=>item.wallId===wall.id)){
+          const centerCm=Number(window.position)*lengthCm,half=(Number(window.widthCm)||0)/2;
+          const startCm=Math.max(0,centerCm-half),endCm=Math.min(lengthCm,centerCm+half);
+          const refStart={x:(wall.start.x+ux*startCm)*10,z:(wall.start.y+uz*startCm)*10};
+          const refEnd={x:(wall.start.x+ux*endCm)*10,z:(wall.start.y+uz*endCm)*10};
+          const offset=-390;
+          addPlanDimension(group,
+            {x:refStart.x+normal.x*offset,z:refStart.z+normal.z*offset},
+            {x:refEnd.x+normal.x*offset,z:refEnd.z+normal.z*offset},
+            refStart,refEnd,y,
+            "О "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(window.heightCm)||0),
+            windowColor,690);
+          if(is3D&&Number(window.sillHeightCm)>0){
+            const sillLabel=makeDimensionLabel("П "+formatCentimetres(Number(window.sillHeightCm)),windowColor,460);
+            if(sillLabel){
+              sillLabel.position.set((refStart.x+refEnd.x)/2,y+170,(refStart.z+refEnd.z)/2);
+              group.add(sillLabel);
+            }
+          }
+        }
+      }
+      // Overall apartment extents, placed outside the footprint.
+      addPlanDimension(group,
+        {x:minX,z:maxZ+1050},{x:maxX,z:maxZ+1050},
+        {x:minX,z:maxZ},{x:maxX,z:maxZ},y,
+        formatCentimetres((maxX-minX)/10),overallColor,520);
+      addPlanDimension(group,
+        {x:maxX+1050,z:minZ},{x:maxX+1050,z:maxZ},
+        {x:maxX,z:minZ},{x:maxX,z:maxZ},y,
+        formatCentimetres((maxZ-minZ)/10),overallColor,520);
+      if(is3D){
+        const x=minX-750,z=minZ-250;
+        const a=new THREE.Vector3(x,0,z),b=new THREE.Vector3(x,measurementWallHeightM*1000,z);
+        addDimensionLine(group,a,b,overallColor);
+        const tick=65;
+        for(const p of [a,b]){
+          addDimensionLine(group,new THREE.Vector3(p.x-tick,p.y,p.z),new THREE.Vector3(p.x+tick,p.y,p.z),overallColor);
+        }
+        const label=makeDimensionLabel("В "+formatCentimetres(measurementWallHeightM*100),overallColor,520);
+        if(label){label.position.set(x+180,measurementWallHeightM*500,z);group.add(label);}
+      }
+    }
+    buildDimensionLayer(dimension3DGroup,(Number(data.metadata.wallHeightMm)||2500)+220,true);
+    buildDimensionLayer(dimension2DGroup,100,false);
 
     // Utility symbols in the 3D scene are vector pictograms, not text labels.
     function makeSymbolIconSprite(kind,color,size=240){
@@ -394,41 +598,100 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
     }
 
-    // Match Grade Optimizer camera interaction: OrbitControls, damping 0.08,
-    // left-drag rotate, right-drag pan, wheel zoom with a short eased target.
-    const camera=new THREE.PerspectiveCamera(55,1,1,100000);
-    camera.up.set(0,1,0);
+    // 3D uses perspective OrbitControls; 2D uses a true orthographic top plan.
+    const camera3D=new THREE.PerspectiveCamera(55,1,1,100000);
+    camera3D.up.set(0,1,0);
+    const camera2D=new THREE.OrthographicCamera(-5000,5000,5000,-5000,1,100000);
+    camera2D.up.set(0,0,-1);
+    let camera=camera3D;
+    let activeView="3d";
     const target=new THREE.Vector3(center.x,1100,center.z);
     const defaultDirection=new THREE.Vector3(1,0.68,1).normalize();
     const sceneRadius=Math.max(Math.hypot(width,depth,data.metadata.wallHeightMm)*0.5,800);
-    const defaultDistance=sceneRadius/Math.max(0.1,Math.sin(THREE.MathUtils.degToRad(camera.fov*0.5)))*1.18;
+    const defaultDistance=sceneRadius/Math.max(0.1,Math.sin(THREE.MathUtils.degToRad(camera3D.fov*0.5)))*1.18;
     const minCameraDistance=200;
     const sceneViewMaxDistance=Math.max(width,depth)*5;
-    const controls=new OrbitControls(camera,canvas);
-    controls.target.copy(target);
-    controls.enableDamping=true;
-    controls.dampingFactor=0.08;
-    controls.screenSpacePanning=true;
-    controls.enableZoom=false;
-    controls.rotateSpeed=0.8;
-    controls.minDistance=minCameraDistance;
-    controls.maxDistance=sceneViewMaxDistance;
-    controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
-    controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
-    camera.position.copy(target).addScaledVector(defaultDirection,defaultDistance);
-    controls.update();
+    let controls=null;
     let targetDist=null;
-
-    function setDefaultCamera(){
-      target.set(center.x,1100,center.z);
-      controls.target.copy(target);
-      camera.position.copy(target).addScaledVector(defaultDirection,defaultDistance);
-      controls.update();
-      targetDist=null;
+    let targetOrthoZoom=null;
+    let dimensionsVisible=false;
+    const dimensionToggle=document.getElementById("modelDimensionsToggle");
+    function updateDimensionVisibility(){
+      dimension3DGroup.visible=dimensionsVisible&&activeView==="3d";
+      dimension2DGroup.visible=dimensionsVisible&&activeView==="2d";
     }
+    function updateOrthographicFrustum(){
+      const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight),aspect=w/h;
+      const margin=1.16;
+      const viewHeight=Math.max(depth,width/aspect)*margin;
+      const viewWidth=viewHeight*aspect;
+      camera2D.left=-viewWidth/2;camera2D.right=viewWidth/2;
+      camera2D.top=viewHeight/2;camera2D.bottom=-viewHeight/2;
+      camera2D.updateProjectionMatrix();
+    }
+    function configureControls(){
+      if(controls)controls.dispose();
+      controls=new OrbitControls(camera,canvas);
+      controls.enableDamping=true;
+      controls.dampingFactor=0.08;
+      controls.screenSpacePanning=true;
+      controls.enableZoom=false;
+      controls.minDistance=minCameraDistance;
+      controls.maxDistance=sceneViewMaxDistance;
+      if(activeView==="3d"){
+        controls.enableRotate=true;
+        controls.rotateSpeed=0.8;
+        controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
+        controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+      }else{
+        controls.enableRotate=false;
+        controls.mouseButtons={LEFT:THREE.MOUSE.PAN,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
+        controls.touches={ONE:THREE.TOUCH.PAN,TWO:THREE.TOUCH.DOLLY_PAN};
+      }
+    }
+    function resetCameraForMode(){
+      targetDist=null;targetOrthoZoom=null;
+      if(activeView==="3d"){
+        target.set(center.x,1100,center.z);
+        camera3D.up.set(0,1,0);
+        camera3D.position.copy(target).addScaledVector(defaultDirection,defaultDistance);
+      }else{
+        updateOrthographicFrustum();
+        target.set(center.x,0,center.z);
+        camera2D.up.set(0,0,-1);
+        camera2D.zoom=1;
+        camera2D.position.set(center.x,Math.max(width,depth)*2.8,center.z+0.001);
+        camera2D.lookAt(target);
+        camera2D.updateProjectionMatrix();
+      }
+      controls.target.copy(target);
+      controls.update();
+    }
+    function setViewMode(mode,reset=true){
+      if(mode!=="3d"&&mode!=="2d")return;
+      activeView=mode;
+      camera=mode==="3d"?camera3D:camera2D;
+      if(mode==="2d")updateOrthographicFrustum();
+      configureControls();
+      if(reset)resetCameraForMode();
+      updateDimensionVisibility();
+      const view3DButton=document.getElementById("model3D");
+      const view2DButton=document.getElementById("modelTop");
+      if(view3DButton){
+        view3DButton.classList.toggle("is-active",mode==="3d");
+        view3DButton.setAttribute("aria-pressed",String(mode==="3d"));
+      }
+      if(view2DButton){
+        view2DButton.classList.toggle("is-active",mode==="2d");
+        view2DButton.setAttribute("aria-pressed",String(mode==="2d"));
+      }
+    }
+    setViewMode("3d",true);
     function resize(){
       const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
-      renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+      renderer.setSize(w,h,false);
+      camera3D.aspect=w/h;camera3D.updateProjectionMatrix();
+      updateOrthographicFrustum();
     }
     resize();
     const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup,rooms:roomGroup,markers:markerGroup};
@@ -440,22 +703,28 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
     canvas.addEventListener("wheel",ev=>{
       ev.preventDefault();
-      const direction=new THREE.Vector3().subVectors(camera.position,controls.target);
-      const distance=direction.length();
-      const factor=Math.exp(ev.deltaY*0.0012);
-      targetDist=THREE.MathUtils.clamp(distance*factor,minCameraDistance,sceneViewMaxDistance);
+      const factor=Math.exp(-ev.deltaY*0.0012);
+      if(activeView==="2d"){
+        targetOrthoZoom=THREE.MathUtils.clamp(camera2D.zoom*factor,0.45,12);
+      }else{
+        const direction=new THREE.Vector3().subVectors(camera.position,controls.target);
+        const distance=direction.length();
+        targetDist=THREE.MathUtils.clamp(distance/factor,minCameraDistance,sceneViewMaxDistance);
+      }
     },{passive:false});
 
-    document.getElementById("modelReset")?.addEventListener("click",setDefaultCamera);
-    document.getElementById("modelTop")?.addEventListener("click",()=>{
-      const topTarget=new THREE.Vector3(center.x,0,center.z);
-      const topDistance=Math.max(width,depth)*1.48;
-      controls.target.copy(topTarget);
-      // A tiny horizontal offset avoids the singularity at the exact polar axis.
-      camera.position.set(topTarget.x,topTarget.y+topDistance,topTarget.z+topDistance*0.002);
-      controls.update();
-      targetDist=null;
-    });
+    document.getElementById("modelReset")?.addEventListener("click",()=>setViewMode("3d",true));
+    document.getElementById("model3D")?.addEventListener("click",()=>setViewMode("3d",true));
+    document.getElementById("modelTop")?.addEventListener("click",()=>setViewMode("2d",true));
+    if(dimensionToggle){
+      dimensionToggle.addEventListener("click",()=>{
+        dimensionsVisible=!dimensionsVisible;
+        dimensionToggle.classList.toggle("is-active",dimensionsVisible);
+        dimensionToggle.setAttribute("aria-pressed",String(dimensionsVisible));
+        dimensionToggle.textContent=dimensionsVisible?"Размеры: вкл":"Размеры: выкл";
+        updateDimensionVisibility();
+      });
+    }
 
     const areaPanel=document.getElementById("modelAreaPanel");
     const areaToggle=document.getElementById("modelAreaToggle");
@@ -579,12 +848,18 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     else window.addEventListener("resize",resize);
     function animate(){
       requestAnimationFrame(animate);
-      if(targetDist!==null){
-        const direction=new THREE.Vector3().subVectors(camera.position,controls.target);
+      if(activeView==="3d"&&targetDist!==null){
+        const direction=new THREE.Vector3().subVectors(camera3D.position,controls.target);
         const currentDistance=direction.length();
         const nextDistance=THREE.MathUtils.lerp(currentDistance,targetDist,0.15);
         if(Math.abs(nextDistance-targetDist)<0.5)targetDist=null;
-        camera.position.copy(controls.target).addScaledVector(direction.normalize(),nextDistance);
+        camera3D.position.copy(controls.target).addScaledVector(direction.normalize(),nextDistance);
+      }
+      if(activeView==="2d"&&targetOrthoZoom!==null){
+        const nextZoom=THREE.MathUtils.lerp(camera2D.zoom,targetOrthoZoom,0.15);
+        if(Math.abs(nextZoom-targetOrthoZoom)<0.002)targetOrthoZoom=null;
+        camera2D.zoom=nextZoom;
+        camera2D.updateProjectionMatrix();
       }
       controls.update();
       renderer.render(scene,camera);
@@ -594,6 +869,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     function syncTheme(){
       const dark=isDark();scene.background=new THREE.Color(dark?0x111a15:0xdfe7e0);
       floorMat.color.setHex(dark?0x4a514b:0xc9cfc5);
+      gridMinorMaterial.color.setHex(dark?0x34433a:0xaeb9ae);
+      gridMajorMaterial.color.setHex(dark?0x62766a:0x7d8d80);
       loadBearingMaterial.color.setHex(dark?0xe36a62:0xb9363f);
       nonLoadBearingMaterial.color.setHex(dark?0x55a9df:0x176fae);
     }
