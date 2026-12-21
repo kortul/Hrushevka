@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d473e'/%3E%3Cpath d='M18 14v36m0-18 25-18M29 32l16 18' stroke='%23f4f1eb' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
-  <script type="module" src="./model-viewer.js?v=20261221-spatial-markers"></script>
+  <script type="module" src="./model-viewer.js?v=20261221-wall-opacity-icons"></script>
 </head>
 <body>
   <header class="topbar">
@@ -97,28 +97,34 @@
           <div class="model-card">
             <div class="model-toolbar">
               <div class="model-caption"><b>HRUSHEVKA / MODEL 03</b><small>+X восток · север ↑ · размеры в мм</small></div>
-              <div class="model-layers" aria-label="Видимость слоёв модели">
-                <label><input type="checkbox" data-model-layer="walls" checked>Стены</label>
-                <label><input type="checkbox" data-model-layer="floor" checked>Пол</label>
-                <label><input type="checkbox" data-model-layer="windows" checked>Окна</label>
-                <label><input type="checkbox" data-model-layer="doors" checked>Двери</label>
-                <label><input type="checkbox" data-model-layer="furniture" checked>Мебель</label>
-                <label><input type="checkbox" data-model-layer="markers" checked>Коммуникации</label>
-                <label><input type="checkbox" data-model-layer="rooms" checked>Названия комнат</label>
+              <div class="model-toolbar-tools">
+                <div class="model-layers" aria-label="Видимость слоёв модели">
+                  <label title="Стены"><input type="checkbox" data-model-layer="walls" checked aria-label="Стены"><span class="layer-icon" aria-hidden="true">🧱</span></label>
+                  <label title="Пол"><input type="checkbox" data-model-layer="floor" checked aria-label="Пол"><span class="layer-icon" aria-hidden="true">▦</span></label>
+                  <label title="Окна"><input type="checkbox" data-model-layer="windows" checked aria-label="Окна"><span class="layer-icon" aria-hidden="true">🪟</span></label>
+                  <label title="Двери"><input type="checkbox" data-model-layer="doors" checked aria-label="Двери"><span class="layer-icon" aria-hidden="true">🚪</span></label>
+                  <label title="Мебель"><input type="checkbox" data-model-layer="furniture" checked aria-label="Мебель"><span class="layer-icon" aria-hidden="true">🛋️</span></label>
+                  <label title="Коммуникации"><input type="checkbox" data-model-layer="markers" checked aria-label="Коммуникации"><span class="layer-icon" aria-hidden="true">🔌</span></label>
+                  <label title="Названия комнат"><input type="checkbox" data-model-layer="rooms" aria-label="Названия комнат"><span class="layer-icon" aria-hidden="true">🏷️</span></label>
+                </div>
+                <div class="wall-opacity-control" title="Прозрачность стен">
+                  <span class="wall-opacity-icon" aria-hidden="true">◐</span>
+                  <input id="wallOpacity" type="range" min="0" max="100" step="5" value="100" aria-label="Прозрачность стен">
+                  <output id="wallOpacityValue" for="wallOpacity">100%</output>
+                </div>
               </div>
             </div>
-            <div class="wall-legend" aria-label="Обозначения типов стен">
-              <span class="wall-legend-item"><i class="wall-legend-swatch wall-legend-load-bearing"></i><b>Несущие</b><span>12 см · <strong id="loadBearingCount">14</strong></span></span>
-              <span class="wall-legend-item"><i class="wall-legend-swatch wall-legend-non-bearing"></i><b>Ненесущие</b><span>остальные · <strong id="nonLoadBearingCount">16</strong></span></span>
-              <span class="wall-legend-note">Цвет по толщине сегмента из плана</span>
+            <div class="wall-legend" aria-label="Типы стен">
+              <span class="wall-legend-item" title="Несущие стены · 12 см" aria-label="Несущие стены, 12 сантиметров"><i class="wall-legend-swatch wall-legend-load-bearing"></i><span aria-hidden="true">🏢</span><strong>12 см · <span id="loadBearingCount">14</span></strong></span>
+              <span class="wall-legend-item" title="Ненесущие стены · остальные толщины" aria-label="Ненесущие стены, остальные толщины"><i class="wall-legend-swatch wall-legend-non-bearing"></i><span aria-hidden="true">🧱</span><strong><span id="nonLoadBearingCount">16</span></strong></span>
             </div>
-            <div class="symbol-legend" aria-label="Обозначения инженерных точек">
-              <span><i class="symbol-swatch symbol-outlet"></i>Розетки · 5</span>
-              <span><i class="symbol-swatch symbol-switch"></i>Выключатели · 4</span>
-              <span><i class="symbol-swatch symbol-gas"></i>Газ · 1</span>
-              <span><i class="symbol-swatch symbol-water"></i>Вода · 1</span>
-              <span><i class="symbol-swatch symbol-light"></i>Люстры · 3</span>
-              <span><i class="symbol-swatch symbol-room"></i>Комната и площадь</span>
+            <div class="symbol-legend" aria-label="Типы инженерных отметок">
+              <span title="Розетки" aria-label="Розетки"><i class="symbol-swatch symbol-outlet"></i><span aria-hidden="true">🔌</span><b>5</b></span>
+              <span title="Выключатели" aria-label="Выключатели"><i class="symbol-swatch symbol-switch"></i><span aria-hidden="true">🎚️</span><b>4</b></span>
+              <span title="Газ" aria-label="Газ"><i class="symbol-swatch symbol-gas"></i><span aria-hidden="true">🔥</span><b>1</b></span>
+              <span title="Вода" aria-label="Вода"><i class="symbol-swatch symbol-water"></i><span aria-hidden="true">💧</span><b>1</b></span>
+              <span title="Люстры" aria-label="Люстры"><i class="symbol-swatch symbol-light"></i><span aria-hidden="true">💡</span><b>3</b></span>
+              <span title="Названия и площади комнат" aria-label="Названия и площади комнат"><i class="symbol-swatch symbol-room"></i><span aria-hidden="true">🏷️</span></span>
             </div>
             <div class="model-viewport" id="apartmentViewport">
               <canvas id="apartmentCanvas" aria-label="Интерактивная трёхмерная модель квартиры"></canvas>

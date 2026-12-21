@@ -35,11 +35,29 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const center=new THREE.Vector3((minX+maxX)/2,0,(minZ+maxZ)/2);
     const width=maxX-minX,depth=maxZ-minZ;
     const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group();
+    roomGroup.visible=false;
     scene.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup);
 
     // Structural color coding: exactly 12 cm = load-bearing; all other thicknesses = non-load-bearing.
     const loadBearingMaterial=new THREE.MeshStandardMaterial({color:0xe36a62,roughness:0.88});
     const nonLoadBearingMaterial=new THREE.MeshStandardMaterial({color:0x55a9df,roughness:0.9});
+    const wallMaterials=[loadBearingMaterial,nonLoadBearingMaterial];
+    const wallOpacityInput=document.getElementById("wallOpacity");
+    const wallOpacityValue=document.getElementById("wallOpacityValue");
+    function setWallOpacity(value){
+      const opacity=THREE.MathUtils.clamp(Number(value)/100,0,1);
+      for(const material of wallMaterials){
+        material.opacity=opacity;
+        material.transparent=opacity<0.999;
+        material.depthWrite=opacity>=0.999;
+        material.needsUpdate=true;
+      }
+      if(wallOpacityValue)wallOpacityValue.value=Math.round(opacity*100)+"%";
+    }
+    if(wallOpacityInput){
+      wallOpacityInput.addEventListener("input",()=>setWallOpacity(wallOpacityInput.value));
+      setWallOpacity(wallOpacityInput.value);
+    }
     const doorMaterial=new THREE.MeshStandardMaterial({color:0x9b7654,roughness:0.72});
     const glassMaterial=new THREE.MeshPhysicalMaterial({color:0x75b9d1,roughness:0.18,metalness:0.08,transparent:true,opacity:0.62,transmission:0.12});
     const frameMaterial=new THREE.MeshStandardMaterial({color:0xd3ddd8,roughness:0.5});
@@ -260,7 +278,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     resize();
     const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup,rooms:roomGroup,markers:markerGroup};
     document.querySelectorAll("[data-model-layer]").forEach(input=>{
-      input.addEventListener("change",()=>{const group=groups[input.dataset.modelLayer];if(group)group.visible=input.checked;});
+      const group=groups[input.dataset.modelLayer];
+      if(group)group.visible=input.checked;
+      input.addEventListener("change",()=>{if(group)group.visible=input.checked;});
     });
 
     canvas.addEventListener("wheel",ev=>{

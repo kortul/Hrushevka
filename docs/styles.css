@@ -117,3 +117,23 @@ html[data-theme="light"] .symbol-gas{background:#bd5428}
 html[data-theme="light"] .symbol-water{background:#147fb7}
 html[data-theme="light"] .symbol-light{background:#ad8e26}
 html[data-theme="light"] .symbol-room{background:#467657}
+
+
+/* Icon-only model layer controls and wall opacity slider */
+.model-toolbar{flex-wrap:wrap}
+.model-toolbar-tools{display:flex;align-items:center;justify-content:flex-end;gap:12px;flex-wrap:wrap;margin-left:auto}
+.model-layers{align-items:center;gap:6px}
+.model-layers label{justify-content:center;min-width:34px;min-height:33px;padding:4px 6px;gap:4px;border-radius:8px;background:var(--paper)}
+.model-layers label:has(input:checked){border-color:var(--green2);background:var(--paper2);color:var(--ink)}
+.model-layers input{width:11px;height:11px;accent-color:var(--green2)}
+.layer-icon{font-size:17px;line-height:1;display:inline-flex;align-items:center;justify-content:center;min-width:19px}
+.wall-opacity-control{display:flex;align-items:center;gap:8px;min-height:34px;padding:4px 9px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--muted)}
+.wall-opacity-icon{font-size:19px;line-height:1;color:var(--ink)}
+.wall-opacity-control input{width:112px;accent-color:var(--green2);cursor:pointer}
+.wall-opacity-control output{min-width:34px;text-align:right;font:700 10px ui-monospace,monospace;color:var(--ink);font-variant-numeric:tabular-nums}
+.wall-legend-item strong{font:700 10px ui-monospace,monospace;color:var(--ink)}
+.wall-legend-item>span[aria-hidden="true"],.symbol-legend>span>span[aria-hidden="true"]{font-size:16px;line-height:1}
+.symbol-legend>span{gap:6px}
+.symbol-legend>span b{font:700 10px ui-monospace,monospace;color:var(--ink)}
+@media(max-width:900px){.model-toolbar-tools{justify-content:flex-start;margin-left:0}.model-layers{justify-content:flex-start}}
+@media(max-width:700px){.model-toolbar-tools{width:100%;gap:8px}.wall-opacity-control{flex:1;min-width:150px}.wall-opacity-control input{flex:1;width:auto;min-width:55px}.model-layers label{min-width:33px}}
