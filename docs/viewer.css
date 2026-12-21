@@ -197,3 +197,41 @@ body.viewer-page{background:#101713;color:#e7eee8;font-family:Inter,"Segoe UI",A
 :root[data-theme="light"] .viewer-area-panel .model-area-table tbody tr.is-selected{background:#e4eee2}
 :root[data-theme="light"] .viewer-area-panel .model-area-table tbody tr.is-selected td:first-child,:root[data-theme="light"] .viewer-area-panel .model-area-table tfoot th,:root[data-theme="light"] .viewer-area-panel .model-area-table tfoot td{color:#477b52}
 :root[data-theme="light"] .viewer-area-panel .model-area-note{color:#718174}
+
+/* Whole-plan version switch: measured state and the separate Astra design model. */
+.viewer-variant-switch{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;padding:4px;border:1px solid #ffffff20;border-radius:9px;background:rgba(13,20,16,.68);box-shadow:0 6px 22px #00000018;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.variant-tab{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:31px;padding:0 13px;border:1px solid transparent;border-radius:6px;color:#aab8ad;text-decoration:none;font:650 10px var(--sans);white-space:nowrap;transition:background .15s ease,border-color .15s ease,color .15s ease}
+.variant-tab:hover{color:#e5eee7;background:#24342a}
+.variant-tab.is-active{border-color:#779a81;background:#2c4735;color:#edf5ee;box-shadow:inset 0 0 0 1px #8aaf9438}
+.variant-tab span{padding:2px 4px;border-radius:3px;background:#d3a66d20;color:#d7b783;font:700 8px ui-monospace,monospace;letter-spacing:.06em}
+.design-notice{position:fixed;z-index:12;top:50%;left:50%;transform:translate(-50%,-50%);width:min(420px,calc(100vw - 32px));padding:23px 24px;border:1px solid #ffffff2a;border-radius:14px;background:rgba(17,27,21,.94);color:#e7eee8;box-shadow:0 22px 70px #00000066;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);text-align:left}
+.design-notice[hidden]{display:none!important}
+.design-notice strong{display:block;margin-top:8px;font:500 24px/1.15 Georgia,serif}
+.design-notice p{margin:11px 0 15px;color:#a9b8ac;font-size:12px;line-height:1.6}
+.design-notice a{color:#a7cbb0;font-size:11px;font-weight:700;text-decoration:none}
+.design-notice a:hover{text-decoration:underline}
+body[data-view-mode="design"] .viewer-tools,body[data-view-mode="design"] .viewer-model-summary{display:none!important}
+body[data-view-mode="design"] .viewer-model-buttons #modelDimensionsToggle,body[data-view-mode="design"] .viewer-model-buttons #modelAreaToggle{display:none!important}
+@media(max-width:1050px){
+  .viewer-variant-switch{position:static;transform:none;margin-left:auto;margin-right:auto}
+  .viewer-topbar{gap:12px}
+}
+@media(max-width:700px){
+  .viewer-topbar{height:58px;gap:5px;padding:0 7px}
+  .viewer-variant-switch{gap:2px;padding:3px;border-radius:7px}
+  .variant-tab{min-height:30px;padding:0 8px;font-size:9px}
+  .variant-tab span{font-size:7px}
+  .viewer-actions{gap:5px}
+  .viewer-database-link{font-size:0;gap:0;padding:0 9px}
+  .viewer-database-link span{font-size:15px}
+  .viewer-brand-copy small{display:none}
+  .design-notice{padding:19px}
+  .design-notice strong{font-size:21px}
+}
+@media(max-width:380px){
+  .viewer-variant-switch{margin:0 auto}
+  .variant-tab{padding:0 6px;font-size:8px}
+  .viewer-brand{gap:5px}
+  .viewer-brand-mark{width:29px;height:29px}
+  .viewer-actions .viewer-theme-toggle{display:none}
+}
