@@ -398,7 +398,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         addPlanDimension(group,
           {x:x1+normal.x*offset,z:z1+normal.z*offset},
           {x:x2+normal.x*offset,z:z2+normal.z*offset},
-          {x:x1,z:z1},{x:x2,z:z2},y,formatCentimetres(lengthCm),wallColor);
+          {x:x1,z:z1},{x:x2,z:z2},y,formatCentimetres(lengthCm)+" см",wallColor,
+          Math.max(620,Math.min(900,lengthCm*7.5)));
       });
       for(const wall of data.walls||[]){
         const dx=(wall.end.x-wall.start.x),dz=(wall.end.y-wall.start.y);
@@ -414,8 +415,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
             {x:refStart.x+normal.x*offset,z:refStart.z+normal.z*offset},
             {x:refEnd.x+normal.x*offset,z:refEnd.z+normal.z*offset},
             refStart,refEnd,y,
-            "Д "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(door.heightCm)||0),
-            doorColor,690);
+            "Д "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(door.heightCm)||0)+" см",
+            doorColor,900);
         }
         for(const window of (data.windows||[]).filter(item=>item.wallId===wall.id)){
           const centerCm=Number(window.position)*lengthCm,half=(Number(window.widthCm)||0)/2;
@@ -427,10 +428,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
             {x:refStart.x+normal.x*offset,z:refStart.z+normal.z*offset},
             {x:refEnd.x+normal.x*offset,z:refEnd.z+normal.z*offset},
             refStart,refEnd,y,
-            "О "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(window.heightCm)||0),
-            windowColor,690);
+            "О "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(window.heightCm)||0)+" см",
+            windowColor,900);
           if(is3D&&Number(window.sillHeightCm)>0){
-            const sillLabel=makeDimensionLabel("П "+formatCentimetres(Number(window.sillHeightCm)),windowColor,460);
+            const sillLabel=makeDimensionLabel("П "+formatCentimetres(Number(window.sillHeightCm))+" см",windowColor,600);
             if(sillLabel){
               sillLabel.position.set((refStart.x+refEnd.x)/2,y+170,(refStart.z+refEnd.z)/2);
               group.add(sillLabel);
@@ -442,11 +443,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       addPlanDimension(group,
         {x:minX,z:maxZ+1050},{x:maxX,z:maxZ+1050},
         {x:minX,z:maxZ},{x:maxX,z:maxZ},y,
-        formatCentimetres((maxX-minX)/10),overallColor,520);
+        formatCentimetres((maxX-minX)/10)+" см",overallColor,850);
       addPlanDimension(group,
         {x:maxX+1050,z:minZ},{x:maxX+1050,z:maxZ},
         {x:maxX,z:minZ},{x:maxX,z:maxZ},y,
-        formatCentimetres((maxZ-minZ)/10),overallColor,520);
+        formatCentimetres((maxZ-minZ)/10)+" см",overallColor,850);
       if(is3D){
         const x=minX-750,z=minZ-250;
         const a=new THREE.Vector3(x,0,z),b=new THREE.Vector3(x,measurementWallHeightM*1000,z);
@@ -455,7 +456,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         for(const p of [a,b]){
           addDimensionLine(group,new THREE.Vector3(p.x-tick,p.y,p.z),new THREE.Vector3(p.x+tick,p.y,p.z),overallColor);
         }
-        const label=makeDimensionLabel("В "+formatCentimetres(measurementWallHeightM*100),overallColor,520);
+        const label=makeDimensionLabel("В "+formatCentimetres(measurementWallHeightM*100)+" см",overallColor,700);
         if(label){label.position.set(x+180,measurementWallHeightM*500,z);group.add(label);}
       }
     }
