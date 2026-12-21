@@ -98,3 +98,22 @@
 
 html[data-theme="light"] .wall-legend-load-bearing{background:#b9363f}
 html[data-theme="light"] .wall-legend-non-bearing{background:#176fae}
+
+/* Room and utility symbol legend */
+.symbol-legend{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;padding:10px 17px;border-bottom:1px solid var(--line);background:var(--white)}
+.symbol-legend>span{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:10px}
+.symbol-swatch{display:inline-block;width:10px;height:10px;border-radius:50%;box-shadow:0 0 0 1px #00000018}
+.symbol-outlet{background:#20b98b}
+.symbol-switch{background:#f0b84c}
+.symbol-gas{background:#ed8451}
+.symbol-water{background:#55b9ee}
+.symbol-light{background:#e9d477}
+.symbol-room{background:#83ad91}
+@media(max-width:700px){.symbol-legend{gap:9px 13px}.symbol-legend>span{font-size:9px}}
+
+html[data-theme="light"] .symbol-outlet{background:#14845e}
+html[data-theme="light"] .symbol-switch{background:#b97809}
+html[data-theme="light"] .symbol-gas{background:#bd5428}
+html[data-theme="light"] .symbol-water{background:#147fb7}
+html[data-theme="light"] .symbol-light{background:#ad8e26}
+html[data-theme="light"] .symbol-room{background:#467657}

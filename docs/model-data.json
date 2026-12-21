@@ -1,12 +1,30 @@
 {
   "metadata": {
     "title": "Hrushevka apartment model",
-    "source": "kortul/Hrushevka / Plan_Measure/plan_21Dec_9pm43min.json",
-    "sourceUpdatedAt": "2026-12-21T18:43:41.206Z",
+    "source": "OpenPlan3D project xcwfe6mr / user-provided library backup",
+    "sourceUpdatedAt": "2026-12-21T19:33:22.337Z",
     "orientation": "North is up on plan. The source Y-axis is mirrored so north-side windows stay at the top. +X east.",
     "wallHeightMm": 2500,
     "wallHeightStatus": "estimate / needs_check: source wall fields are 2350–2400 mm; earlier ceiling measurement was approximately 2500 mm.",
-    "note": "Schematic model for visualization, not a construction drawing."
+    "note": "Schematic model for visualization, not a construction drawing.",
+    "sourceFloorId": "0268k7u5",
+    "sourceFloorName": "Ground Floor",
+    "sourceWallHeightsCm": {
+      "235": 29,
+      "240": 1
+    },
+    "excludedRooms": [
+      {
+        "id": "room-6-1797789136107",
+        "name": "Room 6",
+        "areaM2": 21.03,
+        "missingWallIds": [
+          "0AA6A892-94B3-4585-A11F-82797993C27A"
+        ],
+        "reason": "generic legacy room label; excluded from named-room display"
+      }
+    ],
+    "symbolElevationNote": "OpenPlan3D did not provide explicit elevations for gas, water and ceiling-light symbols. In the 3D viewer these are shown at approximate anchor heights for visibility only."
   },
   "bounds": {
     "minX": -610,
@@ -25,7 +43,10 @@
         "x": -310,
         "y": -249.15743391184182
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "C8DD2CF5-FEF3-4067-B6A5-1E9AD56EEC95",
@@ -37,7 +58,10 @@
         "x": 70.00000000000001,
         "y": 150
       },
-      "thicknessCm": 5
+      "thicknessCm": 5,
+      "sourceHeightCm": 240,
+      "startHeightCm": 240,
+      "endHeightCm": 240
     },
     {
       "id": "00D27F51-3B49-4504-93CF-C74A2FC22C4C",
@@ -49,7 +73,10 @@
         "x": 199.16596549833667,
         "y": 148.84124362561278
       },
-      "thicknessCm": 5
+      "thicknessCm": 5,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "C4F9BD0B-C5F7-491E-9C71-BF5A2D696AAE",
@@ -61,7 +88,10 @@
         "x": -50,
         "y": 65
       },
-      "thicknessCm": 10
+      "thicknessCm": 10,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "8F9920EC-721D-4371-A7AE-1C1A8F22FAA9",
@@ -73,7 +103,10 @@
         "x": -310,
         "y": -155
       },
-      "thicknessCm": 10
+      "thicknessCm": 10,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "DB19B179-36A1-4A9E-A06B-42539814D8C9",
@@ -85,7 +118,14 @@
         "x": 4.463321835688195,
         "y": -249.15743391184182
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "A2FFC832-0A3B-46E2-AF88-7D0169679C19",
@@ -97,7 +137,10 @@
         "x": 160,
         "y": -249.15743391184182
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "BE8AAA0E-6E93-4D99-AA67-219D19DF94E4",
@@ -109,7 +152,14 @@
         "x": 200,
         "y": -249.15743391184182
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "07195E80-DAF8-400D-89BD-773644B711DC",
@@ -121,7 +171,14 @@
         "x": -50.53667816431184,
         "y": -249.15743391184182
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "D09F47F3-EF4B-498E-A7B9-3909954832D3",
@@ -133,7 +190,10 @@
         "x": -50.5366781643118,
         "y": -249.1574339118418
       },
-      "thicknessCm": 10
+      "thicknessCm": 10,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "57950BB8-79AD-4F8B-8344-05553AA87391",
@@ -145,7 +205,10 @@
         "x": 34.99200768043637,
         "y": 63.83439695923405
       },
-      "thicknessCm": 5
+      "thicknessCm": 5,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "32634BC9-6F3E-4F1C-8271-5F556CBB3448",
@@ -157,7 +220,10 @@
         "x": 34.99988399106855,
         "y": 150
       },
-      "thicknessCm": 5
+      "thicknessCm": 5,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "E94CA06E-FFD2-46FB-8846-99A35079717D",
@@ -169,7 +235,14 @@
         "x": -610,
         "y": -249.15743391184182
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "73C5FE5E-0BF9-47DB-BE79-6B9BF708AB05",
@@ -181,7 +254,14 @@
         "x": 70.00000000000003,
         "y": 300
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "91A50BA8-2BEF-44D9-839C-667ECBD8B060",
@@ -193,7 +273,10 @@
         "x": -310,
         "y": -155
       },
-      "thicknessCm": 10
+      "thicknessCm": 10,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "862C4359-67F2-49F3-8CA7-627E56F4ED16",
@@ -205,7 +288,14 @@
         "x": -310,
         "y": 300
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "6CEF9257-65CB-4835-B9C5-D266F346298D",
@@ -217,7 +307,14 @@
         "x": 199.1659654983367,
         "y": 230.00000000000003
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "8AAB3ADF-BC9E-4F5A-9322-0C95ECB98DF1",
@@ -229,7 +326,14 @@
         "x": 199.1659654983367,
         "y": 300.00000000000006
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "0BC5643C-8BD1-4B2C-9884-D82444F0A199",
@@ -241,7 +345,14 @@
         "x": -610,
         "y": -155
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "427E9E2A-61CA-4738-AC78-73C661981F8F",
@@ -253,7 +364,14 @@
         "x": -610,
         "y": 300
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "986A90AE-CFF0-4FE6-B197-2015117B1DB2",
@@ -265,7 +383,14 @@
         "x": 199.1659654983367,
         "y": 148.84124362561278
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "03B72FC6-D0E9-4DF9-9982-17B52E2838C4",
@@ -277,7 +402,14 @@
         "x": 199.16596549833673,
         "y": 13.84124362561279
       },
-      "thicknessCm": 12
+      "thicknessCm": 12,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235,
+      "details": {
+        "note": "SOLID CANT REMOVE",
+        "material": null
+      }
     },
     {
       "id": "FB0DEFB0-4CAB-4E7B-8DD9-2F2735FBAA50",
@@ -289,7 +421,10 @@
         "x": 34.16596549833672,
         "y": 13.841243625612798
       },
-      "thicknessCm": 10
+      "thicknessCm": 10,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "DA8E31A7-B188-4932-83C7-265173E81D21",
@@ -301,7 +436,10 @@
         "x": 34.99200768043637,
         "y": 63.83439695923405
       },
-      "thicknessCm": 10
+      "thicknessCm": 10,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "7F0F3A61-AE10-4727-806B-07EF7CDD4960",
@@ -313,7 +451,10 @@
         "x": -50.00000000000003,
         "y": 160.00000000000003
       },
-      "thicknessCm": 10
+      "thicknessCm": 10,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
@@ -325,7 +466,10 @@
         "x": -310,
         "y": 160
       },
-      "thicknessCm": 10
+      "thicknessCm": 10,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "DA03B070-E20D-462F-BF38-EEEA9EF3085C",
@@ -337,7 +481,10 @@
         "x": 70,
         "y": 230.00000000000006
       },
-      "thicknessCm": 5
+      "thicknessCm": 5,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "BB7AB236-4935-4450-B5DE-113ACF4CCEF6",
@@ -349,7 +496,10 @@
         "x": 70,
         "y": 150
       },
-      "thicknessCm": 5
+      "thicknessCm": 5,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "35EE7B1A-EC64-4455-B775-BB71D39D2CF5",
@@ -361,7 +511,10 @@
         "x": 199.16596549833667,
         "y": 230.00000000000003
       },
-      "thicknessCm": 5
+      "thicknessCm": 5,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     },
     {
       "id": "1qbbyxqw",
@@ -373,7 +526,10 @@
         "x": -310,
         "y": -249.15743391184182
       },
-      "thicknessCm": 10
+      "thicknessCm": 10,
+      "sourceHeightCm": 235,
+      "startHeightCm": 235,
+      "endHeightCm": 235
     }
   ],
   "doors": [
@@ -382,56 +538,80 @@
       "wallId": "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
       "position": 0.5002972808137416,
       "widthCm": 93,
-      "heightCm": 200
+      "heightCm": 200,
+      "type": "single",
+      "swingDirection": "right",
+      "flipSide": false
     },
     {
       "id": "B87E49C3-8AA4-4FC1-A50F-82D43D60BF34",
       "wallId": "7F0F3A61-AE10-4727-806B-07EF7CDD4960",
       "position": 0.6720279612485109,
       "widthCm": 93,
-      "heightCm": 200
+      "heightCm": 200,
+      "type": "single",
+      "swingDirection": "right",
+      "flipSide": false
     },
     {
       "id": "0218d0vu",
       "wallId": "DA8E31A7-B188-4932-83C7-265173E81D21",
       "position": 0.511310497626187,
       "widthCm": 75,
-      "heightCm": 210
+      "heightCm": 210,
+      "type": "single",
+      "swingDirection": "right",
+      "flipSide": true
     },
     {
       "id": "w6he68qr",
       "wallId": "32634BC9-6F3E-4F1C-8271-5F556CBB3448",
       "position": 0.5341507164254633,
       "widthCm": 75,
-      "heightCm": 210
+      "heightCm": 210,
+      "type": "single",
+      "swingDirection": "right",
+      "flipSide": false
     },
     {
       "id": "tzz9cs5h",
       "wallId": "BB7AB236-4935-4450-B5DE-113ACF4CCEF6",
       "position": 0.48483444577529866,
       "widthCm": 75,
-      "heightCm": 210
+      "heightCm": 210,
+      "type": "single",
+      "swingDirection": "left",
+      "flipSide": true
     },
     {
       "id": "z363l5by",
       "wallId": "DA03B070-E20D-462F-BF38-EEEA9EF3085C",
       "position": 0.48449447479996727,
       "widthCm": 75,
-      "heightCm": 210
+      "heightCm": 210,
+      "type": "single",
+      "swingDirection": "left",
+      "flipSide": true
     },
     {
       "id": "jsmm3p9p",
       "wallId": "862C4359-67F2-49F3-8CA7-627E56F4ED16",
       "position": 0.11885730084026015,
       "widthCm": 75,
-      "heightCm": 210
+      "heightCm": 210,
+      "type": "single",
+      "swingDirection": "right",
+      "flipSide": false
     },
     {
       "id": "hjzmf6ko",
       "wallId": "91A50BA8-2BEF-44D9-839C-667ECBD8B060",
       "position": 0.7920589866938457,
       "widthCm": 90,
-      "heightCm": 210
+      "heightCm": 210,
+      "type": "single",
+      "swingDirection": "left",
+      "flipSide": false
     }
   ],
   "windows": [
@@ -441,7 +621,8 @@
       "position": 0.3478937350377011,
       "widthCm": 150,
       "heightCm": 120,
-      "sillHeightCm": 90
+      "sillHeightCm": 90,
+      "type": "fixed"
     },
     {
       "id": "0609150D-9F30-4989-A3FA-A6041B27129D",
@@ -449,7 +630,8 @@
       "position": 0.498274753676606,
       "widthCm": 155,
       "heightCm": 120,
-      "sillHeightCm": 90
+      "sillHeightCm": 90,
+      "type": "fixed"
     },
     {
       "id": "8E8E22E8-D2FC-4A0F-B22A-162D89096382",
@@ -457,7 +639,8 @@
       "position": 0.5182727541348394,
       "widthCm": 158.30789804,
       "heightCm": 120,
-      "sillHeightCm": 90
+      "sillHeightCm": 90,
+      "type": "fixed"
     },
     {
       "id": "C5602074-A71F-4152-9D70-0EBA35C9DD0B",
@@ -465,7 +648,158 @@
       "position": 0.3196309167617577,
       "widthCm": 150,
       "heightCm": 120,
-      "sillHeightCm": 90
+      "sillHeightCm": 90,
+      "type": "fixed"
+    }
+  ],
+  "rooms": [
+    {
+      "id": "room-7-1797881411156",
+      "name": "Кухня",
+      "areaM2": 7,
+      "walls": [
+        "DB19B179-36A1-4A9E-A06B-42539814D8C9",
+        "A2FFC832-0A3B-46E2-AF88-7D0169679C19",
+        "BE8AAA0E-6E93-4D99-AA67-219D19DF94E4",
+        "03B72FC6-D0E9-4DF9-9982-17B52E2838C4",
+        "FB0DEFB0-4CAB-4E7B-8DD9-2F2735FBAA50",
+        "57950BB8-79AD-4F8B-8344-05553AA87391",
+        "DA8E31A7-B188-4932-83C7-265173E81D21",
+        "D09F47F3-EF4B-498E-A7B9-3909954832D3"
+      ],
+      "center": {
+        "x": 66.53132279356078,
+        "y": -105.01410642961345
+      },
+      "labelOffset": {
+        "x": 0,
+        "y": -1.59775434220181
+      }
+    },
+    {
+      "id": "room-3-1797881411156",
+      "name": "Ванна",
+      "areaM2": 2.23,
+      "walls": [
+        "C8DD2CF5-FEF3-4067-B6A5-1E9AD56EEC95",
+        "32634BC9-6F3E-4F1C-8271-5F556CBB3448",
+        "57950BB8-79AD-4F8B-8344-05553AA87391",
+        "FB0DEFB0-4CAB-4E7B-8DD9-2F2735FBAA50",
+        "986A90AE-CFF0-4FE6-B197-2015117B1DB2",
+        "00D27F51-3B49-4504-93CF-C74A2FC22C4C"
+      ],
+      "center": {
+        "x": 95.4149646944192,
+        "y": 90.05968797267872
+      },
+      "labelOffset": null
+    },
+    {
+      "id": "room-4-1797881411156",
+      "name": "Туалет",
+      "areaM2": 1.04,
+      "walls": [
+        "00D27F51-3B49-4504-93CF-C74A2FC22C4C",
+        "6CEF9257-65CB-4835-B9C5-D266F346298D",
+        "35EE7B1A-EC64-4455-B775-BB71D39D2CF5",
+        "BB7AB236-4935-4450-B5DE-113ACF4CCEF6"
+      ],
+      "center": {
+        "x": 134.58298274916834,
+        "y": 189.7103109064032
+      },
+      "labelOffset": null
+    },
+    {
+      "id": "room-8-1797881411156",
+      "name": "кладвка",
+      "areaM2": 0.9,
+      "walls": [
+        "73C5FE5E-0BF9-47DB-BE79-6B9BF708AB05",
+        "DA03B070-E20D-462F-BF38-EEEA9EF3085C",
+        "35EE7B1A-EC64-4455-B775-BB71D39D2CF5",
+        "8AAB3ADF-BC9E-4F5A-9322-0C95ECB98DF1"
+      ],
+      "center": {
+        "x": 134.58298274916837,
+        "y": 265
+      },
+      "labelOffset": null
+    },
+    {
+      "id": "room-2-1797881411156",
+      "name": "Коридор",
+      "areaM2": 6.17,
+      "walls": [
+        "C8DD2CF5-FEF3-4067-B6A5-1E9AD56EEC95",
+        "BB7AB236-4935-4450-B5DE-113ACF4CCEF6",
+        "DA03B070-E20D-462F-BF38-EEEA9EF3085C",
+        "862C4359-67F2-49F3-8CA7-627E56F4ED16",
+        "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
+        "7F0F3A61-AE10-4727-806B-07EF7CDD4960",
+        "C4F9BD0B-C5F7-491E-9C71-BF5A2D696AAE",
+        "DA8E31A7-B188-4932-83C7-265173E81D21",
+        "32634BC9-6F3E-4F1C-8271-5F556CBB3448"
+      ],
+      "center": {
+        "x": -48.88978981427723,
+        "y": 175.42604410658157
+      },
+      "labelOffset": {
+        "x": -16.58723643699971,
+        "y": 62.31421256062053
+      }
+    },
+    {
+      "id": "room-6-1797881411156",
+      "name": "Гостиная",
+      "areaM2": 13.65,
+      "walls": [
+        "8F9920EC-721D-4371-A7AE-1C1A8F22FAA9",
+        "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
+        "427E9E2A-61CA-4738-AC78-73C661981F8F",
+        "0BC5643C-8BD1-4B2C-9884-D82444F0A199",
+        "91A50BA8-2BEF-44D9-839C-667ECBD8B060"
+      ],
+      "center": {
+        "x": -430,
+        "y": 90
+      },
+      "labelOffset": null
+    },
+    {
+      "id": "room-5-1797881411156",
+      "name": "Спальня",
+      "areaM2": 10.63,
+      "walls": [
+        "C4F9BD0B-C5F7-491E-9C71-BF5A2D696AAE",
+        "7F0F3A61-AE10-4727-806B-07EF7CDD4960",
+        "8F9920EC-721D-4371-A7AE-1C1A8F22FAA9",
+        "1qbbyxqw",
+        "07195E80-DAF8-400D-89BD-773644B711DC",
+        "D09F47F3-EF4B-498E-A7B9-3909954832D3"
+      ],
+      "center": {
+        "x": -180.08944636071863,
+        "y": -44.71914463728061
+      },
+      "labelOffset": null
+    },
+    {
+      "id": "room-1-1797881411156",
+      "name": "Лоджия",
+      "areaM2": 2.82,
+      "walls": [
+        "8BA63B59-E8F3-4717-BD87-16BB9FC27F94",
+        "1qbbyxqw",
+        "91A50BA8-2BEF-44D9-839C-667ECBD8B060",
+        "E94CA06E-FFD2-46FB-8846-99A35079717D"
+      ],
+      "center": {
+        "x": -460,
+        "y": -202.07871695592092
+      },
+      "labelOffset": null
     }
   ],
   "furniture": [
@@ -506,18 +840,6 @@
       "heightCm": 21.68262005
     },
     {
-      "id": "58FFB2A6-B599-4E8A-8C7B-703DD7BC02EF",
-      "catalogId": "sofa",
-      "position": {
-        "x": -390,
-        "y": 30
-      },
-      "rotation": 90.31231237980803,
-      "widthCm": 183.15622807,
-      "depthCm": 98.80564809,
-      "heightCm": 98.81916046
-    },
-    {
       "id": "DEC74C94-12A8-4A81-A05A-C5CE08A4AFFD",
       "catalogId": "toilet",
       "position": {
@@ -537,10 +859,222 @@
         "y": 263.3000000000001
       },
       "rotation": 90,
-      "widthCm": 60,
+      "widthCm": null,
       "depthCm": 40,
-      "heightCm": 85,
+      "heightCm": null,
       "dimensionsNote": "OpenPlan3D catalog defaults: 60×65×85 cm; explicit source depth override: 40 cm."
+    }
+  ],
+  "symbols": [
+    {
+      "id": "gk4al62y",
+      "catalogId": "sym_outlet",
+      "position": {
+        "x": -296.5,
+        "y": -100
+      },
+      "rotation": 270,
+      "elevationCm": 90,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "q1zf340a",
+      "catalogId": "sym_outlet",
+      "position": {
+        "x": -63.798082779818415,
+        "y": -109.99348767825408
+      },
+      "rotation": 89.9017588065235,
+      "elevationCm": 90,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "d2b0w9lz",
+      "catalogId": "sym_outlet",
+      "position": {
+        "x": -36.79806367010109,
+        "y": -110.00549014879327
+      },
+      "rotation": 269.9017588065235,
+      "elevationCm": 90,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "nyjqig6c",
+      "catalogId": "sym_outlet",
+      "position": {
+        "x": -36.90094140569816,
+        "y": -170.00531375113331
+      },
+      "rotation": 269.9017588065235,
+      "elevationCm": 90,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "hfu0yyv6",
+      "catalogId": "sym_outlet",
+      "position": {
+        "x": -323.5,
+        "y": 150
+      },
+      "rotation": 90,
+      "elevationCm": 90,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "33rmzxo1",
+      "catalogId": "sym_switch",
+      "position": {
+        "x": -190,
+        "y": 146.5
+      },
+      "rotation": 180,
+      "elevationCm": 150,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "h5bimmor",
+      "catalogId": "sym_switch",
+      "position": {
+        "x": 50,
+        "y": 160
+      },
+      "rotation": 0,
+      "elevationCm": 150,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "9e4btf6b",
+      "catalogId": "sym_switch",
+      "position": {
+        "x": -323.5,
+        "y": 130
+      },
+      "rotation": 90,
+      "elevationCm": 150,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "eedjkr2f",
+      "catalogId": "sym_switch",
+      "position": {
+        "x": -30,
+        "y": 286.5
+      },
+      "rotation": 180,
+      "elevationCm": 150,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "6wgumjy4",
+      "catalogId": "sym_gas_line",
+      "position": {
+        "x": 185.49174452674637,
+        "y": -235.65743391184182
+      },
+      "rotation": 0,
+      "elevationCm": null,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "dzqy1nvu",
+      "catalogId": "sym_water_supply",
+      "position": {
+        "x": 185.6659654983367,
+        "y": 163.95778734377927
+      },
+      "rotation": 90,
+      "elevationCm": null,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "svi26bvc",
+      "catalogId": "sym_ceiling_light",
+      "position": {
+        "x": -170.80805947242192,
+        "y": -59.76145838763882
+      },
+      "rotation": 0,
+      "elevationCm": null,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
+    },
+    {
+      "id": "xiir0xmb",
+      "catalogId": "sym_ceiling_light",
+      "position": {
+        "x": -452.5023615762269,
+        "y": 63.19196673187277
+      },
+      "rotation": 0,
+      "elevationCm": null,
+      "scale": {
+        "x": 0.5913918148885557,
+        "y": 0.5,
+        "z": 1
+      }
+    },
+    {
+      "id": "dkv8azuh",
+      "catalogId": "sym_ceiling_light",
+      "position": {
+        "x": 77.25219749590886,
+        "y": -112.2540362788001
+      },
+      "rotation": 0,
+      "elevationCm": null,
+      "scale": {
+        "x": 1,
+        "y": 1,
+        "z": 1
+      }
     }
   ]
 }

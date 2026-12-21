@@ -34,8 +34,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const minX=b.minX*10,maxX=b.maxX*10,minZ=b.minY*10,maxZ=b.maxY*10;
     const center=new THREE.Vector3((minX+maxX)/2,0,(minZ+maxZ)/2);
     const width=maxX-minX,depth=maxZ-minZ;
-    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group();
-    scene.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup);
+    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group();
+    scene.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup);
 
     // Structural color coding: exactly 12 cm = load-bearing; all other thicknesses = non-load-bearing.
     const loadBearingMaterial=new THREE.MeshStandardMaterial({color:0xe36a62,roughness:0.88});
@@ -114,6 +114,75 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
     }
 
+    // Billboard labels keep room names and engineering points readable from any camera angle.
+    function makeBadgeSprite(title,subtitle,color,width=440,height=132){
+      const badgeCanvas=document.createElement("canvas");
+      badgeCanvas.width=512;badgeCanvas.height=160;
+      const ctx=badgeCanvas.getContext("2d");
+      if(!ctx)return null;
+      const x=10,y=10,w=492,h=140,r=22;
+      ctx.fillStyle="rgba(16,23,19,0.91)";
+      ctx.strokeStyle=color;ctx.lineWidth=6;
+      ctx.beginPath();
+      ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+      ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+      ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+      ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);
+      ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle=color;ctx.beginPath();ctx.arc(48,80,13,0,Math.PI*2);ctx.fill();
+      ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle="#f4f7f3";
+      const titleSize=title.length>10?31:title.length>7?36:43;
+      ctx.font="700 "+titleSize+"px Arial, sans-serif";ctx.fillText(title,78,62,410);
+      ctx.fillStyle="#c1cec5";ctx.font="400 25px Arial, sans-serif";ctx.fillText(subtitle||"",78,112,410);
+      const texture=new THREE.CanvasTexture(badgeCanvas);texture.colorSpace=THREE.SRGBColorSpace;
+      const material=new THREE.SpriteMaterial({map:texture,transparent:true,depthTest:true,depthWrite:false});
+      const sprite=new THREE.Sprite(material);sprite.scale.set(width,height,1);
+      return sprite;
+    }
+
+    for(const room of data.rooms||[]){
+      if(!room.center)continue;
+      const area=Number(room.areaM2)||0;
+      const width=Math.min(720,Math.max(430,String(room.name||"").length*56));
+      const badge=makeBadgeSprite(String(room.name||"Комната"),area.toFixed(2).replace(".",",")+" м²","#83ad91",width,132);
+      if(!badge)continue;
+      badge.position.set(room.center.x*10,95,room.center.y*10);
+      roomGroup.add(badge);
+    }
+
+    const markerStyle={
+      sym_outlet:{title:"РОЗЕТКА",subtitle:"электрика",color:"#20b98b"},
+      sym_switch:{title:"ВЫКЛЮЧАТЕЛЬ",subtitle:"выключатель света",color:"#f0b84c"},
+      sym_gas_line:{title:"ГАЗ",subtitle:"точка газовой линии",color:"#ed8451"},
+      sym_water_supply:{title:"ВОДА",subtitle:"точка водоснабжения",color:"#55b9ee"},
+      sym_ceiling_light:{title:"ЛЮСТРА",subtitle:"потолочный светильник",color:"#e9d477"}
+    };
+    const lightLevel=Math.max(100,Number(data.metadata.wallHeightMm)||2500)-90;
+    for(const symbol of data.symbols||[]){
+      const style=markerStyle[symbol.catalogId];if(!style||!symbol.position)continue;
+      let y;
+      if(symbol.catalogId==="sym_outlet"||symbol.catalogId==="sym_switch"){
+        y=Math.max(50,(Number(symbol.elevationCm)||90)*10);
+      }else if(symbol.catalogId==="sym_ceiling_light"){
+        y=lightLevel;
+      }else{
+        y=110; // OpenPlan3D did not export elevation for gas/water symbols; visual placeholder only.
+      }
+      const width=symbol.catalogId==="sym_switch"?590:symbol.catalogId==="sym_water_supply"?460:440;
+      const badge=makeBadgeSprite(style.title,style.subtitle,style.color,width,126);
+      if(!badge)continue;
+      badge.position.set(symbol.position.x*10,y,symbol.position.y*10);
+      markerGroup.add(badge);
+      if(symbol.catalogId==="sym_ceiling_light"){
+        const lightDisc=new THREE.Mesh(
+          new THREE.CylinderGeometry(82,82,18,24),
+          new THREE.MeshStandardMaterial({color:0xe9d477,emissive:0x57431a,emissiveIntensity:0.35,roughness:0.38})
+        );
+        lightDisc.position.set(symbol.position.x*10,y-45,symbol.position.y*10);
+        markerGroup.add(lightDisc);
+      }
+    }
+
     for(const item of data.furniture){
       const w=item.widthCm*10,d=item.depthCm*10,h=item.heightCm*10;
       const group=new THREE.Group(),mat=furnitureMaterials[item.catalogId]||furnitureMaterials.sink_b;
@@ -189,7 +258,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     }
     resize();
-    const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup};
+    const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup,rooms:roomGroup,markers:markerGroup};
     document.querySelectorAll("[data-model-layer]").forEach(input=>{
       input.addEventListener("change",()=>{const group=groups[input.dataset.modelLayer];if(group)group.visible=input.checked;});
     });
