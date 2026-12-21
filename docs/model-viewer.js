@@ -1,3 +1,5 @@
+import { OrbitControls } from "./vendor/OrbitControls.js";
+
 // Three.js is bundled locally to avoid third-party CDN/network failures.
 
 (async function initApartmentViewer(){
@@ -142,46 +144,83 @@
       group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
     }
 
-    const camera=new THREE.PerspectiveCamera(39,1,10,60000);
-    const WORLD_UP=new THREE.Vector3(0,1,0);
-    camera.up.copy(WORLD_UP); // Keep the room vertical: Y is up, X/Z form the floor plane.
-    let theta=0.72,phi=0.52,radius=Math.max(width,depth)*1.58;
+    // Match Grade Optimizer camera interaction: OrbitControls, damping 0.08,
+    // left-drag rotate, right-drag pan, wheel zoom with a short eased target.
+    const camera=new THREE.PerspectiveCamera(55,1,1,100000);
+    camera.up.set(0,1,0);
     const target=new THREE.Vector3(center.x,1100,center.z);
-    function placeCamera(){
-      const sin=Math.sin(phi);
-      camera.position.set(target.x+radius*sin*Math.sin(theta),target.y+radius*Math.cos(phi),target.z+radius*sin*Math.cos(theta));
-      camera.up.copy(WORLD_UP);
-      camera.lookAt(target);
-      camera.updateMatrixWorld(true);
+    const defaultDirection=new THREE.Vector3(1,0.68,1).normalize();
+    const sceneRadius=Math.max(Math.hypot(width,depth,data.metadata.wallHeightMm)*0.5,800);
+    const defaultDistance=sceneRadius/Math.max(0.1,Math.sin(THREE.MathUtils.degToRad(camera.fov*0.5)))*1.18;
+    const minCameraDistance=200;
+    const sceneViewMaxDistance=Math.max(width,depth)*5;
+    const controls=new OrbitControls(camera,canvas);
+    controls.target.copy(target);
+    controls.enableDamping=true;
+    controls.dampingFactor=0.08;
+    controls.screenSpacePanning=true;
+    controls.enableZoom=false;
+    controls.rotateSpeed=0.8;
+    controls.minDistance=minCameraDistance;
+    controls.maxDistance=sceneViewMaxDistance;
+    controls.mouseButtons={LEFT:THREE.MOUSE.ROTATE,MIDDLE:THREE.MOUSE.DOLLY,RIGHT:THREE.MOUSE.PAN};
+    controls.touches={ONE:THREE.TOUCH.ROTATE,TWO:THREE.TOUCH.DOLLY_PAN};
+    camera.position.copy(target).addScaledVector(defaultDirection,defaultDistance);
+    controls.update();
+    let targetDist=null;
+
+    function setDefaultCamera(){
+      target.set(center.x,1100,center.z);
+      controls.target.copy(target);
+      camera.position.copy(target).addScaledVector(defaultDirection,defaultDistance);
+      controls.update();
+      targetDist=null;
     }
     function resize(){
       const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight);
       renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
     }
-    placeCamera();resize();
+    resize();
     const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup};
     document.querySelectorAll("[data-model-layer]").forEach(input=>{
       input.addEventListener("change",()=>{const group=groups[input.dataset.modelLayer];if(group)group.visible=input.checked;});
     });
-    let dragging=false,lastX=0,lastY=0;
-    canvas.addEventListener("pointerdown",e=>{dragging=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
-    canvas.addEventListener("pointermove",e=>{
-      if(!dragging)return;
-      const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;
-      theta-=dx*0.006;phi=Math.max(0.10,Math.min(1.48,phi+dy*0.005));placeCamera();
-    });
-    const stopDrag=()=>{dragging=false;};
-    canvas.addEventListener("pointerup",stopDrag);canvas.addEventListener("pointercancel",stopDrag);
-    canvas.addEventListener("wheel",e=>{
-      e.preventDefault();radius=Math.max(Math.max(width,depth)*0.6,Math.min(Math.max(width,depth)*3.8,radius*Math.exp(e.deltaY*0.001)));placeCamera();
+
+    canvas.addEventListener("wheel",ev=>{
+      ev.preventDefault();
+      const direction=new THREE.Vector3().subVectors(camera.position,controls.target);
+      const distance=direction.length();
+      const factor=Math.exp(ev.deltaY*0.0012);
+      targetDist=THREE.MathUtils.clamp(distance*factor,minCameraDistance,sceneViewMaxDistance);
     },{passive:false});
-    document.getElementById("modelReset")?.addEventListener("click",()=>{
-      theta=0.72;phi=0.52;radius=Math.max(width,depth)*1.58;target.set(center.x,1100,center.z);placeCamera();
-    });
+
+    document.getElementById("modelReset")?.addEventListener("click",setDefaultCamera);
     document.getElementById("modelTop")?.addEventListener("click",()=>{
-      theta=0;phi=0.09;radius=Math.max(width,depth)*1.48;target.set(center.x,0,center.z);placeCamera();
+      const topTarget=new THREE.Vector3(center.x,0,center.z);
+      const topDistance=Math.max(width,depth)*1.48;
+      controls.target.copy(topTarget);
+      // A tiny horizontal offset avoids the singularity at the exact polar axis.
+      camera.position.set(topTarget.x,topTarget.y+topDistance,topTarget.z+topDistance*0.002);
+      controls.update();
+      targetDist=null;
     });
 
+    if("ResizeObserver" in window)new ResizeObserver(resize).observe(viewport);
+    else window.addEventListener("resize",resize);
+    function animate(){
+      requestAnimationFrame(animate);
+      if(targetDist!==null){
+        const direction=new THREE.Vector3().subVectors(camera.position,controls.target);
+        const currentDistance=direction.length();
+        const nextDistance=THREE.MathUtils.lerp(currentDistance,targetDist,0.15);
+        if(Math.abs(nextDistance-targetDist)<0.5)targetDist=null;
+        camera.position.copy(controls.target).addScaledVector(direction.normalize(),nextDistance);
+      }
+      controls.update();
+      renderer.render(scene,camera);
+    }
+    animate();
+    if(loading)loading.hidden=true;
     function syncTheme(){
       const dark=isDark();scene.background=new THREE.Color(dark?0x111a15:0xdfe7e0);
       floorMat.color.setHex(dark?0x4a514b:0xc9cfc5);

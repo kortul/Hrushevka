@@ -9,7 +9,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d473e'/%3E%3Cpath d='M18 14v36m0-18 25-18M29 32l16 18' stroke='%23f4f1eb' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
   <script defer src="./app.js"></script>
-  <script type="module" src="./model-viewer.js?v=20261221-upright-camera-2"></script>
+  <script type="module" src="./model-viewer.js?v=20261221-grade-optimizer-controls"></script>
 </head>
 <body>
   <header class="topbar">
@@ -108,7 +108,7 @@
             <div class="model-viewport" id="apartmentViewport">
               <canvas id="apartmentCanvas" aria-label="Интерактивная трёхмерная модель квартиры"></canvas>
               <div class="model-compass" aria-label="Север сверху"><span>N</span><b>↑</b><small>СЕВЕР</small></div>
-              <div class="model-hint">Перетаскивайте мышью для вращения · колесо — масштаб</div>
+              <div class="model-hint">ЛКМ — вращение · ПКМ — панорамирование · колесо — плавный зум</div>
               <div class="model-loading" id="modelLoading">Загружаем 3D-модель…</div>
               <div class="model-error" id="modelError" hidden>Не удалось загрузить 3D-сцену. Проверьте подключение к библиотеке WebGL / Three.js.</div>
             </div>
@@ -117,7 +117,7 @@
                 <button class="model-button" id="modelReset" type="button">Общий вид</button>
                 <button class="model-button" id="modelTop" type="button">Вид сверху</button>
               </div>
-              <span class="model-control-note">ЛКМ / touch — вращение · прокрутка — приближение</span>
+              <span class="model-control-note">ЛКМ — вращение · ПКМ — панорамирование · колесо — зум · touch — жесты как в Grade Optimizer</span>
             </div>
             <div class="model-stats">
               <span><b>30</b> стеновых сегментов</span>
