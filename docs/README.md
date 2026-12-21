@@ -1,7 +1,7 @@
 # Hrushevka — справочник ремонта
 
 > Практическая онлайн-страница для сверки с технологиями, материалами и расчётами.  
-> Интерактивная HTML-версия: **https://kortul.github.io/Hrushevka/** (публикация через GitHub Pages; Pages нужно включить в Settings → Pages → Source → GitHub Actions).
+> Интерактивная HTML-версия: [открыть сейчас через Raw.githack](https://raw.githack.com/kortul/Hrushevka/main/docs/index.html). Официальный адрес GitHub Pages: **https://kortul.github.io/Hrushevka/** (после включения Pages в Settings → Pages → Source → GitHub Actions).
 
 ## Квартира и исходные ограничения
 

@@ -1,6 +1,7 @@
 # База знаний по ремонту Hrushevka
 
-[**Открыть онлайн-справочник ремонта ↗**](https://kortul.github.io/Hrushevka/)
+[**Открыть HTML-справочник сейчас ↗**](https://raw.githack.com/kortul/Hrushevka/main/docs/index.html)  
+[Официальный адрес GitHub Pages](https://kortul.github.io/Hrushevka/) (после включения Pages в Settings → Pages → Source → GitHub Actions).
 
 Рабочая база проекта: технические инструкции, замеры, материалы, сметы, предложения подрядчиков и решения по квартире.
 
