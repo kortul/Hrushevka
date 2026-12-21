@@ -95,3 +95,6 @@
 .wall-legend-non-bearing{background:#55a9df}
 .wall-legend-note{margin-left:auto;color:var(--muted);font-size:10px}
 @media(max-width:700px){.wall-legend{gap:9px 16px}.wall-legend-note{width:100%;margin-left:18px}}
+
+html[data-theme="light"] .wall-legend-load-bearing{background:#b9363f}
+html[data-theme="light"] .wall-legend-non-bearing{background:#176fae}
