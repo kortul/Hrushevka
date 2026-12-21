@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f1eb">
+  <meta name="description" content="Практическая база знаний по ремонту квартиры Hrushevka: бетонные стены, грунтовка, шпаклёвка, покраска, расход материалов и контроль работ.">
+  <title>Hrushevka — справочник ремонта</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d473e'/%3E%3Cpath d='M18 14v36m0-18 25-18M29 32l16 18' stroke='%23f4f1eb' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script defer src="./app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Hrushevka — начало">
+      <span class="brand-mark">H</span>
+      <span><b>HRUSHEVKA</b><small>REPAIR KNOWLEDGE BASE</small></span>
+    </a>
+    <div class="top-actions">
+      <label class="searchbox">
+        <span aria-hidden="true">⌕</span>
+        <input id="siteSearch" type="search" placeholder="Найти в справочнике…" autocomplete="off">
+        <kbd>⌘ K</kbd>
+      </label>
+      <a class="repo-link" href="https://github.com/kortul/Hrushevka/tree/main/Renovation_DB" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-dot"></span> ЛИЧНЫЙ СПРАВОЧНИК РЕМОНТА · ОБНОВЛЕНО 21.12.2026</p>
+        <h1>Ремонт без<br><em>хаоса.</em></h1>
+        <p class="hero-lead">Технологии, материалы, расчёты и контроль работ — в одном месте. Не просто красивые советы, а база, с которой можно сверяться перед покупкой и каждым этапом ремонта.</p>
+        <div class="hero-buttons">
+          <a class="button button-dark" href="#concrete">Изучить покраску стен <span>↓</span></a>
+          <a class="button button-quiet" href="#documents">Открыть документы ↗</a>
+        </div>
+      </div>
+      <div class="hero-art" aria-label="Схематичный план помещения">
+        <div class="blueprint">
+          <div class="bp-label">OBJECT / 001</div>
+          <svg viewBox="0 0 420 340" role="img" aria-label="Абстрактный чертёж комнаты">
+            <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#d8d5ca" stroke-width=".7"/></pattern></defs>
+            <rect width="420" height="340" fill="url(#grid)"/>
+            <g fill="none" stroke="#2d473e" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter">
+              <path d="M72 55H325V110M325 174V278H72V55"/>
+              <path d="M72 166V222"/>
+              <path d="M72 222A56 56 0 0 1 128 278" stroke="#bb8a55" stroke-width="2"/>
+              <path d="M325 110H269M269 110A56 56 0 0 1 325 166" stroke="#bb8a55" stroke-width="2"/>
+            </g>
+            <g stroke="#7b9188" stroke-width="2" fill="none"><path d="M146 55v-17m0 0h105m0 0v17M72 140H48m0 0v40m0 0h24"/><path d="M72 296v14m0 0h253m0 0v-14"/></g>
+            <g fill="#2d473e" font-family="monospace" font-size="10"><text x="177" y="30">2 500 mm</text><text x="16" y="164" transform="rotate(-90 16 164)">ROOM PLAN</text><text x="176" y="326">MEASURE FIRST · BUILD SECOND</text></g>
+            <circle cx="128" cy="222" r="5" fill="#bb8a55"/><circle cx="269" cy="166" r="5" fill="#bb8a55"/>
+          </svg>
+          <div class="bp-footer"><span>FIELD NOTES</span><span>SPB / 1973</span></div>
+        </div>
+        <div class="hero-sticker"><strong>01</strong><span>БАЗА<br>ЗНАНИЙ</span></div>
+      </div>
+    </section>
+
+    <section class="stats wrap" aria-label="Параметры квартиры">
+      <article class="stat"><span class="stat-label">ТИП ОБЪЕКТА</span><strong>Хрущёвка</strong><small>Санкт-Петербург · 1973</small></article>
+      <article class="stat"><span class="stat-label">ПЛОЩАДЬ</span><strong>≈ 45 м²</strong><small>Рабочий ориентир</small></article>
+      <article class="stat"><span class="stat-label">ЭЛЕКТРОМОЩНОСТЬ</span><strong>≈ 3 кВт</strong><small>Проверить по вводу</small></article>
+      <article class="stat"><span class="stat-label">БЮДЖЕТ</span><strong>до 200 тыс. ₽</strong><small>Ранее заданный лимит</small></article>
+    </section>
+
+    <div class="layout wrap">
+      <aside class="sidebar">
+        <div class="side-title">НАВИГАЦИЯ</div>
+        <a class="side-link active" href="#overview"><span>01</span> Объект и правила</a>
+        <a class="side-link" href="#concrete"><span>02</span> Покраска бетона</a>
+        <a class="side-link" href="#primer"><span>03</span> Грунтовка и подготовка</a>
+        <a class="side-link" href="#paint"><span>04</span> Выбор краски</a>
+        <a class="side-link" href="#calculator"><span>05</span> Калькулятор расхода</a>
+        <a class="side-link" href="#tools"><span>06</span> Инструменты</a>
+        <a class="side-link" href="#quality"><span>07</span> Контроль качества</a>
+        <a class="side-link" href="#documents"><span>08</span> Документы проекта</a>
+        <div class="sidebar-note"><span class="note-icon">i</span><p>Сначала проверяем основание и размеры. Потом выбираем технологию и покупаем материалы.</p></div>
+      </aside>
+
+      <div class="content">
+        <section id="overview" class="content-section searchable" data-search="объект квартира хрущёвка план обмеры правила проекта электричество газ бюджет высота">
+          <div class="section-head"><div><p class="eyebrow">01 / PROJECT</p><h2>Сначала — факты об объекте</h2></div><span class="status status-warn">Есть что проверить</span></div>
+          <p class="section-intro">Справочник относится к нашей квартире, но некоторые исходные размеры пока предварительные. Для заказов и смет используем только проверенные обмеры.</p>
+          <div class="notice notice-amber"><b>Важное расхождение в модели</b><p>Ранее измеренная высота потолка — около 250 см, а в отдельных стенах OpenPlan3D записаны 235–240 см. Кроме того, модель распознала только одну комнату площадью 21,03 м². Перед расчётом отделки нужно завершить план и перепроверить высоты.</p></div>
+          <div class="fact-grid">
+            <div class="fact"><span>30</span><small>сегментов стен в текущей модели</small></div>
+            <div class="fact"><span>8</span><small>дверей на плане</small></div>
+            <div class="fact"><span>4</span><small>окна на плане</small></div>
+            <div class="fact"><span>6 / 4</span><small>розеток / выключателей отмечено</small></div>
+          </div>
+          <h3>Правила, которые экономят деньги</h3>
+          <div class="principles">
+            <div><b>01</b><p><strong>Не закупать по картинке.</strong> Визуализация ИИ не подтверждает размеры, расход или совместимость материалов.</p></div>
+            <div><b>02</b><p><strong>Техлист важнее статьи.</strong> Расход, сушка, основание и количество слоёв сверяем по выбранному продукту.</p></div>
+            <div><b>03</b><p><strong>Скрытые работы фиксировать.</strong> Проводка, трубы и гидроизоляция — фото до закрытия и проверка специалистом.</p></div>
+          </div>
+        </section>
+
+        <section id="concrete" class="content-section searchable" data-search="бетон стена покраска подготовка шпаклёвка грунтовка шлифовка очистка валик кисть краскопульт">
+          <div class="section-head"><div><p class="eyebrow">02 / WALL FINISH</p><h2>Покраска бетонной стены</h2></div><span class="status status-green">Инструкция добавлена</span></div>
+          <p class="section-intro">Краска не выравнивает стену. Она подчёркивает то, что осталось на основании: царапины, раковины, пыль, перепады и следы ремонта.</p>
+          <div class="process">
+            <article class="process-step"><span>01</span><div><h3>Очистить</h3><p>Снять обои, отслаивающуюся краску и рыхлую шпаклёвку. Удалить пыль пылесосом. Жир, цементное молочко и опалубочную смазку убрать подходящим способом.</p><small>Критерий: только прочное, чистое основание.</small></div></article>
+            <article class="process-step"><span>02</span><div><h3>Отремонтировать и выровнять</h3><p>Локальные сколы и стабильные трещины заполнить совместимым ремонтным составом. Если требуется ровная окрашенная поверхность, может понадобиться сплошное финишное шпаклевание.</p><small>Гипсовые составы — обычно для сухих комнат; цементные — для оснований и зон, где это разрешено техлистом.</small></div></article>
+            <article class="process-step"><span>03</span><div><h3>Отшлифовать и обеспылить</h3><p>Шлифовать после готовности состава. P120–P150 может подойти для отдельных этапов, но зерно выбирают по материалу и требуемому качеству. После шлифовки удалить пыль.</p><small>Проверить стену боковым светом.</small></div></article>
+            <article class="process-step"><span>04</span><div><h3>Загрунтовать правильным составом</h3><p>Грунт выбирают по типу основания и следующему слою: впитывающей шпаклёвке может требоваться грунт для регулирования впитывания, плотному гладкому бетону перед отдельными гипсовыми составами — адгезионный грунт.</p><small>Не существует универсального правила «всегда два слоя».</small></div></article>
+            <article class="process-step"><span>05</span><div><h3>Сделать пробный выкрас</h3><p>Нанести краску на небольшой участок. Оценить укрывистость, фактуру и цвет после полного высыхания при дневном и искусственном освещении.</p><small>Число слоёв — по техлисту; обычно интерьерные краски наносят в два финишных слоя.</small></div></article>
+          </div>
+        </section>
+
+        <section id="primer" class="content-section searchable" data-search="грунтовка глубокого проникновения адгезионная бетон гладкий пористый впитывающий">
+          <div class="section-head"><div><p class="eyebrow">03 / PRIMER</p><h2>Как выбрать грунтовку</h2></div></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>Основание</th><th>Что рассматривать</th><th>Не забыть</th></tr></thead>
+              <tbody>
+                <tr><td>Пористое, впитывающее, слегка пылящее</td><td>Грунт для регулирования впитывания / укрепления, совместимый с системой</td><td>Грунт не склеит разрушенную штукатурку</td></tr>
+                <tr><td>Плотный гладкий слабовпитывающий бетон</td><td>Адгезионная грунтовка с наполнителем, если требует система</td><td>Это не грунт глубокого проникновения</td></tr>
+                <tr><td>Прочная шпаклёвка перед окраской</td><td>Грунт или грунт-краска, рекомендованные производителями</td><td>Иногда достаточно одного равномерного слоя</td></tr>
+                <tr><td>Старое покрытие</td><td>Проверка адгезии и совместимости; при необходимости специальный грунт</td><td>Не грунтовать поверх отслаивающейся краски</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="notice notice-green"><b>Пример: Knauf Betogrund</b><p>Это адгезионный кварцевый грунт для плотных гладких слабовпитывающих оснований перед определёнными гипсовыми штукатурками и шпаклёвками. Это не универсальный грунт для любых стен. <a href="https://www.knauf.ru/catalog/gruntovki/knauf-betogrund/" target="_blank" rel="noopener">Техописание производителя ↗</a></p></div>
+          <p class="micro-note">Количество слоёв и время сушки зависят от продукта, впитываемости, температуры, влажности и расхода. Следовать актуальному техлисту; не оставлять лужи и блестящую плёнку от избытка грунта.</p>
+        </section>
+
+        <section id="paint" class="content-section searchable" data-search="акриловая латексная силиконовая краска кухня ванная коридор спальня мокрое истирание класс 1 2">
+          <div class="section-head"><div><p class="eyebrow">04 / PAINT SELECTION</p><h2>Краска под каждое помещение</h2></div></div>
+          <p class="section-intro">Смотреть нужно не только на слова «акриловая», «латексная» или «силиконовая», а на назначение, допустимое основание, стойкость к мокрому истиранию, блеск и паспортный расход.</p>
+          <div class="room-cards">
+            <article class="room-card"><span class="room-num">A</span><h3>Спальня и гостиная</h3><p>Интерьерная краска для сухих помещений. Матовая поверхность хорошо смотрится, но может сильнее показывать следы от касаний — оценить тестовый выкрас.</p><small>Основное: внешний вид и укрывистость.</small></article>
+            <article class="room-card"><span class="room-num">B</span><h3>Коридор</h3><p>Повышенная стойкость к мокрому истиранию, особенно если стены часто трогают и моют.</p><small>Рассматривать классы 1–2 по EN 13300.</small></article>
+            <article class="room-card"><span class="room-num">C</span><h3>Кухня</h3><p>Моющаяся краска с подтверждённым классом истирания. У плиты предпочтительнее отдельный фартук, защищающий от жира и брызг.</p><small>Рассматривать классы 1–2.</small></article>
+            <article class="room-card"><span class="room-num">D</span><h3>Ванная</h3><p>Вне прямого контакта с водой нужна краска, предназначенная для влажных помещений, и рабочая вентиляция.</p><small>Душевая требует отдельной гидроизоляционной системы.</small></article>
+          </div>
+          <div class="notice notice-amber"><b>Важно для душевой</b><p>Обычная интерьерная латексная или силиконовая краска не становится гидроизоляцией только из-за своего типа. В зоне прямого попадания воды нужна система, рассчитанная на мокрую зону.</p></div>
+          <div class="class-scale"><div><span>КЛАСС 1</span><b>Самая высокая стойкость</b></div><div><span>КЛАСС 2</span><b>Высокая стойкость</b></div><div><span>КЛАСС 3–5</span><b>Более низкая стойкость</b></div></div>
+          <p class="micro-note">Класс по EN 13300 описывает стойкость к мокрому истиранию, но не означает, что стену можно постоянно заливать водой.</p>
+        </section>
+
+        <section id="calculator" class="content-section searchable" data-search="калькулятор расход краски литры площадь стен метры периметр высота окна двери слои укрывистость запас">
+          <div class="section-head"><div><p class="eyebrow">05 / MATERIAL ESTIMATE</p><h2>Калькулятор расхода краски</h2></div><span class="status status-green">Можно менять значения</span></div>
+          <p class="section-intro">Считаем по площади стен, количеству слоёв и паспортной укрывистости конкретной краски. Это предварительная оценка, а не заказ материала без проверки.</p>
+          <div class="calculator">
+            <div class="calc-fields">
+              <label>Периметр комнаты, м<input id="perimeter" type="number" min="0" step="0.1" value="14"></label>
+              <label>Высота стен, м<input id="height" type="number" min="0" step="0.01" value="2.5"></label>
+              <label>Площадь проёмов, м²<input id="openings" type="number" min="0" step="0.1" value="0"></label>
+              <label>Количество слоёв<input id="coats" type="number" min="1" max="5" step="1" value="2"></label>
+              <label>Укрывистость, м²/л на слой<input id="coverage" type="number" min="0.1" step="0.1" value="10"></label>
+              <label>Запас, %<input id="reserve" type="number" min="0" max="100" step="1" value="15"></label>
+            </div>
+            <div class="calc-result">
+              <span class="stat-label">ОРИЕНТИРОВОЧНО ПОТРЕБУЕТСЯ</span>
+              <strong id="litersResult">8,05 <small>л</small></strong>
+              <div class="calc-breakdown">
+                <div><span>Площадь стен до вычета проёмов</span><b id="grossArea">35,00 м²</b></div>
+                <div><span>Площадь к окраске</span><b id="netArea">35,00 м²</b></div>
+                <div><span>Без запаса</span><b id="baseLiters">7,00 л</b></div>
+              </div>
+              <p id="calcMessage">Условный пример: 4 × 3 м, высота 2,5 м, два слоя, укрывистость 10 м²/л и запас 15%.</p>
+            </div>
+          </div>
+          <div class="formula"><span>ФОРМУЛА</span><code>(площадь стен × слои ÷ укрывистость) × (1 + запас)</code></div>
+          <p class="micro-note">Исходная статья приводит 150–200 мл/м² на слой как общий ориентир. Не использовать это как универсальную норму: в паспортах разных красок расход сильно отличается. Например, для отдельных продуктов встречается около 8–14 м²/л по гладкой поверхности и около 6–8 м²/л по неровной впитывающей. Учитывать точный продукт, цвет и основание.</p>
+        </section>
+
+        <section id="tools" class="content-section searchable" data-search="инструменты валик кисть краскопульт ворс мокрый край маскировка">
+          <div class="section-head"><div><p class="eyebrow">06 / TOOLS</p><h2>Чем наносить краску</h2></div></div>
+          <div class="tool-grid">
+            <article><div class="tool-icon">▰</div><h3>Валик</h3><p>Основная площадь стен. Самый понятный вариант для самостоятельной работы. Ворс выбирать под фактуру и рекомендации производителя.</p><span class="tool-tag">БАЗОВЫЙ ВАРИАНТ</span></article>
+            <article><div class="tool-icon">╱</div><h3>Кисть</h3><p>Углы, примыкания, места за трубами и небольшие участки. На большой площади может отличаться фактура.</p><span class="tool-tag">ДЛЯ ДЕТАЛЕЙ</span></article>
+            <article><div class="tool-icon">⊙</div><h3>Краскопульт</h3><p>Большие свободные площади при опыте. Требует тщательной маскировки, настройки, защиты от тумана и контроля возможного перерасхода.</p><span class="tool-tag">НЕ ОБЯЗАТЕЛЕН</span></article>
+          </div>
+        </section>
+
+        <section id="quality" class="content-section searchable" data-search="контроль качества чеклист приемка ошибки пыль отслаивание плесень влажность грунт краска">
+          <div class="section-head"><div><p class="eyebrow">07 / QUALITY CONTROL</p><h2>Проверка перед приёмкой</h2></div><span class="status status-warn" id="checkProgress">0 / 10 проверено</span></div>
+          <p class="section-intro">Отметь пункты после осмотра. Отметки сохраняются в этом браузере на этом устройстве.</p>
+          <div class="checklist" id="checklist">
+            <label><input type="checkbox"><span>Основание сухое, прочное, без отслаивания и пыли.</span></label>
+            <label><input type="checkbox"><span>Причины сырости, протечек и плесени устранены.</span></label>
+            <label><input type="checkbox"><span>Ремонтные составы высохли по инструкции производителя.</span></label>
+            <label><input type="checkbox"><span>Плоскость проверена боковым светом до грунтования.</span></label>
+            <label><input type="checkbox"><span>Тип грунта соответствует основанию и следующему слою.</span></label>
+            <label><input type="checkbox"><span>Грунт высох; нет луж и глянцевых наплывов.</span></label>
+            <label><input type="checkbox"><span>Краска предназначена для конкретного помещения и основания.</span></label>
+            <label><input type="checkbox"><span>Число слоёв, разбавление и интервалы соответствуют техлисту.</span></label>
+            <label><input type="checkbox"><span>Нет пропусков, полос, непрокрасов, пузырей и отслаивания.</span></label>
+            <label><input type="checkbox"><span>Записаны название продукта, цвет, партия и дата нанесения.</span></label>
+          </div>
+          <div class="mistakes"><b>Типовые ошибки, которые приводят к переделке</b><p>Красить по пыльному бетону · укреплять разрушенную стену одним грунтом · путать типы грунтовок · заливать основание грунтом · наносить следующий слой слишком рано · считать обычную краску гидроизоляцией · покупать по усреднённому расходу.</p></div>
+        </section>
+
+        <section id="documents" class="content-section searchable" data-search="документы git github исходники база знаний проект квартира смета материалы подрядчик обмеры">
+          <div class="section-head"><div><p class="eyebrow">08 / PROJECT FILES</p><h2>Документы проекта</h2></div></div>
+          <p class="section-intro">Страница — быстрый справочник. Подробные инструкции, таблицы и исходные данные хранятся рядом в GitHub; обновления базы можно сверять с первоисточниками.</p>
+          <div class="document-list">
+            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/README.md" target="_blank" rel="noopener"><span class="doc-type">INDEX</span><span><b>Главная база Renovation_DB</b><small>Структура знаний и правила ведения</small></span><i>↗</i></a>
+            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/PROJECT.md" target="_blank" rel="noopener"><span class="doc-type">PLAN</span><span><b>Паспорт квартиры</b><small>Размеры, ограничения и открытые вопросы</small></span><i>↗</i></a>
+            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/walls/concrete-painting.md" target="_blank" rel="noopener"><span class="doc-type">GUIDE</span><span><b>Полная инструкция по покраске бетона</b><small>Подготовка, материалы, расход и приёмка</small></span><i>↗</i></a>
+            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/data/knowledge.json" target="_blank" rel="noopener"><span class="doc-type">DATA</span><span><b>База знаний JSON</b><small>Структурированные утверждения и статусы проверки</small></span><i>↗</i></a>
+            <a href="https://github.com/kortul/Hrushevka/tree/main/Renovation_DB/templates" target="_blank" rel="noopener"><span class="doc-type">CSV</span><span><b>Шаблоны учёта</b><small>Обмеры, материалы, смета и предложения мастеров</small></span><i>↗</i></a>
+            <a href="https://github.com/kortul/Hrushevka/tree/main/Electric" target="_blank" rel="noopener"><span class="doc-type">ELEC</span><span><b>Материалы по электрике</b><small>Фото и переписка с электриками</small></span><i>↗</i></a>
+            <a href="https://github.com/kortul/Hrushevka/tree/main/Plan_Measure" target="_blank" rel="noopener"><span class="doc-type">3D</span><span><b>Обмеры OpenPlan3D</b><small>Сохранённая геометрия квартиры</small></span><i>↗</i></a>
+          </div>
+        </section>
+
+        <section class="sources searchable" data-search="источники ссылки производитель knauf dufa santehnika sto">
+          <p class="eyebrow">REFERENCE / SOURCES</p>
+          <h2>Откуда взяты рекомендации</h2>
+          <div class="source-links">
+            <a href="https://santehnika-online.ru/wiki/kak-pokrasit-betonnuyu-stenu/" target="_blank" rel="noopener">Исходная статья о покраске бетона ↗</a>
+            <a href="https://www.knauf.ru/catalog/gruntovki/knauf-betogrund/" target="_blank" rel="noopener">Knauf Betogrund — продукт ↗</a>
+            <a href="https://www.knauf.ru/service/blog/kak-vybrat-gruntovku/" target="_blank" rel="noopener">Knauf — выбор грунтовки ↗</a>
+            <a href="https://dufa.ru/katalog/interernaya-kraska/arctic" target="_blank" rel="noopener">Düfa ARCTIC — техданные ↗</a>
+            <a href="https://dufa.ru/images/doc/TM_dufa_HarmonieWeiss.pdf" target="_blank" rel="noopener">Düfa Harmonie Weiss — техлист ↗</a>
+            <a href="https://dufa.ru/images/doc/TM_dufa_Latexmatt.pdf" target="_blank" rel="noopener">Düfa Latexmatt — техлист ↗</a>
+            <a href="https://dufa.ru/blog/chto-oznachaet-klass-stojkosti-k-vlazhnomu-istiraniyu-i-kak-on-opredelyaetsya" target="_blank" rel="noopener">Классы мокрого истирания ↗</a>
+          </div>
+        </section>
+        <footer class="footer"><div class="footer-brand"><span class="brand-mark">H</span><b>HRUSHEVKA</b></div><p>Рабочий справочник ремонта · Санкт-Петербург</p><p class="footer-note">Материалы и расчёты носят информационный характер. Перед закупкой проверять актуальные техлисты и фактическое состояние объекта. Газ, электрика, несущие конструкции и гидроизоляция требуют профильной проверки.</p><a href="https://github.com/kortul/Hrushevka" target="_blank" rel="noopener">Исходники на GitHub ↗</a></footer>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
