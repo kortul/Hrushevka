@@ -137,3 +137,22 @@ html[data-theme="light"] .symbol-room{background:#467657}
 .symbol-legend>span b{font:700 10px ui-monospace,monospace;color:var(--ink)}
 @media(max-width:900px){.model-toolbar-tools{justify-content:flex-start;margin-left:0}.model-layers{justify-content:flex-start}}
 @media(max-width:700px){.model-toolbar-tools{width:100%;gap:8px}.wall-opacity-control{flex:1;min-width:150px}.wall-opacity-control input{flex:1;width:auto;min-width:55px}.model-layers label{min-width:33px}}
+
+
+/* Room area measurements */
+.model-area-panel{padding:14px 17px 16px;border-top:1px solid var(--line);background:var(--white)}
+.model-area-panel[hidden]{display:none!important}
+.model-area-selection{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px 16px;padding:11px 13px;border:1px solid var(--line);border-radius:7px;background:var(--paper2)}
+.model-area-selection strong{color:var(--green2);font-size:12px;font-weight:800}
+.model-area-selection span{color:var(--ink);font-size:11px;font-variant-numeric:tabular-nums}
+.model-area-table-wrap{overflow-x:auto;margin-top:12px}
+.model-area-table{width:100%;min-width:440px;border-collapse:collapse;font-size:11px}
+.model-area-table th,.model-area-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.model-area-table th:first-child,.model-area-table td:first-child{text-align:left}
+.model-area-table thead th{color:var(--muted);font-size:10px;font-weight:750}
+.model-area-table tbody td:first-child{color:var(--ink);font-weight:650}
+.model-area-table tbody tr.is-selected{background:var(--paper2)}
+.model-area-table tbody tr.is-selected td:first-child{color:var(--green2)}
+.model-area-table tfoot th,.model-area-table tfoot td{border-top:1px solid var(--line);border-bottom:0;color:var(--green2);font-weight:800}
+.model-area-note{margin:11px 2px 0;color:var(--muted);font-size:10px;line-height:1.55}
+@media(max-width:700px){.model-area-panel{padding:11px 10px 13px}.model-area-selection{align-items:flex-start;flex-direction:column;gap:5px}.model-area-table{font-size:10px}.model-area-table th,.model-area-table td{padding:8px 7px}.model-area-note{font-size:9px}}
