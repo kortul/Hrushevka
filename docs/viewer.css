@@ -210,8 +210,8 @@ body.viewer-page{background:#101713;color:#e7eee8;font-family:Inter,"Segoe UI",A
 .design-notice p{margin:11px 0 15px;color:#a9b8ac;font-size:12px;line-height:1.6}
 .design-notice a{color:#a7cbb0;font-size:11px;font-weight:700;text-decoration:none}
 .design-notice a:hover{text-decoration:underline}
-body[data-view-mode="design"] .viewer-tools,body[data-view-mode="design"] .viewer-model-summary{display:none!important}
-body[data-view-mode="design"] .viewer-model-buttons #modelDimensionsToggle,body[data-view-mode="design"] .viewer-model-buttons #modelAreaToggle{display:none!important}
+body[data-view-mode^="design"] .viewer-tools,body[data-view-mode^="design"] .viewer-model-summary{display:none!important}
+body[data-view-mode^="design"] .viewer-model-buttons #modelDimensionsToggle,body[data-view-mode^="design"] .viewer-model-buttons #modelAreaToggle{display:none!important}
 @media(max-width:1050px){
   .viewer-variant-switch{position:static;transform:none;margin-left:auto;margin-right:auto}
   .viewer-topbar{gap:12px}
