@@ -9,7 +9,7 @@
 
 - [PROJECT.md](PROJECT.md) — паспорт квартиры и известные ограничения.
 - [AI_WORKFLOW.md](AI_WORKFLOW.md) — как использовать ИИ для планирования, исследований, расчётов, подрядчиков и ведения базы.
-- [ai/skills/prompt-improver/SKILL.md](ai/skills/prompt-improver/SKILL.md) — правила создания коротких и эффективных промптов.
+- [.agents/skills/prompt-improver/SKILL.md](../.agents/skills/prompt-improver/SKILL.md) — правила создания коротких и эффективных промптов.
 - [../AGENTS.md](../AGENTS.md) — краткие правила для AI-агентов, работающих с репозиторием.
 - [knowledge/walls/concrete-painting.md](knowledge/walls/concrete-painting.md) — технология подготовки и покраски бетонных стен.
 - [knowledge/kitchen/cabinet-kitchen.md](knowledge/kitchen/cabinet-kitchen.md) — предварительная схема кухни: корпуса Неврида, панели EGGER и обработка БАЗИС-КРОЙ.
