@@ -2,400 +2,130 @@
 <html lang="ru" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#101713">
-  <meta name="description" content="Практическая база знаний по ремонту квартиры Hrushevka: использование ИИ, кухня, мебельные корпуса, EGGER, отделка стен и материалы.">
-  <title>Hrushevka — справочник ремонта</title>
+  <meta name="description" content="Интерактивная 3D-модель квартиры Hrushevka: OpenPlan3D, стены, окна, двери, мебель, инженерные отметки и площади помещений.">
+  <title>Hrushevka — 3D-модель квартиры</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d473e'/%3E%3Cpath d='M18 14v36m0-18 25-18M29 32l16 18' stroke='%23f4f1eb' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
-  <script defer src="./app.js"></script>
-  <script type="module" src="./model-viewer.js?v=20261221-dimensions-2d-grid"></script>
+  <link rel="stylesheet" href="./viewer.css">
+  <script defer src="./viewer-ui.js"></script>
+  <script type="module" src="./model-viewer.js?v=20261221-fullscreen-ui-1"></script>
 </head>
-<body>
-  <header class="topbar">
-    <a class="brand" href="#top" aria-label="Hrushevka — начало">
-      <span class="brand-mark">H</span>
-      <span><b>HRUSHEVKA</b><small>REPAIR KNOWLEDGE BASE</small></span>
-    </a>
-    <div class="top-actions">
-      <label class="searchbox">
-        <span aria-hidden="true">⌕</span>
-        <input id="siteSearch" type="search" placeholder="Найти в справочнике…" autocomplete="off">
-        <kbd>⌘ K</kbd>
-      </label>
-      <a class="repo-link" href="https://github.com/kortul/Hrushevka/tree/main/Renovation_DB" target="_blank" rel="noopener">GitHub ↗</a>
-      <button id="themeToggle" class="theme-toggle" type="button" aria-label="Переключить цветовую тему"><span aria-hidden="true">☼</span><span class="theme-toggle-label">Светлая тема</span></button>
+<body class="viewer-page">
+  <main class="viewer-app" id="top">
+    <div class="model-viewport viewer-viewport" id="apartmentViewport">
+      <canvas id="apartmentCanvas" aria-label="Интерактивная трёхмерная модель квартиры"></canvas>
+      <div class="model-loading" id="modelLoading">
+        <span class="loading-mark">H</span>
+        <strong>Загружаем модель квартиры</strong>
+        <small>OpenPlan3D · подготовка геометрии и слоёв</small>
+      </div>
+      <div class="model-error" id="modelError" hidden>Не удалось загрузить 3D-сцену. Проверьте поддержку WebGL 2 и аппаратное ускорение браузера.</div>
     </div>
-  </header>
 
-  <main id="top">
-    <section class="hero wrap">
-      <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-dot"></span> ЛИЧНЫЙ СПРАВОЧНИК РЕМОНТА · ОБНОВЛЕНО 21.12.2026</p>
-        <h1>Ремонт без<br><em>хаоса.</em></h1>
-        <p class="hero-lead">Технологии, материалы, расчёты и контроль работ — в одном месте. Не просто красивые советы, а база, с которой можно сверяться перед покупкой и каждым этапом ремонта.</p>
-        <div class="hero-buttons">
-          <a class="button button-dark" href="#concrete">Изучить покраску стен <span>↓</span></a>
-          <a class="button button-quiet" href="#ai">Как использовать ИИ ↓</a>
-        </div>
+    <header class="viewer-topbar">
+      <a class="viewer-brand" href="./index.html" aria-label="Hrushevka — главная модель">
+        <span class="viewer-brand-mark">H</span>
+        <span class="viewer-brand-copy"><b>HRUSHEVKA</b><small>ПРОЕКТ КВАРТИРЫ · 3D</small></span>
+      </a>
+      <div class="viewer-top-meta">
+        <span class="viewer-live-dot"></span>
+        <span>ИНТЕРАКТИВНАЯ МОДЕЛЬ</span>
+        <i></i>
+        <span class="viewer-outline-tag">ЭСКИЗНАЯ ГЕОМЕТРИЯ</span>
       </div>
-      <div class="hero-art" aria-label="Схематичный план помещения">
-        <div class="blueprint">
-          <div class="bp-label">OBJECT / 001</div>
-          <svg viewBox="0 0 420 340" role="img" aria-label="Абстрактный чертёж комнаты">
-            <defs><pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><path d="M18 0H0V18" fill="none" stroke="#d8d5ca" stroke-width=".7"/></pattern></defs>
-            <rect width="420" height="340" fill="url(#grid)"/>
-            <g fill="none" stroke="#2d473e" stroke-width="8" stroke-linecap="square" stroke-linejoin="miter">
-              <path d="M72 55H325V110M325 174V278H72V55"/>
-              <path d="M72 166V222"/>
-              <path d="M72 222A56 56 0 0 1 128 278" stroke="#bb8a55" stroke-width="2"/>
-              <path d="M325 110H269M269 110A56 56 0 0 1 325 166" stroke="#bb8a55" stroke-width="2"/>
-            </g>
-            <g stroke="#7b9188" stroke-width="2" fill="none"><path d="M146 55v-17m0 0h105m0 0v17M72 140H48m0 0v40m0 0h24"/><path d="M72 296v14m0 0h253m0 0v-14"/></g>
-            <g fill="#2d473e" font-family="monospace" font-size="10"><text x="177" y="30">2 500 mm</text><text x="16" y="164" transform="rotate(-90 16 164)">ROOM PLAN</text><text x="176" y="326">MEASURE FIRST · BUILD SECOND</text></g>
-            <circle cx="128" cy="222" r="5" fill="#bb8a55"/><circle cx="269" cy="166" r="5" fill="#bb8a55"/>
-          </svg>
-          <div class="bp-footer"><span>FIELD NOTES</span><span>SPB / 1973</span></div>
+      <nav class="viewer-actions" aria-label="Основная навигация">
+        <a class="viewer-database-link" href="./database.html"><span aria-hidden="true">▤</span> База знаний</a>
+        <button id="themeToggle" class="viewer-theme-toggle" type="button" aria-label="Переключить цветовую тему" aria-pressed="true"><span aria-hidden="true">☼</span><span class="viewer-theme-label">Светлая тема</span></button>
+      </nav>
+    </header>
+
+    <aside class="viewer-tools" aria-label="Настройки отображения модели">
+      <details class="viewer-drawer" id="layersDrawer">
+        <summary>
+          <span class="viewer-drawer-title"><span class="viewer-eyebrow">01 / DISPLAY</span><b>Слои модели</b></span>
+          <span class="viewer-drawer-chevron" aria-hidden="true">⌄</span>
+        </summary>
+        <div class="viewer-layer-body">
+          <div class="viewer-layer-grid" aria-label="Видимость слоёв модели">
+            <label><input type="checkbox" data-model-layer="walls" checked><span class="layer-emoji">▰</span><span>Стены</span></label>
+            <label><input type="checkbox" data-model-layer="floor" checked><span class="layer-emoji">▦</span><span>Пол</span></label>
+            <label><input type="checkbox" data-model-layer="windows" checked><span class="layer-emoji">▥</span><span>Окна</span></label>
+            <label><input type="checkbox" data-model-layer="doors" checked><span class="layer-emoji">▱</span><span>Двери</span></label>
+            <label><input type="checkbox" data-model-layer="furniture" checked><span class="layer-emoji">⌂</span><span>Мебель</span></label>
+            <label><input type="checkbox" data-model-layer="markers" checked><span class="layer-emoji">⌖</span><span>Коммуникации</span></label>
+            <label class="viewer-layer-wide"><input type="checkbox" data-model-layer="rooms"><span class="layer-emoji">⌑</span><span>Названия комнат</span></label>
+          </div>
+
+          <div class="viewer-opacity">
+            <div class="viewer-field-heading"><span>Прозрачность стен</span><output id="wallOpacityValue" for="wallOpacity">100%</output></div>
+            <input id="wallOpacity" type="range" min="0" max="100" step="5" value="100" aria-label="Прозрачность стен">
+            <div class="viewer-range-labels"><span>Прозрачные</span><span>Непрозрачные</span></div>
+          </div>
+
+          <div class="viewer-legend">
+            <div class="viewer-field-heading"><span>Маркировка стен</span><span class="viewer-legend-note">по толщине</span></div>
+            <div><i class="legend-swatch legend-load"></i><span>12 см</span><b id="loadBearingCount">14</b></div>
+            <div><i class="legend-swatch legend-partition"></i><span>Другие толщины</span><b id="nonLoadBearingCount">16</b></div>
+            <p>Цвет — условная классификация модели, а не заключение о несущей способности.</p>
+          </div>
         </div>
-        <div class="hero-sticker"><strong>01</strong><span>БАЗА<br>ЗНАНИЙ</span></div>
+      </details>
+
+      <div class="viewer-project-card">
+        <div class="viewer-eyebrow">02 / OBJECT</div>
+        <strong>Хрущёвка · 1973</strong>
+        <div class="viewer-project-stats">
+          <span><b>≈ 45 м²</b><small>ориентир площади</small></span>
+          <span><b>2 500 мм</b><small>высота стен в модели*</small></span>
+        </div>
+        <div class="viewer-data-line"><span class="viewer-live-dot"></span> OpenPlan3D · 21.12.2026</div>
+        <p>* Высота оценочная: в источнике есть значения 2 350–2 400 мм. Нужен контрольный замер.</p>
       </div>
-    </section>
+    </aside>
 
-    <section class="stats wrap" aria-label="Параметры квартиры">
-      <article class="stat"><span class="stat-label">ТИП ОБЪЕКТА</span><strong>Хрущёвка</strong><small>Санкт-Петербург · 1973</small></article>
-      <article class="stat"><span class="stat-label">ПЛОЩАДЬ</span><strong>≈ 45 м²</strong><small>Рабочий ориентир</small></article>
-      <article class="stat"><span class="stat-label">ЭЛЕКТРОМОЩНОСТЬ</span><strong>≈ 3 кВт</strong><small>Проверить по вводу</small></article>
-      <article class="stat"><span class="stat-label">БЮДЖЕТ</span><strong>до 200 тыс. ₽</strong><small>Ранее заданный лимит</small></article>
-    </section>
+    <div class="model-compass viewer-compass" aria-label="Север сверху"><span>N</span><b>↑</b><small>СЕВЕР</small></div>
 
-    <div class="layout wrap">
-      <aside class="sidebar">
-        <div class="side-title">НАВИГАЦИЯ</div>
-        <a class="side-link model-nav-link" href="#model"><span>3D</span> Модель квартиры</a>
-        <a class="side-link active" href="#overview"><span>01</span> Объект и правила</a>
-        <a class="side-link" href="#kitchen"><span>02</span> Кухня и мебель</a>
-        <a class="side-link" href="#concrete"><span>03</span> Покраска бетона</a>
-        <a class="side-link" href="#primer"><span>04</span> Грунтовка и подготовка</a>
-        <a class="side-link" href="#paint"><span>05</span> Выбор краски</a>
-        <a class="side-link" href="#calculator"><span>06</span> Калькулятор расхода</a>
-        <a class="side-link" href="#tools"><span>07</span> Инструменты</a>
-        <a class="side-link" href="#quality"><span>08</span> Контроль качества</a>
-        <a class="side-link" href="#ai"><span>09</span> ИИ в ремонте</a>
-        <a class="side-link" href="#documents"><span>10</span> Документы проекта</a>
-        <a class="side-link" href="#financing"><span>11</span> Финансирование покупок</a>
-        <div class="sidebar-note"><span class="note-icon">i</span><p>Сначала проверяем основание и размеры. Потом выбираем технологию и покупаем материалы.</p></div>
-      </aside>
+    <div class="viewer-hint" aria-live="polite">
+      <span class="hint-desktop">ЛКМ — вращение <i>·</i> ПКМ — панорамирование <i>·</i> колесо — масштаб</span>
+      <span class="hint-mobile">Проведите пальцем по модели · двумя пальцами — масштаб</span>
+    </div>
 
-      <div class="content">
-        
-        <section id="model" class="content-section model-section searchable" data-search="3d модель квартиры визуализация стены окна двери мебель север план openplan3d вращение масштаб">
-          <div class="section-head">
-            <div><p class="eyebrow">00 / SPATIAL MODEL</p><h2>Объёмная модель квартиры</h2></div>
-            <span class="status status-warn">Эскизная геометрия</span>
-          </div>
-          <p class="section-intro">Интерактивная модель синхронизирована с экспортом OpenPlan3D от 21.12.2026 19:33 UTC. В модели подписаны 8 помещений и добавлены отметки розеток, выключателей, газа, воды и потолочных светильников. Север находится вверху плана. Это визуализация текущих обмеров, а не рабочий чертёж.</p>
-          <div class="model-card">
-            <div class="model-toolbar">
-              <div class="model-caption"><b>HRUSHEVKA / MODEL 03</b><small>+X восток · север ↑ · размеры в мм</small></div>
-              <div class="model-toolbar-tools">
-                <div class="model-layers" aria-label="Видимость слоёв модели">
-                  <label title="Стены"><input type="checkbox" data-model-layer="walls" checked aria-label="Стены"><span class="layer-icon" aria-hidden="true">🧱</span></label>
-                  <label title="Пол"><input type="checkbox" data-model-layer="floor" checked aria-label="Пол"><span class="layer-icon" aria-hidden="true">▦</span></label>
-                  <label title="Окна"><input type="checkbox" data-model-layer="windows" checked aria-label="Окна"><span class="layer-icon" aria-hidden="true">🪟</span></label>
-                  <label title="Двери"><input type="checkbox" data-model-layer="doors" checked aria-label="Двери"><span class="layer-icon" aria-hidden="true">🚪</span></label>
-                  <label title="Мебель"><input type="checkbox" data-model-layer="furniture" checked aria-label="Мебель"><span class="layer-icon" aria-hidden="true">🛋️</span></label>
-                  <label title="Коммуникации"><input type="checkbox" data-model-layer="markers" checked aria-label="Коммуникации"><span class="layer-icon" aria-hidden="true">🔌</span></label>
-                  <label title="Названия комнат"><input type="checkbox" data-model-layer="rooms" aria-label="Названия комнат"><span class="layer-icon" aria-hidden="true">🏷️</span></label>
-                </div>
-                <div class="wall-opacity-control" title="Прозрачность стен">
-                  <span class="wall-opacity-icon" aria-hidden="true">◐</span>
-                  <input id="wallOpacity" type="range" min="0" max="100" step="5" value="100" aria-label="Прозрачность стен">
-                  <output id="wallOpacityValue" for="wallOpacity">100%</output>
-                </div>
-              </div>
-            </div>
-            <div class="wall-legend" aria-label="Типы стен">
-              <span class="wall-legend-item" title="Несущие стены · 12 см" aria-label="Несущие стены, 12 сантиметров"><i class="wall-legend-swatch wall-legend-load-bearing"></i><span aria-hidden="true">🏢</span><strong>12 см · <span id="loadBearingCount">14</span></strong></span>
-              <span class="wall-legend-item" title="Ненесущие стены · остальные толщины" aria-label="Ненесущие стены, остальные толщины"><i class="wall-legend-swatch wall-legend-non-bearing"></i><span aria-hidden="true">🧱</span><strong><span id="nonLoadBearingCount">16</span></strong></span>
-            </div>
-            <div class="symbol-legend" aria-label="Типы инженерных отметок">
-              <span title="Розетки" aria-label="Розетки"><i class="symbol-swatch symbol-outlet"></i><span aria-hidden="true">🔌</span><b>5</b></span>
-              <span title="Выключатели" aria-label="Выключатели"><i class="symbol-swatch symbol-switch"></i><span aria-hidden="true">🎚️</span><b>4</b></span>
-              <span title="Газ" aria-label="Газ"><i class="symbol-swatch symbol-gas"></i><span aria-hidden="true">🔥</span><b>1</b></span>
-              <span title="Вода" aria-label="Вода"><i class="symbol-swatch symbol-water"></i><span aria-hidden="true">💧</span><b>1</b></span>
-              <span title="Люстры" aria-label="Люстры"><i class="symbol-swatch symbol-light"></i><span aria-hidden="true">💡</span><b>3</b></span>
-              <span title="Названия и площади комнат" aria-label="Названия и площади комнат"><i class="symbol-swatch symbol-room"></i><span aria-hidden="true">🏷️</span></span>
-            </div>
-            <div class="model-viewport" id="apartmentViewport">
-              <canvas id="apartmentCanvas" aria-label="Интерактивная трёхмерная модель квартиры"></canvas>
-              <div class="model-compass" aria-label="Север сверху"><span>N</span><b>↑</b><small>СЕВЕР</small></div>
-              <div class="model-hint">ЛКМ — вращение · ПКМ — панорамирование · колесо — плавный зум</div>
-              <div class="model-loading" id="modelLoading">Загружаем 3D-модель…</div>
-              <div class="model-error" id="modelError" hidden>Не удалось загрузить 3D-сцену. Проверьте подключение к библиотеке WebGL / Three.js.</div>
-            </div>
-            <div class="model-controls">
-              <div class="model-buttons">
-                <button class="model-button is-active" id="model3D" type="button" aria-pressed="true">3D</button>
-                <button class="model-button" id="modelTop" type="button" aria-pressed="false">2D план</button>
-                <button class="model-button" id="modelReset" type="button">Общий вид</button>
-                <button class="model-button" id="modelDimensionsToggle" type="button" aria-pressed="false">Размеры: выкл</button>
-                <button class="model-button" id="modelAreaToggle" type="button" aria-controls="modelAreaPanel" aria-expanded="false">Площади комнат</button>
-              </div>
-              <span class="model-control-note">3D: ЛКМ — вращение, ПКМ — панорамирование · 2D: ЛКМ — перемещение плана · колесо — зум</span>
-            </div>
-            <p class="model-dimension-note">Размеры подписаны в сантиметрах: стены, габариты квартиры; Д — дверь (ширина × высота), О — окно (ширина × высота), П — высота подоконника. В 3D дополнительно показана высота стен.</p>
-            <section class="model-area-panel" id="modelAreaPanel" aria-label="Площади помещений" hidden>
-              <div class="model-area-selection" aria-live="polite">
-                <strong id="modelAreaSelectionTitle">Выберите поверхность в 3D</strong>
-                <span id="modelAreaSelectionValue">Нажмите на пол комнаты для площади пола или на стену для площади стен.</span>
-              </div>
-              <div class="model-area-table-wrap">
-                <table class="model-area-table">
-                  <thead><tr><th>Комната</th><th>Пол</th><th>Стены без дверей</th></tr></thead>
-                  <tbody id="modelAreaRows"></tbody>
-                  <tfoot id="modelAreaTotals"></tfoot>
-                </table>
-              </div>
-              <p class="model-area-note">Расчёт стен: длина всех стен комнаты × 2,50 м минус площадь дверных проёмов. Оконные проёмы пока не вычитаются. Общая стена учитывается отдельно с каждой стороны. Высота 2,50 м — оценка по текущей модели, её нужно проверить обмером.</p>
-            </section>
-            <div class="model-stats">
-              <span><b>30</b> стеновых сегментов</span>
-              <span><b>8</b> дверных проёмов</span>
-              <span><b>4</b> окна</span>
-              <span><b>8</b> подписанных помещений · <b>44,44 м²</b></span>
-              <span><b>5</b> предметов мебели</span>
-              <span><b>14</b> инженерных отметок</span>
-              <span><b>2 500 мм</b> высота стен — оценка, требует проверки</span>
-            </div>
-          </div>
-          <p class="micro-note">Цветовая классификация стен — рабочая маркировка по заданному правилу: 12 см — несущая, все остальные толщины — ненесущие; это не подтверждение конструктивного статуса без проверки проекта дома. Восемь подписанных помещений дают 44,44 м² по данным OpenPlan3D. В исходном экспорте также осталась старая запись «Room 6» на 21,03 м² со ссылкой на отсутствующую стену; она исключена из подписей и суммы, чтобы не дублировать гостиную. Название «кладвка» сохранено в точности как в плане — проверь написание. Высота розеток и выключателей взята из экспорта; высота газа и воды там не задана, поэтому их маркеры показаны условно у пола. Люстры размещены у оценочного уровня потолка (2 500 мм), их высота также не была указана. Перед монтажом коммуникаций и любыми работами со стенами размеры и привязки необходимо проверить на объекте.</p>
-        </section>
+    <div class="viewer-model-summary" aria-label="Состав модели">
+      <span><b>30</b> стен</span><i></i><span><b>8</b> дверей</span><i></i><span><b>4</b> окна</span><i></i><span><b>8</b> помещений</span>
+    </div>
 
-        <section id="overview" class="content-section searchable" data-search="объект квартира хрущёвка план обмеры правила проекта электричество газ бюджет высота">
-          <div class="section-head"><div><p class="eyebrow">01 / PROJECT</p><h2>Сначала — факты об объекте</h2></div><span class="status status-warn">Есть что проверить</span></div>
-          <p class="section-intro">Справочник относится к нашей квартире, но некоторые исходные размеры пока предварительные. Для заказов и смет используем только проверенные обмеры.</p>
-          <div class="notice notice-amber"><b>Важное расхождение в модели</b><p>Ранее измеренная высота потолка — около 250 см, а в отдельных стенах OpenPlan3D записаны 235–240 см. Кроме того, модель распознала только одну комнату площадью 21,03 м². Перед расчётом отделки нужно завершить план и перепроверить высоты.</p></div>
-          <div class="fact-grid">
-            <div class="fact"><span>30</span><small>сегментов стен в текущей модели</small></div>
-            <div class="fact"><span>8</span><small>дверей на плане</small></div>
-            <div class="fact"><span>4</span><small>окна на плане</small></div>
-            <div class="fact"><span>6 / 4</span><small>розеток / выключателей отмечено</small></div>
-          </div>
-          <h3>Правила, которые экономят деньги</h3>
-          <div class="principles">
-            <div><b>01</b><p><strong>Не закупать по картинке.</strong> Визуализация ИИ не подтверждает размеры, расход или совместимость материалов.</p></div>
-            <div><b>02</b><p><strong>Техлист важнее статьи.</strong> Расход, сушка, основание и количество слоёв сверяем по выбранному продукту.</p></div>
-            <div><b>03</b><p><strong>Скрытые работы фиксировать.</strong> Проводка, трубы и гидроизоляция — фото до закрытия и проверка специалистом.</p></div>
-          </div>
-        </section>
-
-
-        <section id="kitchen" class="content-section searchable" data-search="кухня мебель кухонные корпуса каркасы модули Неврида EGGER БАЗИС БАЗИС-КРОЙ распил кромление присадка фасады панели">
-          <div class="section-head"><div><p class="eyebrow">02 / KITCHEN</p><h2>Кухня: корпуса и отдельные панели</h2></div><span class="status status-warn">Предварительная идея</span></div>
-          <p class="section-intro">Рекомендация Оли: готовые каркасы подобрать у Невриды, а отдельные декоративные детали сделать из EGGER через БАЗИС. До заказа нужно спроектировать весь набор модулей и свести детали в одну спецификацию.</p>
-          <div class="notice notice-amber"><b>Разделяем поставку и обработку</b><p>Неврида предлагает готовые кухонные корпуса без фасадов. На сайте БАЗИС есть каталог плит EGGER, а ссылка на обработку «Распил и кромление» ведёт на отдельную площадку БАЗИС-КРОЙ. Там заявлены раскрой, кромление, присадка и фрезерование. Это разные этапы одного заказа.</p></div>
-          <div class="tool-grid">
-            <article><div class="tool-icon">01</div><h3>Корпуса — Неврида</h3><p>Верхние, нижние и угловые модули, пеналы и корпуса под технику без фасадов. В отдельных карточках указаны ЛДСП 16 мм, кромка ABS 0,5 мм и задняя стенка ХДФ. Комплектацию сверять по каждому артикулу.</p><a class="tool-tag" href="https://www.nevrida.ru/kuhonnie-karkasi/" target="_blank" rel="noopener">Каталог корпусов ↗</a></article>
-            <article><div class="tool-icon">02</div><h3>Материал — EGGER / БАЗИС</h3><p>Выбрать декор и плиту, проверить толщину, формат листа, склад, наличие и подходящую кромку. Не покупать материал до подготовки карты деталей.</p><a class="tool-tag" href="https://basisrf.ru/catalog/ldsp-egger/" target="_blank" rel="noopener">Каталог EGGER ↗</a></article>
-            <article><div class="tool-icon">03</div><h3>Обработка — БАЗИС-КРОЙ</h3><p>Раскрой, кромление, присадка отверстий и фрезерование по спецификации. Перед запуском согласовать размеры, направление декора, кромки и чертежи отверстий.</p><a class="tool-tag" href="https://basis-kroy.ru/" target="_blank" rel="noopener">Производство деталей ↗</a></article>
-          </div>
-          <h3>Что нужно сделать до заказа</h3>
-          <ol class="steps">
-            <li><b>Домерить кухню.</b> Стены на нескольких высотах, углы, диагонали, окно, выступы и проёмы.</li>
-            <li><b>Нанести коммуникации.</b> Газ, вода, канализация, вентиляция, радиатор, розетки и доступ к кранам.</li>
-            <li><b>Выбрать технику.</b> Проверить монтажные размеры и зазоры по инструкциям конкретных моделей.</li>
-            <li><b>Собрать список модулей.</b> Артикул, размеры, комплектность, крепёж, ножки, цоколь и фурнитура.</li>
-            <li><b>Определить назначение панелей.</b> Видимые боковины, доборы, фасады, полки и стеновая панель — разные детали.</li>
-            <li><b>Сделать карту распила.</b> Чистовые размеры, толщина, направление рисунка, стороны кромления, отверстия и вырезы.</li>
-          </ol>
-          <div class="mistakes"><b>Ограничения этой кухни</b><p>Оконный выступ около 6 см и ограничение у стены со стороны стола около 11 см нужно привязать к конкретным стенам и переснять. В квартире газовая плита и ориентировочно около 3 кВт выделенной мощности: не проектировать электрическую варочную панель или мощную духовку без проверки ввода и проводки. Газовое оборудование не переносить самостоятельно.</p></div>
-          <p><b>Пока не утверждены:</b> планировка, артикулы модулей, декор EGGER, толщина плит, тип фасадов, столешница, кромка, фурнитура, стоимость и доставка.</p>
-          <p><a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/kitchen/cabinet-kitchen.md" target="_blank" rel="noopener">Открыть полную инструкцию по кухне и чек-лист ↗</a></p>
-        </section>
-
-        <section id="concrete" class="content-section searchable" data-search="бетон стена покраска подготовка шпаклёвка грунтовка шлифовка очистка валик кисть краскопульт">
-          <div class="section-head"><div><p class="eyebrow">03 / CONCRETE</p><h2>Покраска бетонной стены</h2></div><span class="status status-green">Инструкция добавлена</span></div>
-          <p class="section-intro">Краска не выравнивает стену. Она подчёркивает то, что осталось на основании: царапины, раковины, пыль, перепады и следы ремонта.</p>
-          <div class="process">
-            <article class="process-step"><span>01</span><div><h3>Очистить</h3><p>Снять обои, отслаивающуюся краску и рыхлую шпаклёвку. Удалить пыль пылесосом. Жир, цементное молочко и опалубочную смазку убрать подходящим способом.</p><small>Критерий: только прочное, чистое основание.</small></div></article>
-            <article class="process-step"><span>02</span><div><h3>Отремонтировать и выровнять</h3><p>Локальные сколы и стабильные трещины заполнить совместимым ремонтным составом. Если требуется ровная окрашенная поверхность, может понадобиться сплошное финишное шпаклевание.</p><small>Гипсовые составы — обычно для сухих комнат; цементные — для оснований и зон, где это разрешено техлистом.</small></div></article>
-            <article class="process-step"><span>03</span><div><h3>Отшлифовать и обеспылить</h3><p>Шлифовать после готовности состава. P120–P150 может подойти для отдельных этапов, но зерно выбирают по материалу и требуемому качеству. После шлифовки удалить пыль.</p><small>Проверить стену боковым светом.</small></div></article>
-            <article class="process-step"><span>04</span><div><h3>Загрунтовать правильным составом</h3><p>Грунт выбирают по типу основания и следующему слою: впитывающей шпаклёвке может требоваться грунт для регулирования впитывания, плотному гладкому бетону перед отдельными гипсовыми составами — адгезионный грунт.</p><small>Не существует универсального правила «всегда два слоя».</small></div></article>
-            <article class="process-step"><span>05</span><div><h3>Сделать пробный выкрас</h3><p>Нанести краску на небольшой участок. Оценить укрывистость, фактуру и цвет после полного высыхания при дневном и искусственном освещении.</p><small>Число слоёв — по техлисту; обычно интерьерные краски наносят в два финишных слоя.</small></div></article>
-          </div>
-        </section>
-
-        <section id="primer" class="content-section searchable" data-search="грунтовка глубокого проникновения адгезионная бетон гладкий пористый впитывающий">
-          <div class="section-head"><div><p class="eyebrow">04 / PRIMER</p><h2>Как выбрать грунтовку</h2></div></div>
-          <div class="table-wrap">
-            <table><thead><tr><th>Основание</th><th>Что рассматривать</th><th>Не забыть</th></tr></thead>
-              <tbody>
-                <tr><td>Пористое, впитывающее, слегка пылящее</td><td>Грунт для регулирования впитывания / укрепления, совместимый с системой</td><td>Грунт не склеит разрушенную штукатурку</td></tr>
-                <tr><td>Плотный гладкий слабовпитывающий бетон</td><td>Адгезионная грунтовка с наполнителем, если требует система</td><td>Это не грунт глубокого проникновения</td></tr>
-                <tr><td>Прочная шпаклёвка перед окраской</td><td>Грунт или грунт-краска, рекомендованные производителями</td><td>Иногда достаточно одного равномерного слоя</td></tr>
-                <tr><td>Старое покрытие</td><td>Проверка адгезии и совместимости; при необходимости специальный грунт</td><td>Не грунтовать поверх отслаивающейся краски</td></tr>
-              </tbody>
-            </table>
-          </div>
-          <div class="notice notice-green"><b>Пример: Knauf Betogrund</b><p>Это адгезионный кварцевый грунт для плотных гладких слабовпитывающих оснований перед определёнными гипсовыми штукатурками и шпаклёвками. Это не универсальный грунт для любых стен. <a href="https://www.knauf.ru/catalog/gruntovki/knauf-betogrund/" target="_blank" rel="noopener">Техописание производителя ↗</a></p></div>
-          <p class="micro-note">Количество слоёв и время сушки зависят от продукта, впитываемости, температуры, влажности и расхода. Следовать актуальному техлисту; не оставлять лужи и блестящую плёнку от избытка грунта.</p>
-        </section>
-
-        <section id="paint" class="content-section searchable" data-search="акриловая латексная силиконовая краска кухня ванная коридор спальня мокрое истирание класс 1 2">
-          <div class="section-head"><div><p class="eyebrow">05 / PAINT</p><h2>Краска под каждое помещение</h2></div></div>
-          <p class="section-intro">Смотреть нужно не только на слова «акриловая», «латексная» или «силиконовая», а на назначение, допустимое основание, стойкость к мокрому истиранию, блеск и паспортный расход.</p>
-          <div class="room-cards">
-            <article class="room-card"><span class="room-num">A</span><h3>Спальня и гостиная</h3><p>Интерьерная краска для сухих помещений. Матовая поверхность хорошо смотрится, но может сильнее показывать следы от касаний — оценить тестовый выкрас.</p><small>Основное: внешний вид и укрывистость.</small></article>
-            <article class="room-card"><span class="room-num">B</span><h3>Коридор</h3><p>Повышенная стойкость к мокрому истиранию, особенно если стены часто трогают и моют.</p><small>Рассматривать классы 1–2 по EN 13300.</small></article>
-            <article class="room-card"><span class="room-num">C</span><h3>Кухня</h3><p>Моющаяся краска с подтверждённым классом истирания. У плиты предпочтительнее отдельный фартук, защищающий от жира и брызг.</p><small>Рассматривать классы 1–2.</small></article>
-            <article class="room-card"><span class="room-num">D</span><h3>Ванная</h3><p>Вне прямого контакта с водой нужна краска, предназначенная для влажных помещений, и рабочая вентиляция.</p><small>Душевая требует отдельной гидроизоляционной системы.</small></article>
-          </div>
-          <div class="notice notice-amber"><b>Важно для душевой</b><p>Обычная интерьерная латексная или силиконовая краска не становится гидроизоляцией только из-за своего типа. В зоне прямого попадания воды нужна система, рассчитанная на мокрую зону.</p></div>
-          <div class="class-scale"><div><span>КЛАСС 1</span><b>Самая высокая стойкость</b></div><div><span>КЛАСС 2</span><b>Высокая стойкость</b></div><div><span>КЛАСС 3–5</span><b>Более низкая стойкость</b></div></div>
-          <p class="micro-note">Класс по EN 13300 описывает стойкость к мокрому истиранию, но не означает, что стену можно постоянно заливать водой.</p>
-        </section>
-
-        <section id="calculator" class="content-section searchable" data-search="калькулятор расход краски литры площадь стен метры периметр высота окна двери слои укрывистость запас">
-          <div class="section-head"><div><p class="eyebrow">06 / CALCULATOR</p><h2>Калькулятор расхода краски</h2></div><span class="status status-green">Можно менять значения</span></div>
-          <p class="section-intro">Считаем по площади стен, количеству слоёв и паспортной укрывистости конкретной краски. Это предварительная оценка, а не заказ материала без проверки.</p>
-          <div class="calculator">
-            <div class="calc-fields">
-              <label>Периметр комнаты, м<input id="perimeter" type="number" min="0" step="0.1" value="14"></label>
-              <label>Высота стен, м<input id="height" type="number" min="0" step="0.01" value="2.5"></label>
-              <label>Площадь проёмов, м²<input id="openings" type="number" min="0" step="0.1" value="0"></label>
-              <label>Количество слоёв<input id="coats" type="number" min="1" max="5" step="1" value="2"></label>
-              <label>Укрывистость, м²/л на слой<input id="coverage" type="number" min="0.1" step="0.1" value="10"></label>
-              <label>Запас, %<input id="reserve" type="number" min="0" max="100" step="1" value="15"></label>
-            </div>
-            <div class="calc-result">
-              <span class="stat-label">ОРИЕНТИРОВОЧНО ПОТРЕБУЕТСЯ</span>
-              <strong id="litersResult">8,05 <small>л</small></strong>
-              <div class="calc-breakdown">
-                <div><span>Площадь стен до вычета проёмов</span><b id="grossArea">35,00 м²</b></div>
-                <div><span>Площадь к окраске</span><b id="netArea">35,00 м²</b></div>
-                <div><span>Без запаса</span><b id="baseLiters">7,00 л</b></div>
-              </div>
-              <p id="calcMessage">Условный пример: 4 × 3 м, высота 2,5 м, два слоя, укрывистость 10 м²/л и запас 15%.</p>
-            </div>
-          </div>
-          <div class="formula"><span>ФОРМУЛА</span><code>(площадь стен × слои ÷ укрывистость) × (1 + запас)</code></div>
-          <p class="micro-note">Исходная статья приводит 150–200 мл/м² на слой как общий ориентир. Не использовать это как универсальную норму: в паспортах разных красок расход сильно отличается. Например, для отдельных продуктов встречается около 8–14 м²/л по гладкой поверхности и около 6–8 м²/л по неровной впитывающей. Учитывать точный продукт, цвет и основание.</p>
-        </section>
-
-        <section id="tools" class="content-section searchable" data-search="инструменты валик кисть краскопульт ворс мокрый край маскировка">
-          <div class="section-head"><div><p class="eyebrow">07 / TOOLS</p><h2>Чем наносить краску</h2></div></div>
-          <div class="tool-grid">
-            <article><div class="tool-icon">▰</div><h3>Валик</h3><p>Основная площадь стен. Самый понятный вариант для самостоятельной работы. Ворс выбирать под фактуру и рекомендации производителя.</p><span class="tool-tag">БАЗОВЫЙ ВАРИАНТ</span></article>
-            <article><div class="tool-icon">╱</div><h3>Кисть</h3><p>Углы, примыкания, места за трубами и небольшие участки. На большой площади может отличаться фактура.</p><span class="tool-tag">ДЛЯ ДЕТАЛЕЙ</span></article>
-            <article><div class="tool-icon">⊙</div><h3>Краскопульт</h3><p>Большие свободные площади при опыте. Требует тщательной маскировки, настройки, защиты от тумана и контроля возможного перерасхода.</p><span class="tool-tag">НЕ ОБЯЗАТЕЛЕН</span></article>
-          </div>
-        </section>
-
-        <section id="quality" class="content-section searchable" data-search="контроль качества чеклист приемка ошибки пыль отслаивание плесень влажность грунт краска">
-          <div class="section-head"><div><p class="eyebrow">08 / QUALITY CONTROL</p><h2>Проверка перед приёмкой</h2></div><span class="status status-warn" id="checkProgress">0 / 10 проверено</span></div>
-          <p class="section-intro">Отметь пункты после осмотра. Отметки сохраняются в этом браузере на этом устройстве.</p>
-          <div class="checklist" id="checklist">
-            <label><input type="checkbox"><span>Основание сухое, прочное, без отслаивания и пыли.</span></label>
-            <label><input type="checkbox"><span>Причины сырости, протечек и плесени устранены.</span></label>
-            <label><input type="checkbox"><span>Ремонтные составы высохли по инструкции производителя.</span></label>
-            <label><input type="checkbox"><span>Плоскость проверена боковым светом до грунтования.</span></label>
-            <label><input type="checkbox"><span>Тип грунта соответствует основанию и следующему слою.</span></label>
-            <label><input type="checkbox"><span>Грунт высох; нет луж и глянцевых наплывов.</span></label>
-            <label><input type="checkbox"><span>Краска предназначена для конкретного помещения и основания.</span></label>
-            <label><input type="checkbox"><span>Число слоёв, разбавление и интервалы соответствуют техлисту.</span></label>
-            <label><input type="checkbox"><span>Нет пропусков, полос, непрокрасов, пузырей и отслаивания.</span></label>
-            <label><input type="checkbox"><span>Записаны название продукта, цвет, партия и дата нанесения.</span></label>
-          </div>
-          <div class="mistakes"><b>Типовые ошибки, которые приводят к переделке</b><p>Красить по пыльному бетону · укреплять разрушенную стену одним грунтом · путать типы грунтовок · заливать основание грунтом · наносить следующий слой слишком рано · считать обычную краску гидроизоляцией · покупать по усреднённому расходу.</p></div>
-        </section>
-
-
-        <section id="ai" class="content-section searchable" data-search="искусственный интеллект ИИ AI ChatGPT Codex Claude Code промпты prompt improver анализ планы обмеры фото сметы материалы подрядчики автоматизация FreeCAD CAD BIM эскиз 3D чертежи">
-          <div class="section-head"><div><p class="eyebrow">09 / AI WORKFLOW</p><h2>Как использовать ИИ в ремонте</h2></div><span class="status status-green">Рабочие правила</span></div>
-          <p class="section-intro">ИИ помогает нам исследовать, считать, сравнивать, оформлять и вести проект. Его задача — ускорять работу и улучшать решения, а не выдавать предположения за факты.</p>
-          <div class="principles">
-            <div><b>01</b><p><strong>Планы и обмеры.</strong> Разобрать OpenPlan3D, фото и таблицы, найти расхождения и подготовить ведомость размеров.</p></div>
-            <div><b>02</b><p><strong>Материалы и технологии.</strong> Сравнить решения, найти актуальные техлисты, проверить совместимость и наличие.</p></div>
-            <div><b>03</b><p><strong>Сметы и расчёты.</strong> Рассчитать площади и расход, сравнить предложения подрядчиков, показать допущения и пропуски.</p></div>
-            <div><b>04</b><p><strong>Подрядчики и документы.</strong> Подготовить задания, письма, вопросы, чек-листы и документы для приёмки.</p></div>
-            <div><b>05</b><p><strong>Визуализации.</strong> Обсудить дизайн и варианты мебели, но не использовать картинку как обмерный или монтажный чертёж.</p></div>
-            <div><b>06</b><p><strong>База и AI-агенты.</strong> Обновлять документы проекта, поддерживать ссылки, помогать с GitHub и техническими задачами.</p></div>
-          </div>
-          <h3>Как ставить задачу</h3>
-          <ol class="steps">
-            <li><b>Сначала контекст.</b> ИИ изучает существующие планы, файлы и решения проекта, чтобы не спрашивать уже известное.</li>
-            <li><b>Проверить факты.</b> Для актуальных цен, характеристик и наличия использовать свежие источники, предпочтительно производителя.</li>
-            <li><b>Отделять факт от оценки.</b> Показывать, что подтверждено, что является расчётом, а что нужно проверить на объекте.</li>
-            <li><b>Получить результат.</b> Сравнение, понятный расчёт, готовый документ или обновлённый файл вместо общих советов.</li>
-          </ol>
-
-          <h3>От эскиза к редактируемой CAD-модели</h3>
-          <p>Практика из видео: сначала согласовать 2D-план, затем построить и проверить нативную 3D-модель, после этого выпускать развёртки и спецификации. Автор ролика показывает ошибки в осях, проёмах, балках и чертежах — поэтому проверка обязательна на каждом этапе.</p>
-          <div class="notice notice-amber"><b>Для нашей квартиры</b><p>Используем измеренную геометрию OpenPlan3D как исходную, сначала завершаем и проверяем 2D-план, затем тестируем CAD на одной комнате или кухонном модуле. FreeCAD рассматриваем как дополнительный инструмент, не как автоматическую замену OpenPlan3D или Maya.</p></div>
-          <div class="document-list">
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/ai/sketch-to-cad-workflow.md" target="_blank" rel="noopener"><span class="doc-type">VIDEO</span><span><b>Разбор видео и процесс «Эскиз → CAD»</b><small>Проверки, ограничения и адаптация к квартире</small></span><i>↗</i></a>
-          </div>
-          <div class="notice notice-amber"><b>Не делегировать ИИ окончательную проверку безопасности</b><p>Газ, старая электропроводка и щит, несущие конструкции, вентиляция, протечки, плесень и гидроизоляция требуют профильных специалистов. AI-визуализация не является чертежом и не подтверждает размеры.</p></div>
-          <div class="document-list">
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/AI_WORKFLOW.md" target="_blank" rel="noopener"><span class="doc-type">AI</span><span><b>Полная инструкция по использованию ИИ</b><small>Процесс работы, статусы достоверности и ограничения</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/ai/skills/prompt-improver/SKILL.md" target="_blank" rel="noopener"><span class="doc-type">SKILL</span><span><b>Prompt Improver</b><small>Как писать короткие и точные задания для агентов</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/blob/main/AGENTS.md" target="_blank" rel="noopener"><span class="doc-type">RULES</span><span><b>Инструкции для AI-агентов</b><small>Правила работы с файлами и знаниями проекта</small></span><i>↗</i></a>
-          </div>
-        </section>
-
-        <section id="documents" class="content-section searchable" data-search="документы git github исходники база знаний проект квартира смета материалы подрядчик обмеры">
-          <div class="section-head"><div><p class="eyebrow">10 / PROJECT FILES</p><h2>Документы проекта</h2></div></div>
-          <p class="section-intro">Страница — быстрый справочник. Подробные инструкции, таблицы и исходные данные хранятся рядом в GitHub; обновления базы можно сверять с первоисточниками.</p>
-          <div class="document-list">
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/README.md" target="_blank" rel="noopener"><span class="doc-type">INDEX</span><span><b>Главная база Renovation_DB</b><small>Структура знаний и правила ведения</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/PROJECT.md" target="_blank" rel="noopener"><span class="doc-type">PLAN</span><span><b>Паспорт квартиры</b><small>Размеры, ограничения и открытые вопросы</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/AI_WORKFLOW.md" target="_blank" rel="noopener"><span class="doc-type">AI</span><span><b>Инструкция по работе с ИИ</b><small>Процесс, проверки и ограничения</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/kitchen/cabinet-kitchen.md" target="_blank" rel="noopener"><span class="doc-type">KITCHEN</span><span><b>Проект кухни</b><small>Корпуса Неврида, панели EGGER, раскрой и чек-лист</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/walls/concrete-painting.md" target="_blank" rel="noopener"><span class="doc-type">GUIDE</span><span><b>Полная инструкция по покраске бетона</b><small>Подготовка, материалы, расход и приёмка</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/data/knowledge.json" target="_blank" rel="noopener"><span class="doc-type">DATA</span><span><b>База знаний JSON</b><small>Структурированные утверждения и статусы проверки</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/tree/main/Renovation_DB/templates" target="_blank" rel="noopener"><span class="doc-type">CSV</span><span><b>Шаблоны учёта</b><small>Обмеры, материалы, смета и предложения мастеров</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/tree/main/Electric" target="_blank" rel="noopener"><span class="doc-type">ELEC</span><span><b>Материалы по электрике</b><small>Фото и переписка с электриками</small></span><i>↗</i></a>
-            <a href="https://github.com/kortul/Hrushevka/tree/main/Plan_Measure" target="_blank" rel="noopener"><span class="doc-type">3D</span><span><b>Обмеры OpenPlan3D</b><small>Сохранённая геометрия квартиры</small></span><i>↗</i></a>
-          </div>
-        </section>
-
-        <section id="financing" class="content-section searchable" data-search="финансирование покупок кредит лемана про кредит без переплат ПСК рассрочка сплит Яндекс кухня хранение плитка двери сантехника напольные покрытия">
-          <div class="section-head"><div><p class="eyebrow">11 / FINANCING</p><h2>Финансирование закупок</h2></div><span class="status status-warn">Условия нужно проверить</span></div>
-          <p class="section-intro">Для планирования закупок сохранена выжимка кредитных программ Лемана ПРО в Санкт-Петербурге и отдельного сервиса Яндекс Сплит. Это справочная информация, а не рекомендация оформлять кредит.</p>
-          <div class="notice notice-amber"><b>«Без переплат» — только при соблюдении условий</b><p>В предоставленной выгрузке страницы указана ПСК 22,52–23,19%. Лемана ПРО описывает скидку 6,4–9,8% на товар, которая компенсирует проценты при платежах по графику и без дополнительных услуг. Просрочка или платные услуги меняют итоговую стоимость.</p></div>
-          <div class="principles">
-            <div><b>01</b><p><strong>Кредит без переплат.</strong> Только конкретные категории и проектные комплекты: кухня, хранение, ванная, двери, полы, плитка, электротовары, водоснабжение, террасы и ограждения. Пороги — от 35 000 до 90 000 ₽ в зависимости от проекта; для отдельных категорий действуют исключения.</p></div>
-            <div><b>02</b><p><strong>Кредит на большие цели.</strong> 12, 18 или 24 месяца; в условиях указана переплата 1,6%, 7,27% или 13,13% соответственно. Доступен для кухни, хранения, ванной, дверей и плитки.</p></div>
-            <div><b>03</b><p><strong>Обычный кредит.</strong> В сводном описании — на весь ассортимент в гипермаркете, но ПСК и лимиты зависят от банка/МФО. В выгрузке есть расхождение между общей ПСК и примечанием по ДК Пэй.</p></div>
-            <div><b>04</b><p><strong>Яндекс Сплит.</strong> Отдельный сервис оплаты частями: в описании указано 4 платежа по 25% в течение 2 месяцев, до 50 000 ₽. Проверять доступность при оформлении.</p></div>
-          </div>
-          <p class="micro-note">По FAQ Лемана ПРО обычный кредит в интернет-магазине не оформляется — нужно обращаться в гипермаркет. Наличие программы отличается по магазинам. Перед подписанием проверить кредитора, ПСК, итоговую сумму, график, дополнительные услуги и совместимость со скидками.</p>
-          <div class="document-list">
-            <a href="https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/finance/lemana-credit.md" target="_blank" rel="noopener"><span class="doc-type">FINANCE</span><span><b>Полные условия и ограничения Лемана ПРО</b><small>Пороги по категориям, сроки, кредиторы, ПСК и контрольный список</small></span><i>↗</i></a>
-            <a href="https://spb.lemanapro.ru/service/kredit/" target="_blank" rel="noopener"><span class="doc-type">SOURCE</span><span><b>Официальная страница кредитных программ</b><small>Уточнять текущие условия в конкретном магазине</small></span><i>↗</i></a>
-          </div>
-        </section>
-
-        <section class="sources searchable" data-search="источники ссылки производитель knauf dufa santehnika sto лемана про кредит финансирование">
-          <p class="eyebrow">REFERENCE / SOURCES</p>
-          <h2>Откуда взяты рекомендации</h2>
-          <div class="source-links">
-            <a href="https://santehnika-online.ru/wiki/kak-pokrasit-betonnuyu-stenu/" target="_blank" rel="noopener">Исходная статья о покраске бетона ↗</a>
-            <a href="https://www.nevrida.ru/kuhonnie-karkasi/" target="_blank" rel="noopener">Неврида — кухонные каркасы ↗</a>
-            <a href="https://basisrf.ru/catalog/ldsp-egger/" target="_blank" rel="noopener">БАЗИС — ЛДСП EGGER ↗</a>
-            <a href="https://basis-kroy.ru/" target="_blank" rel="noopener">БАЗИС-КРОЙ — обработка деталей ↗</a>
-            <a href="https://www.knauf.ru/catalog/gruntovki/knauf-betogrund/" target="_blank" rel="noopener">Knauf Betogrund — продукт ↗</a>
-            <a href="https://www.knauf.ru/service/blog/kak-vybrat-gruntovku/" target="_blank" rel="noopener">Knauf — выбор грунтовки ↗</a>
-            <a href="https://dufa.ru/katalog/interernaya-kraska/arctic" target="_blank" rel="noopener">Düfa ARCTIC — техданные ↗</a>
-            <a href="https://dufa.ru/images/doc/TM_dufa_HarmonieWeiss.pdf" target="_blank" rel="noopener">Düfa Harmonie Weiss — техлист ↗</a>
-            <a href="https://dufa.ru/images/doc/TM_dufa_Latexmatt.pdf" target="_blank" rel="noopener">Düfa Latexmatt — техлист ↗</a>
-            <a href="https://dufa.ru/blog/chto-oznachaet-klass-stojkosti-k-vlazhnomu-istiraniyu-i-kak-on-opredelyaetsya" target="_blank" rel="noopener">Классы мокрого истирания ↗</a>
-            <a href="https://spb.lemanapro.ru/service/kredit/" target="_blank" rel="noopener">Лемана ПРО — кредитные программы ↗</a>
-          </div>
-        </section>
-        <footer class="footer"><div class="footer-brand"><span class="brand-mark">H</span><b>HRUSHEVKA</b></div><p>Рабочий справочник ремонта · Санкт-Петербург</p><p class="footer-note">Материалы и расчёты носят информационный характер. Перед закупкой проверять актуальные техлисты и фактическое состояние объекта. Газ, электрика, несущие конструкции и гидроизоляция требуют профильной проверки.</p><a href="https://github.com/kortul/Hrushevka" target="_blank" rel="noopener">Исходники на GitHub ↗</a></footer>
+    <div class="viewer-dock" role="toolbar" aria-label="Управление видом модели">
+      <div class="viewer-dock-heading"><span class="viewer-eyebrow">03 / VIEW</span><b>Режим просмотра</b></div>
+      <div class="model-buttons viewer-model-buttons">
+        <button class="model-button is-active" id="model3D" type="button" aria-pressed="true"><span class="dock-icon">◇</span> 3D</button>
+        <button class="model-button" id="modelTop" type="button" aria-pressed="false"><span class="dock-icon">▦</span> План 2D</button>
+        <span class="dock-divider"></span>
+        <button class="model-button" id="modelReset" type="button"><span class="dock-icon">↺</span> Общий вид</button>
+        <button class="model-button" id="modelDimensionsToggle" type="button" aria-pressed="false"><span class="dock-icon">↔</span> Размеры</button>
+        <button class="model-button" id="modelAreaToggle" type="button" aria-controls="modelAreaPanel" aria-expanded="false"><span class="dock-icon">▤</span> Площади</button>
       </div>
     </div>
+
+    <section class="model-area-panel viewer-area-panel" id="modelAreaPanel" aria-label="Площади помещений" hidden>
+      <div class="viewer-area-heading">
+        <div><span class="viewer-eyebrow">04 / MEASUREMENTS</span><strong>Площади помещений</strong></div>
+        <button class="viewer-area-close" type="button" aria-label="Закрыть панель площадей">×</button>
+      </div>
+      <div class="model-area-selection" aria-live="polite">
+        <strong id="modelAreaSelectionTitle">Выберите поверхность в модели</strong>
+        <span id="modelAreaSelectionValue">Нажмите на пол комнаты или стену, чтобы увидеть расчёт.</span>
+      </div>
+      <div class="model-area-table-wrap">
+        <table class="model-area-table">
+          <thead><tr><th>Комната</th><th>Пол</th><th>Стены без дверей</th></tr></thead>
+          <tbody id="modelAreaRows"></tbody>
+          <tfoot id="modelAreaTotals"></tfoot>
+        </table>
+      </div>
+      <p class="model-area-note">Стены: длина контура × 2,50 м минус дверные проёмы. Окна пока не вычитаются; общие стены считаются с каждой стороны. Высоту нужно проверить на объекте.</p>
+    </section>
   </main>
 </body>
 </html>
