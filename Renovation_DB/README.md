@@ -12,6 +12,7 @@
 - [../docs/design/DESIGN_BRIEF.md](../docs/design/DESIGN_BRIEF.md) — отдельное техническое задание для дизайн-проекта Astra и координаты 3D-сцены.
 - [AI_WORKFLOW.md](AI_WORKFLOW.md) — как использовать ИИ для планирования, исследований, расчётов, подрядчиков и ведения базы.
 - [knowledge/ai/sketch-to-cad-workflow.md](knowledge/ai/sketch-to-cad-workflow.md) — анализ видео и процесс перехода от эскиза к проверяемой CAD-модели.
+- [knowledge/ai/interactive-interior-design-reference.md](knowledge/ai/interactive-interior-design-reference.md) — референс по сценарному 3D-проектированию интерьера, проходам, перегородкам и мебели.
 - [knowledge/modeling/3d-workflow.md](knowledge/modeling/3d-workflow.md) — где вести точную геометрию в OpenPlan3D, FreeCAD BIM и Blender.
 - [knowledge/electric/switches.md](knowledge/electric/switches.md) — фото-референсы старых выключателей и список того, что нужно проверить.
 - [.agents/skills/prompt-improver/SKILL.md](../.agents/skills/prompt-improver/SKILL.md) — правила создания коротких и эффективных промптов.
