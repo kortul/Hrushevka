@@ -25,12 +25,19 @@ export function createKitchenOptionLayers(THREE){
     box(group,14,13,18,x,y,z+length/2,steel);
   }
   function addBaseModule(group,zCenter,width,style){
-    const wallX=2000,depth=style.depth||600,centerX=wallX-depth/2,frontX=wallX-depth-9;
-    box(group,depth-18,740,width-16,centerX,470,zCenter,style.body);
-    box(group,depth-24,100,width-26,centerX,50,zCenter,style.plinth);
-    box(group,depth+24,32,width+24,wallX-depth/2,866,zCenter,style.top);
-    box(group,18,700,width-34,frontX,460,zCenter,style.front);
-    addHandle(group,frontX-10,760,zCenter,width>620?120:88);
+    const wallX=2000;
+    const bodyDepth=style.baseDepth||style.depth||600;
+    const counterDepth=style.counterDepth||style.depth||600;
+    const bodyHeight=style.baseHeight||740;
+    const plinthHeight=style.plinthHeight||100;
+    const topThickness=style.topThickness||32;
+    const bodyCenterX=wallX-bodyDepth/2,bodyFrontX=wallX-bodyDepth-9;
+    const counterCenterX=wallX-counterDepth/2;
+    box(group,bodyDepth-18,bodyHeight,width-16,bodyCenterX,plinthHeight+bodyHeight/2,zCenter,style.body);
+    box(group,bodyDepth-24,plinthHeight,width-26,bodyCenterX,plinthHeight/2,zCenter,style.plinth);
+    box(group,counterDepth+24,topThickness,width+24,counterCenterX,plinthHeight+bodyHeight+topThickness/2,zCenter,style.top);
+    box(group,18,bodyHeight-20,width-34,bodyFrontX,plinthHeight+bodyHeight/2,zCenter,style.front);
+    addHandle(group,bodyFrontX-10,plinthHeight+bodyHeight*0.68,zCenter,width>620?120:88);
   }
   function addUpperModule(group,zCenter,width,style){
     const depth=style.upperDepth||320,height=style.upperHeight||690;
