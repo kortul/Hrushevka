@@ -612,7 +612,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
     }
 
-    const {createKitchenOptionLayers}=await import("./kitchen-options.js");
+    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-2");
     const kitchenOptionLayers=createKitchenOptionLayers(THREE);
     asBuiltGroup.add(kitchenOptionLayers.root);
 
@@ -750,6 +750,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           }
         }
         group.visible=input.checked;
+        if(input.checked&&kitchenOptionIds.has(input.dataset.modelLayer))focusKitchen();
       });
     });
 
@@ -766,6 +767,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     },{passive:false});
 
     function focusKitchen(){
+      // The kitchen action must always reveal a real option, even when every option was unchecked.
+      const selectedKitchen=[...kitchenOptionIds].find(id=>groups[id]?.visible);
+      if(!selectedKitchen){
+        const defaultKitchen="kitchen_marta";
+        const defaultInput=document.querySelector('[data-model-layer="'+defaultKitchen+'"]');
+        if(defaultInput)defaultInput.checked=true;
+        if(groups[defaultKitchen])groups[defaultKitchen].visible=true;
+      }
       setViewMode("3d",false);
       targetDist=null;targetOrthoZoom=null;
       target.set(850,1030,-1120);
@@ -773,6 +782,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       camera3D.lookAt(target);
       controls.target.copy(target);
       controls.update();
+      // On phones, open the layer drawer so the other kitchen options are immediately reachable.
+      if(window.matchMedia("(max-width: 700px)").matches){
+        const drawer=document.getElementById("layersDrawer");
+        if(drawer)drawer.open=true;
+      }
     }
     document.getElementById("modelKitchenFocus")?.addEventListener("click",focusKitchen);
     document.getElementById("modelReset")?.addEventListener("click",()=>setViewMode("3d",true));
