@@ -62,6 +62,20 @@
             <label class="viewer-layer-wide"><input type="checkbox" data-model-layer="rooms"><span class="layer-emoji">⌑</span><span>Названия комнат</span></label>
           </div>
 
+          <div class="viewer-kitchen-layers">
+            <div class="viewer-kitchen-heading"><span>03 / KITCHEN OPTIONS</span><b>Варианты кухни</b></div>
+            <div class="viewer-layer-grid" aria-label="Слои кухонных гарнитуров">
+              <label><input type="checkbox" data-model-layer="kitchen_marta"><span>Марта · 200×200</span></label>
+              <label><input type="checkbox" data-model-layer="kitchen_helmer"><span>Хелмер · 160</span></label>
+              <label><input type="checkbox" data-model-layer="kitchen_kelli"><span>Келли · 120</span></label>
+              <label><input type="checkbox" data-model-layer="kitchen_lacha"><span>Лача · 140</span></label>
+              <label class="viewer-layer-wide"><input type="checkbox" data-model-layer="kitchen_provans"><span>Прованс арт. 5 · эскиз 180</span></label>
+              <label><input type="checkbox" data-model-layer="kitchen_fridge" checked><span>Холодильник</span></label>
+              <label><input type="checkbox" data-model-layer="kitchen_gas" checked><span>Точка газа</span></label>
+            </div>
+            <p class="viewer-kitchen-note">Выбирайте по одному гарнитуру. «Прованс» показан как предварительная конфигурация 180 см: реальные размеры задаются при проектировании. Холодильник — условный 60×65×185 см.</p>
+          </div>
+
           <div class="viewer-opacity">
             <div class="viewer-field-heading"><span>Прозрачность стен</span><output id="wallOpacityValue" for="wallOpacity">100%</output></div>
             <input id="wallOpacity" type="range" min="0" max="100" step="5" value="100" aria-label="Прозрачность стен">
@@ -114,6 +128,7 @@
         <button class="model-button" id="modelTop" type="button" aria-pressed="false"><span class="dock-icon">▦</span> План 2D</button>
         <span class="dock-divider"></span>
         <button class="model-button" id="modelReset" type="button"><span class="dock-icon">↺</span> Общий вид</button>
+        <button class="model-button" id="modelKitchenFocus" type="button" title="Показать кухню со стороны помещения"><span class="dock-icon">⌂</span> Кухня</button>
         <button class="model-button" id="modelDimensionsToggle" type="button" aria-pressed="false"><span class="dock-icon">↔</span><span class="dock-label">Размеры</span></button>
         <button class="model-button" id="modelAreaToggle" type="button" aria-controls="modelAreaPanel" aria-expanded="false"><span class="dock-icon">▤</span> Площади</button>
       </div>
