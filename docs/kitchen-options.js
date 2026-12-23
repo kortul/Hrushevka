@@ -41,15 +41,24 @@ export function createKitchenOptionLayers(THREE){
     addHandle(group,frontX-10,centerY-height*0.28,zCenter,width>620?120:88);
     box(group,depth+4,22,width+18,centerX,centerY+height/2+8,zCenter,style.trim);
   }
-  function createLinear(id,widths,style,startZ){
+  function createLinear(id,widths,style,startZ,upperWidths=widths){
     const group=new THREE.Group();
     group.name=id;
     let cursor=startZ;
     for(const width of widths){
       const center=cursor+width/2;
       addBaseModule(group,center,width,style);
+      cursor+=width;
+    }
+    const upperTotal=upperWidths.reduce((sum,width)=>sum+width,0);
+    cursor=startZ;
+    for(const width of upperWidths){
+      const center=cursor+width/2;
       addUpperModule(group,center,width,style);
       cursor+=width;
+    }
+    if(Math.abs(upperTotal-widths.reduce((sum,width)=>sum+width,0))>1){
+      console.warn("Kitchen upper/lower cabinet widths do not match:",id);
     }
     layers[id]=group;
     root.add(group);
@@ -57,12 +66,13 @@ export function createKitchenOptionLayers(THREE){
   }
 
   // Olmeko Marta: straight 2,000 mm run, positioned toward the upper end of the sink wall.
+  // Product listing shows two floor cabinets and three wall cabinets; exact module widths are illustrative.
   // Its lower end stops north of the gas point shown in the exported plan.
-  createLinear("kitchen_marta",[400,400,400,400,400],{
+  createLinear("kitchen_marta",[1000,1000],{
     body:mat(0xe2e4df,0.72),front:mat(0xf7f8f5,0.38),
     top:warmCounter,plinth:mat(0xb7b9b2,0.85),trim:mat(0xd5d8d3,0.55),
     depth:600,upperHeight:506,upperCenterY:1749
-  },-1862);
+  },-1862,[600,800,600]);
 
   createLinear("kitchen_helmer",[400,400,400,400],{
     body:mat(0xb6aa97,0.78),front:mat(0xd4c9b8,0.55),top:darkCounter,
