@@ -612,6 +612,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
     }
 
+    const {createKitchenOptionLayers}=await import("./kitchen-options.js");
+    const kitchenOptionLayers=createKitchenOptionLayers(THREE);
+    asBuiltGroup.add(kitchenOptionLayers.root);
+
     let designScene=null;
     let designLoaded=false;
     if(isDesignMode){
@@ -730,7 +734,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       updateOrthographicFrustum();
     }
     resize();
-    const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup,rooms:roomGroup,markers:markerGroup};
+    const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup,rooms:roomGroup,markers:markerGroup,...kitchenOptionLayers.layers};
     document.querySelectorAll("[data-model-layer]").forEach(input=>{
       const group=groups[input.dataset.modelLayer];
       if(group)group.visible=input.checked;
@@ -749,6 +753,16 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
     },{passive:false});
 
+    function focusKitchen(){
+      setViewMode("3d",false);
+      targetDist=null;targetOrthoZoom=null;
+      target.set(850,1030,-1120);
+      camera3D.position.set(-1800,2450,-470);
+      camera3D.lookAt(target);
+      controls.target.copy(target);
+      controls.update();
+    }
+    document.getElementById("modelKitchenFocus")?.addEventListener("click",focusKitchen);
     document.getElementById("modelReset")?.addEventListener("click",()=>setViewMode("3d",true));
     document.getElementById("model3D")?.addEventListener("click",()=>setViewMode("3d",true));
     document.getElementById("modelTop")?.addEventListener("click",()=>setViewMode("2d",true));
