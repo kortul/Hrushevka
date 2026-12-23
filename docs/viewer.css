@@ -41,6 +41,14 @@ body.viewer-page{background:#101713;color:#e7eee8;font-family:Inter,"Segoe UI",A
 .viewer-layer-grid input{width:12px;height:12px;margin:0;accent-color:#8fbea0}
 .viewer-layer-grid .layer-emoji{width:17px;color:#9eb7a5;font-size:14px;text-align:center}
 .viewer-layer-grid .viewer-layer-wide{grid-column:1/-1}
+.viewer-kitchen-layers{margin-top:14px;padding-top:12px;border-top:1px solid #ffffff14}
+.viewer-kitchen-heading{display:flex;flex-direction:column;gap:4px;margin-bottom:8px}
+.viewer-kitchen-heading>span{color:#89ac96;font:700 8px ui-monospace,monospace;letter-spacing:.15em}
+.viewer-kitchen-heading>b{color:#e5eee7;font-size:11px}
+.viewer-kitchen-note{margin:8px 1px 0;color:#91a195;font-size:8px;line-height:1.45}
+.viewer-kitchen-layers .viewer-layer-grid{margin-top:0}
+.viewer-kitchen-layers .viewer-layer-grid label{font-size:9px}
+.viewer-kitchen-layers .viewer-layer-grid .viewer-layer-wide{grid-column:1/-1}
 .viewer-opacity{margin-top:15px;padding-top:12px;border-top:1px solid #ffffff14}
 .viewer-field-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#cbd8ce;font-size:10px;font-weight:650}
 .viewer-field-heading output{color:#a6c8b0;font:700 10px ui-monospace,monospace}
@@ -123,6 +131,8 @@ body.viewer-page{background:#101713;color:#e7eee8;font-family:Inter,"Segoe UI",A
   .viewer-layer-grid label{justify-content:center;gap:4px;min-height:34px;padding:0 4px;font-size:8px}
   .viewer-layer-grid .layer-emoji{display:none}
   .viewer-layer-grid .viewer-layer-wide{grid-column:span 2}
+  .viewer-kitchen-layers{margin-top:10px;padding-top:8px}
+  .viewer-kitchen-note{font-size:7px}
   .viewer-opacity{margin-top:10px;padding-top:9px}
   .viewer-legend{display:none}
   .viewer-project-card{display:none}
