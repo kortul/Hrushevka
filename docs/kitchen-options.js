@@ -103,7 +103,6 @@ export function createKitchenOptionLayers(THREE){
     // Small corner top unit and the return wall cabinets.
     box(group,590,690,306,1700,1740,-2332,style.body);
     box(group,18,650,278,1388,1740,-2332,style.front);
-    addHorizontalRunUpperOnly(group,0,[450,450,500],-2490,style);
     layers.kitchen_marta=group;
     root.add(group);
     group.visible=false;
