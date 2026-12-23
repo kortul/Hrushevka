@@ -735,10 +735,22 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     }
     resize();
     const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup,rooms:roomGroup,markers:markerGroup,...kitchenOptionLayers.layers};
+    const kitchenOptionIds=new Set(["kitchen_marta","kitchen_helmer","kitchen_kelli","kitchen_lacha","kitchen_provans"]);
     document.querySelectorAll("[data-model-layer]").forEach(input=>{
       const group=groups[input.dataset.modelLayer];
       if(group)group.visible=input.checked;
-      input.addEventListener("change",()=>{if(group)group.visible=input.checked;});
+      input.addEventListener("change",()=>{
+        if(!group)return;
+        if(input.checked&&kitchenOptionIds.has(input.dataset.modelLayer)){
+          for(const optionId of kitchenOptionIds){
+            if(optionId===input.dataset.modelLayer)continue;
+            const otherInput=document.querySelector('[data-model-layer="'+optionId+'"]');
+            if(otherInput)otherInput.checked=false;
+            if(groups[optionId])groups[optionId].visible=false;
+          }
+        }
+        group.visible=input.checked;
+      });
     });
 
     canvas.addEventListener("wheel",ev=>{
