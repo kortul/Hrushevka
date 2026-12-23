@@ -778,7 +778,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       setViewMode("3d",false);
       targetDist=null;targetOrthoZoom=null;
       target.set(850,1030,-1120);
-      camera3D.position.set(-1800,2450,-470);
+      // Keep the full 2 m kitchen run in frame on narrow portrait screens.
+      const aspect=viewport.clientWidth/Math.max(1,viewport.clientHeight);
+      const portraitFit=Math.max(1,0.69/Math.max(0.3,aspect));
+      const focusOffset=new THREE.Vector3(-2650,1420,650);
+      camera3D.position.copy(target).addScaledVector(focusOffset,portraitFit);
       camera3D.lookAt(target);
       controls.target.copy(target);
       controls.update();
