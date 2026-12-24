@@ -18,6 +18,7 @@
 - [.agents/skills/prompt-improver/SKILL.md](../.agents/skills/prompt-improver/SKILL.md) — правила создания коротких и эффективных промптов.
 - [../AGENTS.md](../AGENTS.md) — краткие правила для AI-агентов, работающих с репозиторием.
 - [knowledge/walls/concrete-painting.md](knowledge/walls/concrete-painting.md) — технология подготовки и покраски бетонных стен.
+- [knowledge/appliances/refrigerator-lg-ga-b379seql.md](knowledge/appliances/refrigerator-lg-ga-b379seql.md) — заводские размеры холодильника LG GA-B379SEQL и замечание по регулируемым ножкам.
 - [knowledge/kitchen/cabinet-kitchen.md](knowledge/kitchen/cabinet-kitchen.md) — предварительная схема кухни: корпуса Неврида, панели EGGER и обработка БАЗИС-КРОЙ.
 - [knowledge/finance/lemana-credit.md](knowledge/finance/lemana-credit.md) — кредитные программы и Яндекс Сплит в Лемана ПРО: категории покупок, пороги, сроки и ограничения.
 - [data/knowledge.json](data/knowledge.json) — машиночитаемые знания со статусами проверки.
