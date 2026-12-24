@@ -131,9 +131,9 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   // Model X = depth, Z = width along the kitchen wall. Leveling feet are adjustable;
   // the available manual does not publish a numeric adjustment range.
   const fridgeWidthMm=595, fridgeDepthMm=643, fridgeHeightMm=1737;
-  // LG requires at least 50 mm at the sides; the hinge side needs more room for the 110° preview swing.
-  // 255 mm = 204 mm modeled side sweep + about 51 mm residual clearance; opposite side remains 50 mm.
-  const fridgeHingeSideClearanceMm=255, fridgeOppositeSideClearanceMm=50, fridgeRearClearanceMm=50;
+  // Include the 100 mm side-wall thickness: 305 mm from its centerline leaves 255 mm to the room-side face.
+  // After the modeled 204 mm hinge-side sweep, about 51 mm remains; the opposite side and rear retain 50 mm.
+  const fridgeHingeSideClearanceMm=305, fridgeOppositeSideClearanceMm=50, fridgeRearClearanceMm=50;
   // The cabinetry stops 50 mm before the refrigerator's opposite side.
   const fridgeAlongWall=fridgeWidthMm+fridgeHingeSideClearanceMm+fridgeOppositeSideClearanceMm;
   const doorControllers=[];
