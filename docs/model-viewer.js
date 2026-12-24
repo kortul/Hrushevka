@@ -614,7 +614,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
     }
 
-    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-5");
+    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-6");
     const kitchenOptionLayers=createKitchenOptionLayers(THREE,data);
     asBuiltGroup.add(kitchenOptionLayers.root);
 
