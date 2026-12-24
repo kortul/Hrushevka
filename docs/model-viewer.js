@@ -18,6 +18,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const response=await fetch("./model-data.json",{cache:"no-cache"});
     if(!response.ok)throw new Error("model-data.json: "+response.status);
     const data=await response.json();
+    const kitchenRoomData=(data.rooms||[]).find(room=>room.name==="Кухня");
+    const bathroomRoomData=(data.rooms||[]).find(room=>room.name==="Ванна");
+    const kitchenBathroomRoomIds=new Set([kitchenRoomData?.id,bathroomRoomData?.id].filter(Boolean));
     if(isDesignMode&&loading){
       const loadingTitle=loading.querySelector("strong");
       const loadingNote=loading.querySelector("small");
@@ -43,12 +46,13 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const minX=b.minX*10,maxX=b.maxX*10,minZ=b.minY*10,maxZ=b.maxY*10;
     const center=new THREE.Vector3((minX+maxX)/2,0,(minZ+maxZ)/2);
     const width=maxX-minX,depth=maxZ-minZ;
-    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group(),roomFloorGroup=new THREE.Group(),dimension3DGroup=new THREE.Group(),dimension2DGroup=new THREE.Group();
+    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group(),roomFloorGroup=new THREE.Group(),kitchenFocusFloorGroup=new THREE.Group(),dimension3DGroup=new THREE.Group(),dimension2DGroup=new THREE.Group();
     roomGroup.visible=false;
     dimension3DGroup.visible=false;
     dimension2DGroup.visible=false;
     const asBuiltGroup=new THREE.Group();
-    asBuiltGroup.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup,dimension3DGroup,dimension2DGroup);
+    asBuiltGroup.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup,kitchenFocusFloorGroup,dimension3DGroup,dimension2DGroup);
+    kitchenFocusFloorGroup.visible=false;
     asBuiltGroup.visible=!isDesignMode;
     scene.add(asBuiltGroup);
 
@@ -137,6 +141,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     // OpenPlan3D source Y is mirrored for the v0.3 north-up plan; north is -Z in this scene.
     for(const wall of data.walls){
       const wallChildStart=wallGroup.children.length;
+      const doorChildStart=doorGroup.children.length;
+      const windowChildStart=windowGroup.children.length;
       const wallRoomIds=wallRoomMap.get(wall.id)||[];
       const x1=wall.start.x*10,z1=wall.start.y*10;
       const dx=(wall.end.x-wall.start.x)*10,dz=(wall.end.y-wall.start.y)*10;
@@ -186,6 +192,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           wallBox(windowGroup,px,pz,o.y1-frame/2,ow,frame,52,angle,frameMaterial);
         }
       }
+      for(const mesh of doorGroup.children.slice(doorChildStart)){
+        mesh.userData.wallId=wall.id;mesh.userData.roomIds=wallRoomIds;
+      }
+      for(const mesh of windowGroup.children.slice(windowChildStart)){
+        mesh.userData.wallId=wall.id;mesh.userData.roomIds=wallRoomIds;
+      }
     }
 
     // Billboard labels keep room names and engineering points readable from any camera angle.
@@ -221,6 +233,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const badge=makeBadgeSprite(String(room.name||"Комната"),area.toFixed(2).replace(".",",")+" м²","#83ad91",width,132);
       if(!badge)continue;
       badge.position.set(room.center.x*10,95,room.center.y*10);
+      badge.userData.roomId=room.id;
       roomGroup.add(badge);
     }
 
@@ -255,9 +268,27 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     }
     const roomFloorMaterials=new Map();
     const roomPlanPolygons=[];
+    const roomPointsById=new Map();
+    function pointInPolygon(x,y,points){
+      let inside=false;
+      for(let i=0,j=points.length-1;i<points.length;j=i++){
+        const a=points[i],b=points[j];
+        const crosses=((a.y>y)!==(b.y>y))&&(x<(b.x-a.x)*(y-a.y)/(b.y-a.y+1e-12)+a.x);
+        if(crosses)inside=!inside;
+      }
+      return inside;
+    }
+    function roomIdsAtPoint(x,y){
+      const ids=[];
+      for(const [id,points] of roomPointsById){
+        if(pointInPolygon(x,y,points))ids.push(id);
+      }
+      return ids;
+    }
     for(const room of data.rooms||[]){
       const points=roomBoundaryPoints(room);
       if(!points)continue;
+      roomPointsById.set(room.id,points);
       roomPlanPolygons.push(points.map(point=>({x:point.x*10,z:point.y*10})));
       const shape=new THREE.Shape();
       shape.moveTo(points[0].x*10,-points[0].y*10);
@@ -274,6 +305,16 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       roomFloor.userData.roomId=room.id;
       roomFloorGroup.add(roomFloor);
       roomFloorMaterials.set(room.id,material);
+      if(kitchenBathroomRoomIds.has(room.id)){
+        const focusFloor=new THREE.Mesh(
+          geometry.clone(),
+          new THREE.MeshStandardMaterial({color:0x59645b,roughness:0.96,metalness:0,side:THREE.DoubleSide})
+        );
+        focusFloor.position.set(0,-28,0);
+        focusFloor.name="kitchen-focus-floor-"+room.id;
+        focusFloor.userData.roomId=room.id;
+        kitchenFocusFloorGroup.add(focusFloor);
+      }
     }
 
     function mergeGridIntervals(intervals){
@@ -563,6 +604,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const icon=makeSymbolIconSprite(style.icon,style.color);
       if(!icon)continue;
       icon.position.set(symbol.position.x*10,y,symbol.position.y*10);
+      icon.userData.roomIds=symbol.catalogId==="sym_gas_line"&&kitchenRoomData?[kitchenRoomData.id]:
+        symbol.catalogId==="sym_water_supply"&&bathroomRoomData?[bathroomRoomData.id]:
+        roomIdsAtPoint(symbol.position.x,symbol.position.y);
       markerGroup.add(icon);
       if(symbol.catalogId==="sym_ceiling_light"){
         const lightDisc=new THREE.Mesh(
@@ -570,6 +614,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           new THREE.MeshStandardMaterial({color:0xe9d477,emissive:0x57431a,emissiveIntensity:0.35,roughness:0.38})
         );
         lightDisc.position.set(symbol.position.x*10,y-45,symbol.position.y*10);
+        lightDisc.userData.roomIds=icon.userData.roomIds;
         markerGroup.add(lightDisc);
       }
     }
@@ -611,7 +656,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         doorGlass.position.set(0,h*0.43,d/2+14);group.add(doorGlass);
       }
       group.position.set(item.position.x*10,0,item.position.y*10);
-      group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
+      group.rotation.y=-item.rotation*Math.PI/180;
+      group.userData.roomIds=roomIdsAtPoint(item.position.x,item.position.y);
+      furnitureGroup.add(group);
     }
 
     const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-6");
@@ -737,24 +784,119 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     }
     resize();
     const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup,rooms:roomGroup,markers:markerGroup,...kitchenOptionLayers.layers};
-    const kitchenOptionIds=new Set(["kitchen_marta","kitchen_helmer","kitchen_kelli","kitchen_lacha","kitchen_provans"]);
+    const kitchenOptionIds=["kitchen_marta","kitchen_helmer","kitchen_kelli","kitchen_lacha","kitchen_provans"];
+    let selectedKitchenId="kitchen_marta";
+    let kitchenModeActive=false;
+    const kitchenLayout=kitchenOptionLayers.layout;
+    groups.kitchen_marta.visible=true;
+    groups.kitchen_fridge.visible=true;
+    groups.kitchen_gas.visible=true;
+
     document.querySelectorAll("[data-model-layer]").forEach(input=>{
       const group=groups[input.dataset.modelLayer];
       if(group)group.visible=input.checked;
       input.addEventListener("change",()=>{
         if(!group)return;
-        if(input.checked&&kitchenOptionIds.has(input.dataset.modelLayer)){
-          for(const optionId of kitchenOptionIds){
-            if(optionId===input.dataset.modelLayer)continue;
-            const otherInput=document.querySelector('[data-model-layer="'+optionId+'"]');
-            if(otherInput)otherInput.checked=false;
-            if(groups[optionId])groups[optionId].visible=false;
-          }
-        }
         group.visible=input.checked;
-        if(input.checked&&kitchenOptionIds.has(input.dataset.modelLayer))focusKitchen();
       });
     });
+
+    function selectKitchenOption(id,refocus=true){
+      if(!kitchenOptionIds.includes(id)||!groups[id])return;
+      selectedKitchenId=id;
+      for(const optionId of kitchenOptionIds){
+        const selected=optionId===id;
+        groups[optionId].visible=selected;
+        const button=document.querySelector('[data-kitchen-option="'+optionId+'"]');
+        if(button){
+          button.classList.toggle("is-selected",selected);
+          button.setAttribute("aria-pressed",String(selected));
+        }
+      }
+      if(refocus&&kitchenModeActive)focusKitchen();
+    }
+
+    document.querySelectorAll("[data-kitchen-option]").forEach(button=>{
+      button.addEventListener("click",()=>{
+        selectKitchenOption(button.dataset.kitchenOption,true);
+      });
+    });
+    document.querySelectorAll("[data-kitchen-layer]").forEach(input=>{
+      const group=groups[input.dataset.kitchenLayer];
+      if(!group)return;
+      input.checked=group.visible;
+      input.addEventListener("change",()=>{group.visible=input.checked;});
+    });
+
+    const kitchenFitSummary=document.getElementById("kitchenFitSummary");
+    if(kitchenFitSummary){
+      const fits=kitchenLayout.fitByOption;
+      const labels=[
+        ["Марта","kitchen_marta"],["Хелмер","kitchen_helmer"],["Келли","kitchen_kelli"],
+        ["Лача","kitchen_lacha"],["Прованс · эскиз","kitchen_provans"]
+      ];
+      const lines=labels.map(([label,id])=>{
+        const fit=fits[id];
+        return label+": "+(fit.overhang>0
+          ?"не влезает на "+Math.round(fit.overhang)+" мм"
+          :"свободно "+Math.round(fit.free)+" мм");
+      });
+      kitchenFitSummary.textContent=
+        "Стена "+Math.round(kitchenLayout.wallLength)+" мм − холодильник "+
+        kitchenLayout.fridgeAlongWall+" мм = "+Math.round(kitchenLayout.availableKitchenRun)+
+        " мм под кухню. "+lines.join(" · ")+
+        ". Газовая отметка по обмеру — примерно "+Math.round(fits.kitchen_marta.gasInset)+
+        " мм от газового торца Марты; фактическую трубу и подключение проверить на месте.";
+    }
+
+    function setKitchenRoomVisibility(enabled){
+      const roomGroups=[wallGroup,doorGroup,windowGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup];
+      for(const group of roomGroups){
+        for(const child of group.children){
+          const ids=child.userData.roomIds||
+            (child.userData.roomId?[child.userData.roomId]:[]);
+          child.visible=!enabled||ids.some(id=>kitchenBathroomRoomIds.has(id));
+        }
+      }
+      floorGroup.visible=!enabled;
+      kitchenFocusFloorGroup.visible=enabled;
+      if(enabled){
+        roomGroup.visible=true;
+        dimensionsVisible=false;
+        if(dimensionToggle){
+          dimensionToggle.classList.remove("is-active");
+          dimensionToggle.setAttribute("aria-pressed","false");
+          const label=dimensionToggle.querySelector(".dock-label");
+          if(label)label.textContent="Размеры";
+        }
+      }
+      updateDimensionVisibility();
+    }
+
+    function setKitchenMode(enabled){
+      kitchenModeActive=Boolean(enabled);
+      document.body.dataset.kitchenMode=kitchenModeActive?"true":"false";
+      const panel=document.getElementById("kitchenEditorPanel");
+      const tab=document.getElementById("kitchenModeTab");
+      const drawer=document.getElementById("layersDrawer");
+      if(panel)panel.hidden=!kitchenModeActive;
+      if(tab){
+        tab.classList.toggle("is-active",kitchenModeActive);
+        tab.setAttribute("aria-pressed",String(kitchenModeActive));
+      }
+      if(drawer)drawer.open=false;
+      setKitchenRoomVisibility(kitchenModeActive);
+      if(kitchenModeActive){
+        setViewMode("3d",false);
+        focusKitchen();
+      }else{
+        setViewMode("3d",true);
+      }
+    }
+
+    document.getElementById("kitchenModeTab")?.addEventListener("click",()=>setKitchenMode(!kitchenModeActive));
+    document.getElementById("openKitchenEditor")?.addEventListener("click",()=>setKitchenMode(true));
+    document.getElementById("exitKitchenEditor")?.addEventListener("click",()=>setKitchenMode(false));
 
     canvas.addEventListener("wheel",ev=>{
       ev.preventDefault();
@@ -768,30 +910,29 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
     },{passive:false});
 
-    function focusKitchen(closeDrawer=false){
-      // If no cabinet is selected, make the default set visible first.
-      let selectedKitchen=[...kitchenOptionIds].find(id=>groups[id]?.visible);
-      if(!selectedKitchen){
-        selectedKitchen="kitchen_marta";
-        for(const id of kitchenOptionIds){
-          const selected=id===selectedKitchen;
-          if(groups[id])groups[id].visible=selected;
-          const input=document.querySelector('[data-model-layer="'+id+'"]');
-          if(input)input.checked=selected;
-        }
-      }
+    function focusKitchen(){
       setViewMode("3d",false);
       targetDist=null;targetOrthoZoom=null;
-
-      // Frame the actual selected cabinet geometry plus the nearby refrigerator.
-      const focusBounds=new THREE.Box3().setFromObject(groups[selectedKitchen]);
+      const focusBounds=new THREE.Box3();
+      const visibleRoomGroups=[wallGroup,doorGroup,windowGroup,furnitureGroup,roomGroup,kitchenFocusFloorGroup];
+      for(const group of visibleRoomGroups){
+        for(const child of group.children){
+          if(child.visible)focusBounds.expandByObject(child);
+        }
+      }
+      if(groups[selectedKitchenId]?.visible)focusBounds.expandByObject(groups[selectedKitchenId]);
       if(groups.kitchen_fridge?.visible)focusBounds.expandByObject(groups.kitchen_fridge);
-      focusBounds.expandByScalar(70);
+      if(groups.kitchen_gas?.visible)focusBounds.expandByObject(groups.kitchen_gas);
+      if(focusBounds.isEmpty()){
+        focusBounds.setFromCenterAndSize(
+          new THREE.Vector3(kitchenLayout.wallX-700,100,(kitchenLayout.bathroomSideZ+kitchenLayout.gasSideZ)/2),
+          new THREE.Vector3(1800,2300,2600)
+        );
+      }
+      focusBounds.expandByScalar(100);
       const focusCenter=focusBounds.getCenter(new THREE.Vector3());
       const focusSize=focusBounds.getSize(new THREE.Vector3());
-
-      // View from the open side of the kitchen, looking toward the cabinet fronts.
-      const cameraOffset=new THREE.Vector3(-1,0.48,-0.30).normalize();
+      const cameraOffset=new THREE.Vector3(-1,0.52,-0.28).normalize();
       const viewDirection=cameraOffset.clone().negate();
       const worldUp=new THREE.Vector3(0,1,0);
       const viewRight=new THREE.Vector3().crossVectors(viewDirection,worldUp).normalize();
@@ -804,25 +945,18 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const fitDistance=Math.max(
         horizontalSpan/(2*Math.tan(fovX/2)),
         verticalSpan/(2*Math.tan(fovY/2))
-      )*1.14;
-
+      )*1.12;
       target.copy(focusCenter);
       camera3D.up.set(0,1,0);
       camera3D.position.copy(focusCenter).addScaledVector(cameraOffset,fitDistance);
       camera3D.lookAt(focusCenter);
       controls.target.copy(focusCenter);
       controls.update();
-
-      // The toolbar action clears the phone drawer so the focused model is not covered.
-      if(closeDrawer){
-        const drawer=document.getElementById("layersDrawer");
-        if(drawer)drawer.open=false;
-      }
     }
-    document.getElementById("modelKitchenFocus")?.addEventListener("click",()=>focusKitchen(true));
-    document.getElementById("modelReset")?.addEventListener("click",()=>setViewMode("3d",true));
-    document.getElementById("model3D")?.addEventListener("click",()=>setViewMode("3d",true));
-    document.getElementById("modelTop")?.addEventListener("click",()=>setViewMode("2d",true));
+    document.getElementById("modelKitchenFocus")?.addEventListener("click",()=>setKitchenMode(true));
+    document.getElementById("modelReset")?.addEventListener("click",()=>{if(kitchenModeActive)setKitchenMode(false);else setViewMode("3d",true);});
+    document.getElementById("model3D")?.addEventListener("click",()=>{if(kitchenModeActive)focusKitchen();else setViewMode("3d",true);});
+    document.getElementById("modelTop")?.addEventListener("click",()=>{if(kitchenModeActive)setKitchenMode(false);setViewMode("2d",true);});
     if(dimensionToggle){
       dimensionToggle.addEventListener("click",()=>{
         dimensionsVisible=!dimensionsVisible;
