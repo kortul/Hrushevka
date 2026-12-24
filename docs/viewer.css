@@ -368,6 +368,7 @@ body[data-view-mode^="design"] #kitchenModeTab{display:none!important}
 
 /* Dedicated kitchen mode: reserve a real canvas viewport above a bottom-sheet controller. */
 @media(max-width:700px){
+  body[data-kitchen-mode="true"]{--kitchen-mobile-panel-height:clamp(258px,36dvh,314px)}
   body[data-kitchen-mode="true"] .viewer-topbar{
     height:52px;padding:0 12px;border-bottom-color:#ffffff20;
   }
@@ -386,7 +387,6 @@ body[data-view-mode^="design"] #kitchenModeTab{display:none!important}
     width:100%;height:auto!important;min-height:0;
   }
   body[data-kitchen-mode="true"] .kitchen-editor-panel{
-    --kitchen-mobile-panel-height:clamp(258px,36dvh,314px);
     position:fixed;z-index:30;top:auto;left:0;right:0;bottom:0;
     width:auto;height:var(--kitchen-mobile-panel-height);max-height:none;
     overflow-y:auto;overscroll-behavior:contain;
@@ -435,8 +435,8 @@ body[data-view-mode^="design"] #kitchenModeTab{display:none!important}
   }
 }
 @media(max-width:380px){
+  body[data-kitchen-mode="true"]{--kitchen-mobile-panel-height:clamp(250px,38dvh,306px)}
   body[data-kitchen-mode="true"] .kitchen-editor-panel{
-    --kitchen-mobile-panel-height:clamp(250px,38dvh,306px);
     padding-left:9px;padding-right:9px;
   }
   body[data-kitchen-mode="true"] .kitchen-option-button{flex-basis:138px;min-width:138px;width:138px}
