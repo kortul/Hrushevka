@@ -67,6 +67,7 @@
 - Обмерная версия: `docs/model-data.json` и вкладка «Как есть» на сайте.
 - Отдельная дизайн-версия Astra: `docs/design/scene.glb`; задание и координатный стандарт — `docs/design/DESIGN_BRIEF.md`.
 - Схема применения OpenPlan3D, FreeCAD BIM и Blender: `Renovation_DB/knowledge/modeling/3d-workflow.md`.
+- Требования к выбору стены и расчёту площади по стороне комнаты: `Renovation_DB/knowledge/modeling/wall-area-selection.md`. При доработке 3D-панели учитывать выбор именно обращённой к комнате стороны общей стены, чистую площадь выбранной стены и чистый итог по выбранной комнате.
 - Фото-референсы старых выключателей: `Renovation_DB/knowledge/electric/switches.md`.
 
 ## Правила проектирования
