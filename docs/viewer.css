@@ -474,3 +474,22 @@ body[data-kitchen-mode="true"] #modelAreaPanel{display:none!important}
 
 :root[data-theme="light"] .viewer-area-mobile-open{border-color:#c5d3c6;background:#ebf1e9;color:#3b5842}
 :root[data-theme="light"] .viewer-area-mobile-open.is-active{border-color:#729879;background:#dcebdd;color:#2e5739}
+
+
+/* Measurement confidence colors: green = user-verified, amber = not yet verified. */
+.measurement-status-legend{
+  display:flex;align-items:center;gap:9px 19px;flex-wrap:wrap;
+  padding:10px 16px;border-top:1px solid var(--line);background:var(--white);
+}
+.measurement-status-legend[hidden]{display:none!important}
+.measurement-status-legend>span{display:inline-flex;align-items:center;gap:7px;color:var(--muted);font-size:10px}
+.measurement-status-legend b{color:var(--ink);font-weight:750}
+.measurement-status-legend small{margin-left:auto;color:var(--muted);font-size:9px}
+.measurement-status-swatch{display:inline-block;width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1px #00000020}
+.measurement-status-swatch.is-verified{background:#39c879}
+.measurement-status-swatch.is-pending{background:#f0a34a}
+@media(max-width:700px){
+  .measurement-status-legend{gap:7px 13px;padding:9px 11px}
+  .measurement-status-legend>span{font-size:9px}
+  .measurement-status-legend small{width:100%;margin-left:18px;font-size:8px}
+}
