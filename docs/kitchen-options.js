@@ -21,6 +21,11 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const wallX=longWall?((longWall.start.x+longWall.end.x)/2)*10:2000;
   const wallZs=longWall?[longWall.start.y,longWall.end.y].map(v=>v*10):[-2491.6,138.4];
   const bathroomSideZ=Math.max(...wallZs);
+  const gasSideZ=Math.min(...wallZs);
+  const fridgeAlongWall=650;
+  const wallLength=Math.abs(bathroomSideZ-gasSideZ);
+  const availableKitchenRun=Math.max(0,wallLength-fridgeAlongWall);
+  const fitByOption={};
   const gasSymbol=(modelData.symbols||[]).find(s=>s.catalogId==="sym_gas_line");
   const gasX=gasSymbol?.position?.x!=null?gasSymbol.position.x*10:1855;
   const gasZ=gasSymbol?.position?.y!=null?gasSymbol.position.y*10:-2357;
@@ -102,11 +107,64 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     group.add(spout);
   }
 
+  function addFitMarker(group,startZ){
+    const spare=gasSideZ-startZ;
+    const overhang=Math.max(0,-spare);
+    const free=Math.max(0,spare);
+    const color=overhang>0?0xe46c61:0x79c99a;
+    const markerX=wallX-660,markerY=125;
+    const a=Math.min(gasSideZ,startZ),b=Math.max(gasSideZ,startZ);
+    const points=[
+      new THREE.Vector3(markerX,markerY,a),
+      new THREE.Vector3(markerX,markerY,b)
+    ];
+    const line=new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(points),
+      new THREE.LineBasicMaterial({color,depthTest:false,transparent:true,opacity:0.98})
+    );
+    group.add(line);
+    for(const z of [gasSideZ,startZ]){
+      const tick=new THREE.Line(
+        new THREE.BufferGeometry().setFromPoints([
+          new THREE.Vector3(markerX-85,markerY,z),
+          new THREE.Vector3(markerX+85,markerY,z)
+        ]),
+        new THREE.LineBasicMaterial({color,depthTest:false})
+      );
+      group.add(tick);
+    }
+    const labelCanvas=document.createElement("canvas");
+    labelCanvas.width=720;labelCanvas.height=140;
+    const ctx=labelCanvas.getContext("2d");
+    if(ctx){
+      ctx.fillStyle=overhang>0?"rgba(73,24,24,.96)":"rgba(24,55,37,.96)";
+      ctx.strokeStyle=overhang>0?"#e46c61":"#79c99a";
+      ctx.lineWidth=5;
+      ctx.beginPath();ctx.roundRect(4,4,712,132,18);ctx.fill();ctx.stroke();
+      ctx.fillStyle="#fff";ctx.font="700 42px Arial";
+      const label=overhang>0
+        ? "НЕ ВЛЕЗАЕТ "+Math.round(overhang)+" мм"
+        : "ЗАПАС "+Math.round(free)+" мм";
+      ctx.fillText(label,26,88);
+      const texture=new THREE.CanvasTexture(labelCanvas);
+      texture.colorSpace=THREE.SRGBColorSpace;
+      const sprite=new THREE.Sprite(new THREE.SpriteMaterial({
+        map:texture,transparent:true,depthTest:false,depthWrite:false
+      }));
+      sprite.scale.set(760,148,1);
+      const labelZ=overhang>0?gasSideZ-330:(gasSideZ+startZ)/2;
+      sprite.position.set(markerX-80,markerY+190,labelZ);
+      group.add(sprite);
+    }
+    return {overhang,free,gasInset:gasZ-startZ};
+  }
+
   function createLinear(id,widths,style){
     const group=new THREE.Group();
     group.name=id;
     const totalWidth=widths.reduce((sum,width)=>sum+width,0);
-    const startZ=bathroomSideZ-totalWidth;
+    const endZ=bathroomSideZ-fridgeAlongWall;
+    const startZ=endZ-totalWidth;
     let cursor=startZ;
     for(const width of widths){
       addBaseModule(group,cursor+width/2,width,style);
@@ -122,10 +180,12 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     box(group,style.counterDepth,style.topThickness,totalWidth,wallX-style.counterDepth/2,
       counterTopY-style.topThickness/2,startZ+totalWidth/2,style.top);
     addSinkOnCounter(group,counterTopY,style.counterDepth,style.baseDepth);
+    const fit=addFitMarker(group,startZ);
+    fitByOption[id]={...fit,totalWidth,availableKitchenRun};
     layers[id]=group;
     root.add(group);
     group.visible=false;
-    return {startZ,endZ:bathroomSideZ,totalWidth,counterTopY};
+    return {startZ,endZ,totalWidth,counterTopY,fit};
   }
 
   // MARTA: 2000 x 2002 x 600 overall; lower 688 x 420, upper 506 x 274,
@@ -173,8 +233,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     upperDepth:320,upperHeight:680,upperCenterY:1750
   });
 
-  // Fridge in the bathroom-side corner, adjacent to (not overlapping) the kitchen run.
-  // It faces into the kitchen; the 100 mm side gap to a 600 mm-deep worktop is intentional.
+  // Fridge stays in the bathroom-side corner; the kitchen run starts immediately beside it.
   const fridge=new THREE.Group();
   fridge.name="Холодильник · эскиз 600×650×1850";
   box(fridge,600,1850,650,0,925,0,fridgeBody);
@@ -212,5 +271,5 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   root.add(gas);
   gas.visible=true;
 
-  return {root,layers,layout:{wallX,bathroomSideZ,gasX,gasZ,wallLength:Math.abs(wallZs[1]-wallZs[0])}};
+  return {root,layers,layout:{wallX,bathroomSideZ,gasSideZ,gasX,gasZ,wallLength,fridgeAlongWall,availableKitchenRun,fitByOption}};
 }
