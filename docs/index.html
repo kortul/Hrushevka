@@ -8,9 +8,9 @@
   <title>Hrushevka — 3D-модель квартиры</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d473e'/%3E%3Cpath d='M18 14v36m0-18 25-18M29 32l16 18' stroke='%23f4f1eb' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./viewer.css?v=20261224-kitchen-2">
+  <link rel="stylesheet" href="./viewer.css?v=20261224-kitchen-3">
   <script defer src="./viewer-ui.js?v=20261224-kitchen-1"></script>
-  <script type="module" src="./model-viewer.js?v=20261224-kitchen-2"></script>
+  <script type="module" src="./model-viewer.js?v=20261224-kitchen-3"></script>
 </head>
 <body class="viewer-page">
   <main class="viewer-app" id="top">
@@ -73,12 +73,12 @@
               <label><input type="checkbox" data-model-layer="kitchen_fridge" checked><span>Холодильник</span></label>
               <label><input type="checkbox" data-model-layer="kitchen_gas" checked><span>Точка газа</span></label>
             </div>
-            <p class="viewer-kitchen-note">Выбирайте по одному гарнитуру. Марта — прямая кухня 200×60 см: в этой расстановке её нижний торец остаётся примерно в 49,5 см от газовой точки вдоль стены. Келли поставляется без столешницы: показанная плоскость условная, её нужно докупить. «Прованс» — предварительный эскиз 180 см; реальные размеры задаются при проектировании. Холодильник — условный 60×65×185 см.</p>
+            <p class="viewer-kitchen-note">Все прямые варианты выровнены по торцу у ванной. По обмеру стена под кухню — около 2630 мм; у Марты 2000 мм остаётся около 495 мм до точки газа со стороны противоположного торца. Марта: 2000×2002×600 мм; нижние шкафы 688×420, верхние 506×274, столешница 26 мм. Хелмер: 1600×2140×600 мм; разделение на модули условное, верхние шкафы показаны примерно 716×318 мм. Келли: 1200×2132×478 мм; в комплекте нет столешницы — в модели добавлена отдельная условная плита 26 мм под мойку. Лача: 1400×600 мм; в карточке указаны нижние шкафы высотой 850 мм и верхние 676×290 мм, но описание состава модулей противоречиво. Прованс арт. 5 — угловая кухня по индивидуальному проекту; 1800 мм здесь только пример фасадной линии, а не размер товара. Мойка из обмерной модели (примерно 512×399 мм) установлена на рабочей поверхности. Холодильник — эскиз 600×650×1850 мм в углу со стороны ванной.</p>
           </div>
 
           <div class="viewer-opacity">
-            <div class="viewer-field-heading"><span>Прозрачность стен</span><output id="wallOpacityValue" for="wallOpacity">100%</output></div>
-            <input id="wallOpacity" type="range" min="0" max="100" step="5" value="100" aria-label="Прозрачность стен">
+            <div class="viewer-field-heading"><span>Прозрачность стен</span><output id="wallOpacityValue" for="wallOpacity">50%</output></div>
+            <input id="wallOpacity" type="range" min="0" max="100" step="5" value="50" aria-label="Прозрачность стен">
             <div class="viewer-range-labels"><span>Прозрачные</span><span>Непрозрачные</span></div>
           </div>
 
