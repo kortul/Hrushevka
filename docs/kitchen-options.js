@@ -32,6 +32,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const fridgeAlongWall=fridgeWidthMm+2*fridgeSideClearanceMm;
   const doorControllers=[];
   const doorStatsByOption={};
+  let doorsOpen=false;
   const wallLength=Math.abs(bathroomSideZ-gasSideZ);
   const availableKitchenRun=Math.max(0,wallLength-fridgeAlongWall);
   const fitByOption={};
@@ -310,13 +311,17 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   // Keep the full manufacturer envelope inside the measured kitchen corner.
   const fridge=new THREE.Group();
   fridge.name="LG GA-B379SEQL · Ш595 × Г643 × В1737 мм";
-  // Body envelope is exact; the split between upper/lower door heights is illustrative.
-  box(fridge,fridgeDepthMm,fridgeHeightMm,fridgeWidthMm,0,fridgeHeightMm/2,0,fridgeBody);
+  // Open-front carcass: unlike a single solid box, it leaves a visible cavity when both doors swing.
   const cavity=mat(0x26343a,0.82);
-  box(fridge,12,fridgeHeightMm-44,fridgeWidthMm-42,fridgeDepthMm/2+2,fridgeHeightMm/2,0,cavity);
+  box(fridge,fridgeDepthMm,fridgeHeightMm,16,0,fridgeHeightMm/2,-fridgeWidthMm/2+8,fridgeBody);
+  box(fridge,fridgeDepthMm,fridgeHeightMm,16,0,fridgeHeightMm/2,fridgeWidthMm/2-8,fridgeBody);
+  box(fridge,fridgeDepthMm,18,fridgeWidthMm,0,9,0,fridgeBody);
+  box(fridge,fridgeDepthMm,18,fridgeWidthMm,0,fridgeHeightMm-9,0,fridgeBody);
+  box(fridge,18,fridgeHeightMm-36,fridgeWidthMm-32,-fridgeDepthMm/2+9,fridgeHeightMm/2,0,fridgeBody);
+  box(fridge,10,fridgeHeightMm-56,fridgeWidthMm-48,-fridgeDepthMm/2+24,fridgeHeightMm/2,0,cavity);
   // Shelves/drawers are only visual cues, not a component-accurate interior model.
   for(const y of [790,1110,1405]){
-    box(fridge,fridgeDepthMm-36,10,fridgeWidthMm-68,fridgeDepthMm/2-9,y,0,steel);
+    box(fridge,fridgeDepthMm-70,10,fridgeWidthMm-58,0,y,0,steel);
   }
   const fridgeFrontX=fridgeDepthMm/2+11;
   const freezerDoorHeight=610,doorGap=18;
