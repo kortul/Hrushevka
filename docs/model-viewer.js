@@ -8,8 +8,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
   const loading=document.getElementById("modelLoading");
   const errorBox=document.getElementById("modelError");
   const designNotice=document.getElementById("designNotice");
-  const isDesignMode=new URLSearchParams(window.location.search).get("mode")==="design";
-  document.body.dataset.viewMode=isDesignMode?"design":"asbuilt";
+  const initialMode=new URLSearchParams(window.location.search).get("mode");
+  const isDesignMode=initialMode==="design";
+  const isKitchenMode=initialMode==="kitchen";
+  document.body.dataset.viewMode=isDesignMode?"design":isKitchenMode?"kitchen":"asbuilt";
   if(!canvas||!viewport)return;
 
   try{
@@ -801,7 +803,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       });
     });
 
-    function selectKitchenOption(id,refocus=true){
+    function selectKitchenOption(id,refocus=false){
       if(!kitchenOptionIds.includes(id)||!groups[id])return;
       selectedKitchenId=id;
       for(const optionId of kitchenOptionIds){
@@ -818,7 +820,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
     document.querySelectorAll("[data-kitchen-option]").forEach(button=>{
       button.addEventListener("click",()=>{
-        selectKitchenOption(button.dataset.kitchenOption,true);
+        selectKitchenOption(button.dataset.kitchenOption,false);
       });
     });
     document.querySelectorAll("[data-kitchen-layer]").forEach(input=>{
@@ -829,27 +831,22 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     });
 
     const kitchenFitSummary=document.getElementById("kitchenFitSummary");
-    if(kitchenFitSummary){
-      const fits=kitchenLayout.fitByOption;
-      const labels=[
-        ["Марта","kitchen_marta"],["Хелмер","kitchen_helmer"],["Келли","kitchen_kelli"],
-        ["Лача","kitchen_lacha"],["Прованс · эскиз","kitchen_provans"]
-      ];
-      const lines=labels.map(([label,id])=>{
-        const fit=fits[id];
-        return label+": "+(fit.overhang>0
-          ?"не влезает на "+Math.round(fit.overhang)+" мм"
-          :"свободно "+Math.round(fit.free)+" мм");
-      });
+    function refreshKitchenFitSummary(){
+      if(!kitchenFitSummary)return;
+      const fit=kitchenLayout.fitByOption[selectedKitchenId];
+      const labels={
+        kitchen_marta:"Марта",kitchen_helmer:"Хелмер",kitchen_kelli:"Келли",
+        kitchen_lacha:"Лача",kitchen_provans:"Прованс · эскиз"
+      };
+      const fitText=fit.overhang>0
+        ?"выступает за стену на "+Math.round(fit.overhang)+" мм"
+        :"свободно "+Math.round(fit.free)+" мм";
       kitchenFitSummary.textContent=
-        "Стена "+Math.round(kitchenLayout.wallLength)+" мм − холодильник "+
-        kitchenLayout.fridgeAlongWall+" мм = "+Math.round(kitchenLayout.availableKitchenRun)+
-        " мм под кухню. "+lines.join(" · ")+
-        ". Газовая отметка по обмеру попадает в габарит Марты: около "+
-        Math.round(fits.kitchen_marta.gasInset)+" мм от торца по длине и "+
-        Math.round(kitchenLayout.wallX-kitchenLayout.gasX)+
-        " мм от линии стены по глубине. Это условная точка плана, а не трасса трубы; кран и доступ проверить на месте.";
+        "Доступно "+Math.round(kitchenLayout.availableKitchenRun)+" мм · "+
+        labels[selectedKitchenId]+" "+Math.round(fit.totalWidth)+" мм · "+fitText+
+        ". Точка газа — ориентир по цифровому обмеру; проверить кран и подключение на месте.";
     }
+    refreshKitchenFitSummary();
 
     function setKitchenRoomVisibility(enabled){
       const roomGroups=[wallGroup,doorGroup,windowGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup];
@@ -905,9 +902,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       setKitchenRoomVisibility(kitchenModeActive);
       if(kitchenModeActive){
         setViewMode("3d",false);
-        focusKitchen();
+        requestAnimationFrame(()=>{resize();focusKitchen();});
       }else{
         setViewMode("3d",true);
+        requestAnimationFrame(resize);
       }
     }
 
@@ -988,10 +986,25 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
     const areaPanel=document.getElementById("modelAreaPanel");
     const areaToggle=document.getElementById("modelAreaToggle");
+    const areaToggleMobile=document.getElementById("modelAreaToggleMobile");
     const areaSelectionTitle=document.getElementById("modelAreaSelectionTitle");
     const areaSelectionValue=document.getElementById("modelAreaSelectionValue");
     const areaRows=document.getElementById("modelAreaRows");
     const areaTotals=document.getElementById("modelAreaTotals");
+    let areaPickingEnabled=false;
+    function setAreaPanelOpen(open){
+      if(areaPanel)areaPanel.hidden=!open;
+      areaPickingEnabled=Boolean(open)&&!kitchenModeActive;
+      for(const button of [areaToggle,areaToggleMobile]){
+        if(!button)continue;
+        button.setAttribute("aria-expanded",String(Boolean(open)));
+        button.classList.toggle("is-active",Boolean(open));
+      }
+      if(!open)areaPointerDown=null;
+    }
+    function toggleAreaPanel(){
+      setAreaPanelOpen(Boolean(areaPanel?.hidden));
+    }
     const formatArea=value=>Number(value).toFixed(2).replace(".",",");
     const roomById=new Map((data.rooms||[]).map(room=>[room.id,room]));
     let selectedRoomIds=[];
@@ -1026,8 +1039,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
     }
     function openAreaPanel(){
-      if(areaPanel)areaPanel.hidden=false;
-      if(areaToggle)areaToggle.setAttribute("aria-expanded","true");
+      setAreaPanelOpen(true);
     }
     function selectRoomAreas(mode,roomIds){
       const validIds=[...new Set(roomIds||[])].filter(id=>roomById.has(id));
@@ -1060,26 +1072,25 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
       openAreaPanel();
     }
-    if(areaToggle&&areaPanel){
-      areaToggle.addEventListener("click",()=>{
-        const opening=areaPanel.hidden;
-        areaPanel.hidden=!opening;
-        areaToggle.setAttribute("aria-expanded",String(opening));
-      });
-    }
+    areaToggle?.addEventListener("click",toggleAreaPanel);
+    areaToggleMobile?.addEventListener("click",toggleAreaPanel);
+    document.querySelector(".viewer-area-close")?.addEventListener("click",()=>setAreaPanelOpen(false));
     const areaRaycaster=new THREE.Raycaster();
     const areaPointer=new THREE.Vector2();
     let areaPointerDown=null;
     canvas.addEventListener("pointerdown",event=>{
+      if(isDesignMode||kitchenModeActive||!areaPickingEnabled)return;
       if(event.button!==0||!event.isPrimary)return;
-      areaPointerDown={pointerId:event.pointerId,x:event.clientX,y:event.clientY};
+      areaPointerDown={pointerId:event.pointerId,x:event.clientX,y:event.clientY,pointerType:event.pointerType};
     });
     canvas.addEventListener("pointerup",event=>{
-      if(isDesignMode)return;
+      if(isDesignMode||kitchenModeActive||!areaPickingEnabled){areaPointerDown=null;return;}
       const start=areaPointerDown;
       areaPointerDown=null;
       if(!start||start.pointerId!==event.pointerId)return;
-      if(Math.hypot(event.clientX-start.x,event.clientY-start.y)>5)return;
+      const movement=Math.hypot(event.clientX-start.x,event.clientY-start.y);
+      const dragThreshold=start.pointerType==="touch"?14:7;
+      if(movement>dragThreshold)return;
       const rect=canvas.getBoundingClientRect();
       if(!rect.width||!rect.height)return;
       areaPointer.x=((event.clientX-rect.left)/rect.width)*2-1;
@@ -1107,6 +1118,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
     if("ResizeObserver" in window)new ResizeObserver(resize).observe(viewport);
     else window.addEventListener("resize",resize);
+    if(isKitchenMode)setKitchenMode(true);
     function animate(){
       requestAnimationFrame(animate);
       if(activeView==="3d"&&targetDist!==null){
