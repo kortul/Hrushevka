@@ -30,3 +30,8 @@ Keep the editable `.blend` source and export a static `.glb` for the website's D
 - `docs/design/scene.glb` is a separate proposal and never overwrites the as-built model.
 - Exact engineering geometry made in FreeCAD should be retained in its native `.FCStd` file and exported for coordination; don't rely on AI renders for pipe routes or mounting dimensions.
 - Blender/Maya/AI visuals may clarify appearance but are not construction approvals or engineering calculations.
+
+
+## Wall-side area selection
+
+The agreed product behavior for selecting a wall, highlighting the selected face, measuring net area after door/window deductions, and keeping shared-wall room totals separate is documented in [wall-area-selection.md](wall-area-selection.md). Read that decision record before changing the 3D viewer's wall picking or room-area panel. One proposed detail—merging adjacent collinear wall segments into one selectable continuous wall—remains pending explicit user confirmation.
