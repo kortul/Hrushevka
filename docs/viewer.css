@@ -493,3 +493,16 @@ body[data-kitchen-mode="true"] #modelAreaPanel{display:none!important}
   .measurement-status-legend>span{font-size:9px}
   .measurement-status-legend small{width:100%;margin-left:18px;font-size:8px}
 }
+
+/* Selected wall and selected-room summary */
+.viewer-area-panel .model-selected-room-summary{
+  margin:9px 13px 2px;padding:10px 11px;border:1px solid #287f78;
+  border-radius:7px;background:rgba(26,105,98,.2);color:#aaf4e9;
+  font-size:11px;font-weight:650;line-height:1.5;
+}
+.viewer-area-panel .model-selected-room-summary[hidden]{display:none!important}
+.viewer-area-panel .model-area-table tbody tr.is-selected{
+  background:rgba(37,226,208,.16);box-shadow:inset 3px 0 #35e8d8;
+}
+.viewer-area-panel .model-area-table tbody tr.is-selected td,
+.viewer-area-panel .model-area-table tbody tr.is-selected td:first-child{color:#b5fff5}
