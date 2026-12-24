@@ -24,7 +24,8 @@
       }
     ],
     "symbolElevationNote": "OpenPlan3D did not provide explicit elevations for gas, water and ceiling-light symbols. In the 3D viewer these are shown at approximate anchor heights for visibility only.",
-    "workingGeometryUpdatedAt": "2026-12-22"
+    "workingGeometryUpdatedAt": "2026-12-22",
+    "applianceDataUpdatedAt": "2026-12-24"
   },
   "bounds": {
     "minX": -610,
@@ -1075,6 +1076,39 @@
         "y": 1,
         "z": 1
       }
+    }
+  ],
+  "appliances": [
+    {
+      "id": "fridge-lg-ga-b379seql",
+      "category": "refrigerator",
+      "manufacturer": "LG",
+      "model": "GA-B379SEQL",
+      "type": "freestanding refrigerator with bottom freezer",
+      "dimensionsMm": {
+        "width": 595,
+        "height": 1737,
+        "depth": 643
+      },
+      "dimensionsCm": {
+        "width": 59.5,
+        "height": 173.7,
+        "depth": 64.3
+      },
+      "packagedDimensionsMm": {
+        "width": 655,
+        "height": 1815,
+        "depth": 744
+      },
+      "levelingFeet": {
+        "adjustable": true,
+        "adjustmentRangeMm": null,
+        "note": "The series manual explains how to raise/lower the front for leveling; it does not specify a numeric adjustment range."
+      },
+      "modeledLocation": "Existing kitchen option layer, bathroom-side corner; placement retained from the current schematic.",
+      "status": "manufacturer_specific",
+      "source": "https://www.lg.com/ru/refrigerators/lg-GA-B379SEQL",
+      "checkedAt": "2026-12-24"
     }
   ]
 }
