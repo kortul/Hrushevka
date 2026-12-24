@@ -22,7 +22,11 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const wallZs=longWall?[longWall.start.y,longWall.end.y].map(v=>v*10):[-2491.6,138.4];
   const bathroomSideZ=Math.max(...wallZs);
   const gasSideZ=Math.min(...wallZs);
-  const fridgeAlongWall=600;
+  // LG GA-B379SEQL manufacturer dimensions: W 595 × D 643 × H 1737 mm.
+  // Model X = depth, Z = width along the kitchen wall. Leveling feet are adjustable;
+  // the available manual does not publish a numeric adjustment range.
+  const fridgeWidthMm=595, fridgeDepthMm=643, fridgeHeightMm=1737;
+  const fridgeAlongWall=fridgeWidthMm;
   const wallLength=Math.abs(bathroomSideZ-gasSideZ);
   const availableKitchenRun=Math.max(0,wallLength-fridgeAlongWall);
   const fitByOption={};
@@ -233,14 +237,13 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     upperDepth:320,upperHeight:680,upperCenterY:1750
   });
 
-  // Fridge stays in the bathroom-side corner; the kitchen run starts immediately beside it.
+  // Actual appliance: LG GA-B379SEQL. The plain front represents its hidden-handle design.
+  // Keep the full manufacturer envelope inside the measured kitchen corner.
   const fridge=new THREE.Group();
-  fridge.name="Холодильник · эскиз 600×650×1850";
-  box(fridge,650,1850,600,0,925,0,fridgeBody);
-  box(fridge,18,1780,562,334,925,0,fridgeFront);
-  box(fridge,15,110,22,347,1030,-200,steel);
-  box(fridge,15,110,22,347,1030,200,steel);
-  fridge.position.set(wallX-325,0,bathroomSideZ-300);
+  fridge.name="LG GA-B379SEQL · Ш595 × Г643 × В1737 мм";
+  box(fridge,fridgeDepthMm,fridgeHeightMm,fridgeWidthMm,0,fridgeHeightMm/2,0,fridgeBody);
+  box(fridge,18,1667,fridgeWidthMm-38,fridgeDepthMm/2-9,fridgeHeightMm/2,0,fridgeFront);
+  fridge.position.set(wallX-fridgeDepthMm/2,0,bathroomSideZ-fridgeWidthMm/2);
   fridge.rotation.y=Math.PI;
   layers.kitchen_fridge=fridge;
   root.add(fridge);
