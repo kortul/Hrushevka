@@ -1009,7 +1009,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         button.setAttribute("aria-expanded",String(Boolean(open)));
         button.classList.toggle("is-active",Boolean(open));
       }
-      if(!open)areaPointerDown=null;
+      if(!open){
+        areaPointerDown=null;
+        for(const material of roomFloorMaterials.values())material.opacity=0.001;
+        if(areaRows)areaRows.querySelectorAll("tr.is-selected").forEach(row=>row.classList.remove("is-selected"));
+        selectedRoomIds=[];
+      }
     }
     function toggleAreaPanel(){
       setAreaPanelOpen(Boolean(areaPanel?.hidden));
