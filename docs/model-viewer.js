@@ -20,6 +20,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const response=await fetch("./model-data.json",{cache:"no-cache"});
     if(!response.ok)throw new Error("model-data.json: "+response.status);
     const data=await response.json();
+    const {createKitchenOptionLayers,deriveKitchenWindowFeature}=await import("./kitchen-options.js?v=20261224-kitchen-window-niche-4");
+    const kitchenWindowFeature=deriveKitchenWindowFeature(data);
     const kitchenRoomData=(data.rooms||[]).find(room=>room.name==="Кухня");
     const bathroomRoomData=(data.rooms||[]).find(room=>room.name==="Ванна");
     const kitchenBathroomRoomIds=new Set([kitchenRoomData?.id,bathroomRoomData?.id].filter(Boolean));
@@ -681,8 +683,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       furnitureGroup.add(group);
     }
 
-    const {createKitchenOptionLayers,deriveKitchenWindowFeature}=await import("./kitchen-options.js?v=20261224-kitchen-window-niche-4");
-    const kitchenWindowFeature=deriveKitchenWindowFeature(data);
     const kitchenOptionLayers=createKitchenOptionLayers(THREE,data);
     asBuiltGroup.add(kitchenOptionLayers.root);
 
