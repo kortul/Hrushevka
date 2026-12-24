@@ -1,6 +1,110 @@
 // Kitchen options positioned against the measured kitchen wall.
 // All dimensions are millimetres. Product dimensions are used where published;
 // unconfirmed module splits remain schematic.
+// Resolve the verified kitchen window/sill/radiator-niche measurements against the OpenPlan3D wall.
+export function deriveKitchenWindowFeature(modelData={}){
+  const config=modelData.features?.kitchenWindowSillRadiatorNiche;
+  if(!config||config.status!=="verified")return null;
+  const wallById=new Map((modelData.walls||[]).map(w=>[w.id,w]));
+  const wall=wallById.get(config.wallId);
+  const window=(modelData.windows||[]).find(item=>item.id===config.windowId&&item.wallId===config.wallId);
+  const room=(modelData.rooms||[]).find(item=>item.name==="Кухня");
+  if(!wall||!window||!room)return null;
+
+  const sx=wall.start.x*10,sz=wall.start.y*10;
+  const dx=(wall.end.x-wall.start.x)*10,dz=(wall.end.y-wall.start.y)*10;
+  const wallLength=Math.hypot(dx,dz);
+  if(wallLength<1)return null;
+  const tx=dx/wallLength,tz=dz/wallLength;
+  const baseNormal={x:-tz,z:tx};
+  const midpoint={x:(wall.start.x+wall.end.x)*5,z:(wall.start.y+wall.end.y)*5};
+  const roomCenter={x:room.center.x*10,z:room.center.y*10};
+  const roomSide=(roomCenter.x-midpoint.x)*baseNormal.x+(roomCenter.z-midpoint.z)*baseNormal.z;
+  const interiorNormal=roomSide>=0?baseNormal:{x:-baseNormal.x,z:-baseNormal.z};
+  const wallThicknessMm=(Number(wall.thicknessCm)||0)*10;
+
+  // Find the two actual corner endpoints on the same straight wall line.
+  const roomWallIds=new Set(room.walls||[]);
+  const parallelSegments=(modelData.walls||[]).filter(segment=>{
+    if(!roomWallIds.has(segment.id))return false;
+    const ax=segment.start.x*10,az=segment.start.y*10;
+    const bx=segment.end.x*10,bz=segment.end.y*10;
+    const vx=bx-ax,vz=bz-az,length=Math.hypot(vx,vz);
+    if(length<1||Math.abs((vx/length)*tx+(vz/length)*tz)<0.999)return false;
+    const distanceA=Math.abs((ax-sx)*baseNormal.x+(az-sz)*baseNormal.z);
+    const distanceB=Math.abs((bx-sx)*baseNormal.x+(bz-sz)*baseNormal.z);
+    return distanceA<15&&distanceB<15;
+  });
+  const projections=[];
+  for(const segment of parallelSegments){
+    for(const point of [segment.start,segment.end]){
+      projections.push((point.x*10-sx)*tx+(point.y*10-sz)*tz);
+    }
+  }
+  if(projections.length<2)return null;
+  const leftCornerS=Math.min(...projections),rightCornerS=Math.max(...projections);
+  const leftOffset=Number(config.radiatorNiche?.leftOffsetFromWallCornerMm)||0;
+  const rightOffset=Number(config.radiatorNiche?.rightOffsetFromWallCornerMm)||0;
+  const nicheStartS=leftCornerS+leftOffset;
+  const nicheEndS=rightCornerS-rightOffset;
+  if(nicheEndS-nicheStartS<100)return null;
+  const pointAt=s=>({x:sx+tx*s,z:sz+tz*s});
+
+  const windowWidthMm=Number(window.widthCm)*10;
+  const windowHeightMm=Number(window.heightCm)*10;
+  const sillDropMm=Number(config.sill?.fasciaDropMm)||0;
+  const sillLowerEdgeHeightMm=Number(config.sill?.lowerEdgeHeightFromFloorMm)||((Number(window.sillHeightCm)*10)-sillDropMm);
+  // The window frame starts at the top of the sill board; the fascia's bottom is the measured lower edge.
+  const sillHeightMm=sillLowerEdgeHeightMm+sillDropMm;
+  const windowCenterS=Number(window.position)*wallLength;
+  const windowStartS=windowCenterS-windowWidthMm/2;
+  const windowEndS=windowCenterS+windowWidthMm/2;
+  const setbackMm=Number(config.sill?.windowSetbackFromInteriorWallFaceMm)||0;
+  const sillDepthMm=Number(config.sill?.overallDepthApproxMm)||0;
+  const sillSideOverhangMm=Number(config.sill?.sideOverhangMm)||0;
+  const nicheDepthMm=Number(config.radiatorNiche?.depthMm)||0;
+  const wallGapMm=Number(config.wallGapBelowSillMm)||0;
+  const nicheTopY=sillHeightMm-sillDropMm-wallGapMm;
+  const windowCenterLine=pointAt(windowCenterS);
+  const windowOffset={
+    x:interiorNormal.x*(wallThicknessMm/2-setbackMm),
+    z:interiorNormal.z*(wallThicknessMm/2-setbackMm)
+  };
+  const windowPlaneCenter={x:windowCenterLine.x+windowOffset.x,z:windowCenterLine.z+windowOffset.z};
+  const sillStartS=nicheStartS-sillSideOverhangMm;
+  const sillEndS=nicheEndS+sillSideOverhangMm;
+  const sillMidLine=pointAt((sillStartS+sillEndS)/2);
+  const sillCenter={
+    x:sillMidLine.x+interiorNormal.x*(wallThicknessMm/2-setbackMm+sillDepthMm/2),
+    z:sillMidLine.z+interiorNormal.z*(wallThicknessMm/2-setbackMm+sillDepthMm/2)
+  };
+  const nicheCenterLine=pointAt((nicheStartS+nicheEndS)/2);
+  const nicheRoomFace={
+    x:nicheCenterLine.x+interiorNormal.x*wallThicknessMm/2,
+    z:nicheCenterLine.z+interiorNormal.z*wallThicknessMm/2
+  };
+  const nicheCavityCenter={
+    x:nicheRoomFace.x-interiorNormal.x*nicheDepthMm/2,
+    z:nicheRoomFace.z-interiorNormal.z*nicheDepthMm/2
+  };
+  const revealCenter={
+    x:windowCenterLine.x+interiorNormal.x*(wallThicknessMm/2-setbackMm/2),
+    z:windowCenterLine.z+interiorNormal.z*(wallThicknessMm/2-setbackMm/2)
+  };
+
+  return {
+    wallId:wall.id,windowId:window.id,wallStart:{x:sx,z:sz},
+    linePoint:midpoint,tangent:{x:tx,z:tz},interiorNormal,
+    wallThicknessMm,windowOffset,pointAt,
+    windowWidthMm,windowHeightMm,sillHeightMm,sillLowerEdgeHeightMm,windowStartS,windowEndS,
+    windowPlaneCenter,revealCenter,setbackMm,
+    sillDepthMm,sillDropMm,sillSideOverhangMm,sillStartS,sillEndS,sillCenter,
+    nicheStartS,nicheEndS,nicheStart:pointAt(nicheStartS),nicheEnd:pointAt(nicheEndS),
+    nicheDepthMm,nicheTopY,nicheWidthMm:nicheEndS-nicheStartS,
+    nicheRoomFace,nicheCavityCenter
+  };
+}
+
 export function createKitchenOptionLayers(THREE,modelData={}){
   const root=new THREE.Group();
   root.name="Kitchen option layers";
@@ -10,6 +114,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const fridgeBody=mat(0xdfe5e1,0.42);
   const fridgeFront=mat(0xf1f3ef,0.32);
   const basinDark=mat(0x26343a,0.24,0.35);
+  const kitchenWindowFeature=deriveKitchenWindowFeature(modelData);
 
   const wallById=new Map((modelData.walls||[]).map(w=>[w.id,w]));
   const kitchenRoom=(modelData.rooms||[]).find(r=>r.name==="Кухня");
@@ -398,6 +503,106 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   layers.kitchen_gas=gas;
   root.add(gas);
   gas.visible=true;
+
+  if(kitchenWindowFeature){
+    const feature=kitchenWindowFeature;
+    const angle=-Math.atan2(feature.tangent.z,feature.tangent.x);
+    const orientedBox=(group,width,height,depth,center,y,material)=>{
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),material);
+      mesh.position.set(center.x,y,center.z);
+      mesh.rotation.y=angle;
+      mesh.castShadow=true;mesh.receiveShadow=true;
+      group.add(mesh);
+      return mesh;
+    };
+    const revealMaterial=mat(0xe4e2d9,0.92);
+    const sillMaterial=mat(0xf0eee7,0.48);
+    const nicheBackMaterial=mat(0xc9cbc5,0.9);
+    const nicheReturnMaterial=mat(0xd7d8d1,0.9);
+
+    const sillGroup=new THREE.Group();
+    sillGroup.name="Кухня · подоконник и оконный откос";
+    const revealCenterAt=s=>{
+      const point=feature.pointAt(s);
+      return {
+        x:point.x+feature.interiorNormal.x*(feature.wallThicknessMm/2-feature.setbackMm/2),
+        z:point.z+feature.interiorNormal.z*(feature.wallThicknessMm/2-feature.setbackMm/2)
+      };
+    };
+    const jambWidth=28;
+    orientedBox(sillGroup,jambWidth,feature.windowHeightMm,feature.setbackMm,
+      revealCenterAt(feature.windowStartS+jambWidth/2),
+      feature.sillHeightMm+feature.windowHeightMm/2,revealMaterial);
+    orientedBox(sillGroup,jambWidth,feature.windowHeightMm,feature.setbackMm,
+      revealCenterAt(feature.windowEndS-jambWidth/2),
+      feature.sillHeightMm+feature.windowHeightMm/2,revealMaterial);
+    orientedBox(sillGroup,feature.windowWidthMm,28,feature.setbackMm,
+      feature.revealCenter,
+      feature.sillHeightMm+feature.windowHeightMm-14,revealMaterial);
+    const sillWidth=feature.sillEndS-feature.sillStartS;
+    const sillThicknessMm=Number(modelData.features?.kitchenWindowSillRadiatorNiche?.sill?.visualBoardThicknessMm)||18;
+    // Horizontal board reaches the wall plane plus the verified 60 mm projection.
+    orientedBox(sillGroup,sillWidth,sillThicknessMm,feature.sillDepthMm,
+      feature.sillCenter,feature.sillHeightMm-sillThicknessMm/2,sillMaterial);
+    // Separate vertical fascia: 40 mm downward from the top edge at the room-side front.
+    const frontEdge={
+      x:feature.sillCenter.x+feature.interiorNormal.x*feature.sillDepthMm/2,
+      z:feature.sillCenter.z+feature.interiorNormal.z*feature.sillDepthMm/2
+    };
+    const fasciaCenter={
+      x:frontEdge.x-feature.interiorNormal.x*sillThicknessMm/2,
+      z:frontEdge.z-feature.interiorNormal.z*sillThicknessMm/2
+    };
+    orientedBox(sillGroup,sillWidth,feature.sillDropMm,sillThicknessMm,
+      fasciaCenter,feature.sillHeightMm-feature.sillDropMm/2,sillMaterial);
+    layers.kitchen_window_sill=sillGroup;
+    root.add(sillGroup);
+    sillGroup.visible=true;
+
+    const nicheGroup=new THREE.Group();
+    nicheGroup.name="Кухня · ниша радиатора 150 мм";
+    const nicheTop=feature.nicheTopY;
+    const nicheDepth=feature.nicheDepthMm;
+    const nicheWidth=feature.nicheWidthMm;
+    const nicheCenterS=(feature.nicheStartS+feature.nicheEndS)/2;
+    const nicheCenterLine=feature.pointAt(nicheCenterS);
+    const faceAt=s=>{
+      const point=feature.pointAt(s);
+      return {
+        x:point.x+feature.interiorNormal.x*feature.wallThicknessMm/2,
+        z:point.z+feature.interiorNormal.z*feature.wallThicknessMm/2
+      };
+    };
+    const cavityCenter=feature.nicheCavityCenter;
+    // The rear panel's room-facing face is exactly 150 mm behind the room-side wall face.
+    const backCenter={
+      x:feature.nicheRoomFace.x-feature.interiorNormal.x*(nicheDepth+10),
+      z:feature.nicheRoomFace.z-feature.interiorNormal.z*(nicheDepth+10)
+    };
+    orientedBox(nicheGroup,nicheWidth,nicheTop,20,backCenter,nicheTop/2,nicheBackMaterial);
+    const leftFace=faceAt(feature.nicheStartS);
+    const rightFace=faceAt(feature.nicheEndS);
+    const sideThickness=20;
+    orientedBox(nicheGroup,sideThickness,nicheTop,nicheDepth,{
+      x:leftFace.x+feature.tangent.x*sideThickness/2-feature.interiorNormal.x*nicheDepth/2,
+      z:leftFace.z+feature.tangent.z*sideThickness/2-feature.interiorNormal.z*nicheDepth/2
+    },nicheTop/2,nicheReturnMaterial);
+    orientedBox(nicheGroup,sideThickness,nicheTop,nicheDepth,{
+      x:rightFace.x-feature.tangent.x*sideThickness/2-feature.interiorNormal.x*nicheDepth/2,
+      z:rightFace.z-feature.tangent.z*sideThickness/2-feature.interiorNormal.z*nicheDepth/2
+    },nicheTop/2,nicheReturnMaterial);
+    orientedBox(nicheGroup,nicheWidth,nicheTop>20?20:nicheTop,nicheDepth,cavityCenter,
+      Math.max(10,nicheTop-10),nicheReturnMaterial);
+    layers.kitchen_radiator_niche=nicheGroup;
+    root.add(nicheGroup);
+    nicheGroup.visible=true;
+  }else{
+    layers.kitchen_window_sill=new THREE.Group();
+    layers.kitchen_radiator_niche=new THREE.Group();
+    root.add(layers.kitchen_window_sill,layers.kitchen_radiator_niche);
+    layers.kitchen_window_sill.visible=false;
+    layers.kitchen_radiator_niche.visible=false;
+  }
 
   function setDoorsOpen(open){
     doorsOpen=Boolean(open);
