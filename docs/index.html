@@ -125,13 +125,17 @@
       <div class="kitchen-door-controls">
         <button class="kitchen-door-toggle" id="kitchenDoorsToggle" type="button" aria-pressed="false">Открыть все двери</button>
         <p class="kitchen-door-summary" id="kitchenDoorSummary" aria-live="polite"></p>
+        <details class="kitchen-door-details">
+          <summary>Петли и вынос каждой створки</summary>
+          <div id="kitchenDoorList" class="kitchen-door-list"></div>
+        </details>
         <p class="kitchen-door-collision" id="kitchenDoorCollisionSummary" data-status="idle" aria-live="polite">Проверка пересечений появится после открытия.</p>
       </div>
       <div class="kitchen-editor-toggles">
         <label><input type="checkbox" data-kitchen-layer="kitchen_fridge" checked> Холодильник</label>
         <label><input type="checkbox" data-kitchen-layer="kitchen_gas" checked> Точка газа</label>
       </div>
-      <p class="kitchen-editor-warning">Механизмы кухни показаны как схема: петли условно стоят со стороны начала каждого фасада, створки открываются в комнату. Реальные петли и ширины фасадов подтвердить по выбранным артикулам. LG: зазор от стен не менее 50 мм; угол 110° в просмотре условный, инструкция требует более 90° для доступа к полкам и ящикам.</p>
+      <p class="kitchen-editor-warning">Механизмы кухонь — схема до выбора точных артикулов: у парных фасадов петли на противоположных краях, у одиночных — на начале модуля. Для LG показано условное открывание на 110°; фактическую сторону петель можно перенавесить только сервисным мастером. Реальные зазоры и петли сверить с конкретными фасадами и холодильником.</p>
       <button class="kitchen-editor-exit" id="exitKitchenEditor" type="button">← Вся квартира</button>
     </section>
 
