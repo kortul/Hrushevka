@@ -29,6 +29,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v6
 
+      - name: Validate JavaScript syntax
+        run: |
+          node --version
+          node --input-type=module --check < docs/kitchen-options.js
+          node --input-type=module --check < docs/model-viewer.js
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
