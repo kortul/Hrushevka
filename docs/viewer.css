@@ -444,3 +444,6 @@ body[data-view-mode^="design"] #kitchenModeTab{display:none!important}
 
 /* In kitchen mode, the mobile canvas is sized to the visible area, so taps never hit measurement pickers. */
 body[data-kitchen-mode="true"] #modelAreaPanel{display:none!important}
+
+:root[data-theme="light"] .viewer-area-mobile-open{border-color:#c5d3c6;background:#ebf1e9;color:#3b5842}
+:root[data-theme="light"] .viewer-area-mobile-open.is-active{border-color:#729879;background:#dcebdd;color:#2e5739}
