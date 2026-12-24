@@ -1126,5 +1126,39 @@
         "note": "LG manual allows doors to be re-hung to the opposite side by a service technician. The exact factory hinge side and maximum opening angle are not encoded as verified facts; the model uses the gas/cabinet-side hinge as a collision-test scenario."
       }
     }
-  ]
+  ],
+  "features": {
+    "kitchenWindowSillRadiatorNiche": {
+      "status": "verified",
+      "measuredOn": "2026-12-24",
+      "source": "Замеры пользователя на объекте и фотографии IMG_4801.jpeg, IMG_4802.jpeg, IMG_4803.jpeg",
+      "wallId": "A2FFC832-0A3B-46E2-AF88-7D0169679C19",
+      "windowId": "0609150D-9F30-4989-A3FA-A6041B27129D",
+      "sill": {
+        "projectionBeyondInteriorWallFaceMm": 60,
+        "windowSetbackFromInteriorWallFaceMm": 250,
+        "overallDepthApproxMm": 310,
+        "userReportedOverallDepthRoundedMm": 320,
+        "sideOverhangMm": 80,
+        "fasciaDropMm": 40,
+        "lowerEdgeHeightFromFloorMm": 750,
+        "visualBoardThicknessMm": 18,
+        "visualBoardThicknessStatus": "estimate"
+      },
+      "wallGapBelowSillMm": 30,
+      "radiatorNiche": {
+        "depthMm": 150,
+        "leftOffsetFromWallCornerMm": 540,
+        "rightOffsetFromWallCornerMm": 400
+      },
+      "radiatorDimensionsStatus": "needs_check",
+      "notes": [
+        "Нижняя кромка передней фасции подоконника находится примерно на 750 мм от пола; верх панели получается примерно на 790 мм при свесе фасции 40 мм.",
+        "Между нижней кромкой фасции (750 мм) и верхом ниши оставлена полоса стены 30 мм; расчётная верхняя отметка ниши — около 720 мм.",
+        "250 мм заглубления окна + 60 мм выступа дают 310 мм; общий пользовательский ориентир «примерно 32 см» сохранён как округление.",
+        "Толщина горизонтальной панели 18 мм — визуальное допущение, не проверенный обмер.",
+        "Габариты самого радиатора не замерены и отдельный размерный объект радиатора не создаётся."
+      ]
+    }
+  }
 }
