@@ -347,3 +347,5 @@ body[data-kitchen-mode="true"] .viewer-dock{z-index:17}
 
 body[data-kitchen-mode="true"] .viewer-model-buttons #modelDimensionsToggle,
 body[data-kitchen-mode="true"] .viewer-model-buttons #modelAreaToggle{display:none!important}
+
+body[data-view-mode^="design"] #kitchenModeTab{display:none!important}
