@@ -24,11 +24,13 @@
       }
     ],
     "symbolElevationNote": "OpenPlan3D did not provide explicit elevations for gas, water and ceiling-light symbols. In the 3D viewer these are shown at approximate anchor heights for visibility only.",
-    "workingGeometryUpdatedAt": "2026-12-22",
-    "applianceDataUpdatedAt": "2026-12-24"
+    "workingGeometryUpdatedAt": "2026-12-24",
+    "applianceDataUpdatedAt": "2026-12-24",
+    "verifiedInteriorMeasurementsUpdatedAt": "2026-12-24",
+    "verifiedEntranceElectricalMeasurementsUpdatedAt": "2026-12-24"
   },
   "bounds": {
-    "minX": -610,
+    "minX": -708,
     "maxX": 200,
     "minY": -249.15743391184185,
     "maxY": 300.00000000000006
@@ -37,7 +39,7 @@
     {
       "id": "8BA63B59-E8F3-4717-BD87-16BB9FC27F94",
       "start": {
-        "x": -610,
+        "x": -708,
         "y": -249.15743391184182
       },
       "end": {
@@ -83,7 +85,7 @@
       "id": "C4F9BD0B-C5F7-491E-9C71-BF5A2D696AAE",
       "start": {
         "x": -50,
-        "y": 160
+        "y": 152.5
       },
       "end": {
         "x": -50,
@@ -98,11 +100,11 @@
       "id": "8F9920EC-721D-4371-A7AE-1C1A8F22FAA9",
       "start": {
         "x": -310,
-        "y": 160
+        "y": 152.5
       },
       "end": {
         "x": -310,
-        "y": -155
+        "y": -152
       },
       "thicknessCm": 10,
       "sourceHeightCm": 235,
@@ -229,11 +231,11 @@
     {
       "id": "E94CA06E-FFD2-46FB-8846-99A35079717D",
       "start": {
-        "x": -610,
-        "y": -155
+        "x": -708,
+        "y": -152
       },
       "end": {
-        "x": -610,
+        "x": -708,
         "y": -249.15743391184182
       },
       "thicknessCm": 12,
@@ -267,12 +269,12 @@
     {
       "id": "91A50BA8-2BEF-44D9-839C-667ECBD8B060",
       "start": {
-        "x": -610,
-        "y": -155
+        "x": -708,
+        "y": -152
       },
       "end": {
         "x": -310,
-        "y": -155
+        "y": -152
       },
       "thicknessCm": 10,
       "sourceHeightCm": 235,
@@ -339,12 +341,12 @@
     {
       "id": "0BC5643C-8BD1-4B2C-9884-D82444F0A199",
       "start": {
-        "x": -610,
+        "x": -708,
         "y": 300
       },
       "end": {
-        "x": -610,
-        "y": -155
+        "x": -708,
+        "y": -152
       },
       "thicknessCm": 12,
       "sourceHeightCm": 235,
@@ -362,7 +364,7 @@
         "y": 300
       },
       "end": {
-        "x": -610,
+        "x": -708,
         "y": 300
       },
       "thicknessCm": 12,
@@ -446,11 +448,11 @@
       "id": "7F0F3A61-AE10-4727-806B-07EF7CDD4960",
       "start": {
         "x": -310,
-        "y": 160
+        "y": 152.5
       },
       "end": {
         "x": -50.00000000000003,
-        "y": 160.00000000000003
+        "y": 152.5
       },
       "thicknessCm": 10,
       "sourceHeightCm": 235,
@@ -465,7 +467,7 @@
       },
       "end": {
         "x": -310,
-        "y": 160
+        "y": 152.5
       },
       "thicknessCm": 10,
       "sourceHeightCm": 235,
@@ -521,7 +523,7 @@
       "id": "1qbbyxqw",
       "start": {
         "x": -310,
-        "y": -155
+        "y": -152
       },
       "end": {
         "x": -310,
@@ -538,71 +540,106 @@
       "id": "24EBB996-F2C6-4C07-922C-49513D2CD1AD",
       "wallId": "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
       "position": 0.5002972808137416,
-      "widthCm": 93,
+      "widthCm": 80,
       "heightCm": 200,
       "type": "single",
       "swingDirection": "right",
-      "flipSide": false
+      "flipSide": false,
+      "bottomOffsetCm": 0,
+      "label": "Гостиная",
+      "measurementStatus": "verified",
+      "measuredOn": "2026-12-24",
+      "measurementLabel": "Гостиная"
     },
     {
       "id": "B87E49C3-8AA4-4FC1-A50F-82D43D60BF34",
       "wallId": "7F0F3A61-AE10-4727-806B-07EF7CDD4960",
       "position": 0.6720279612485109,
-      "widthCm": 93,
+      "widthCm": 80,
       "heightCm": 200,
       "type": "single",
       "swingDirection": "right",
-      "flipSide": false
+      "flipSide": false,
+      "bottomOffsetCm": 0,
+      "label": "Спальня",
+      "measurementStatus": "verified",
+      "measuredOn": "2026-12-24",
+      "measurementLabel": "Спальня"
     },
     {
       "id": "0218d0vu",
       "wallId": "DA8E31A7-B188-4932-83C7-265173E81D21",
       "position": 0.511310497626187,
-      "widthCm": 75,
-      "heightCm": 210,
+      "widthCm": 69,
+      "heightCm": 200,
       "type": "single",
       "swingDirection": "right",
-      "flipSide": true
+      "flipSide": true,
+      "bottomOffsetCm": 0,
+      "label": "Кухня",
+      "measurementStatus": "verified",
+      "measuredOn": "2026-12-24",
+      "measurementLabel": "Кухня"
     },
     {
       "id": "w6he68qr",
       "wallId": "32634BC9-6F3E-4F1C-8271-5F556CBB3448",
       "position": 0.5341507164254633,
-      "widthCm": 75,
-      "heightCm": 210,
+      "widthCm": 60,
+      "heightCm": 190,
       "type": "single",
       "swingDirection": "right",
-      "flipSide": false
+      "flipSide": false,
+      "bottomOffsetCm": 5,
+      "label": "Ванна",
+      "measurementStatus": "verified",
+      "measuredOn": "2026-12-24",
+      "measurementLabel": "Ванна"
     },
     {
       "id": "tzz9cs5h",
       "wallId": "BB7AB236-4935-4450-B5DE-113ACF4CCEF6",
       "position": 0.48483444577529866,
-      "widthCm": 75,
-      "heightCm": 210,
+      "widthCm": 60,
+      "heightCm": 190,
       "type": "single",
       "swingDirection": "left",
-      "flipSide": true
+      "flipSide": true,
+      "bottomOffsetCm": 5,
+      "label": "Туалет",
+      "measurementStatus": "verified",
+      "measuredOn": "2026-12-24",
+      "measurementLabel": "Туалет"
     },
     {
       "id": "z363l5by",
       "wallId": "DA03B070-E20D-462F-BF38-EEEA9EF3085C",
       "position": 0.48449447479996727,
-      "widthCm": 75,
-      "heightCm": 210,
+      "widthCm": 60,
+      "heightCm": 190,
       "type": "single",
       "swingDirection": "left",
-      "flipSide": true
+      "flipSide": true,
+      "bottomOffsetCm": 5,
+      "label": "Кладовка",
+      "measurementStatus": "verified",
+      "measuredOn": "2026-12-24",
+      "measurementLabel": "Кладовка"
     },
     {
       "id": "jsmm3p9p",
       "wallId": "862C4359-67F2-49F3-8CA7-627E56F4ED16",
       "position": 0.11885730084026015,
-      "widthCm": 75,
-      "heightCm": 210,
+      "widthCm": 80,
+      "heightCm": 200,
       "type": "single",
       "swingDirection": "right",
-      "flipSide": false
+      "flipSide": false,
+      "bottomOffsetCm": 0,
+      "label": "Входная",
+      "measurementStatus": "verified",
+      "measuredOn": "2026-12-24",
+      "measurementLabel": "Входная"
     },
     {
       "id": "hjzmf6ko",
@@ -698,7 +735,7 @@
     {
       "id": "room-4-1797881411156",
       "name": "Туалет",
-      "areaM2": 1.04,
+      "areaM2": 1.041,
       "walls": [
         "00D27F51-3B49-4504-93CF-C74A2FC22C4C",
         "6CEF9257-65CB-4835-B9C5-D266F346298D",
@@ -714,7 +751,7 @@
     {
       "id": "room-8-1797881411156",
       "name": "кладвка",
-      "areaM2": 0.9,
+      "areaM2": 0.904,
       "walls": [
         "73C5FE5E-0BF9-47DB-BE79-6B9BF708AB05",
         "DA03B070-E20D-462F-BF38-EEEA9EF3085C",
@@ -730,7 +767,7 @@
     {
       "id": "room-2-1797881411156",
       "name": "Коридор",
-      "areaM2": 6.17,
+      "areaM2": 6.362,
       "walls": [
         "C8DD2CF5-FEF3-4067-B6A5-1E9AD56EEC95",
         "BB7AB236-4935-4450-B5DE-113ACF4CCEF6",
@@ -743,8 +780,8 @@
         "32634BC9-6F3E-4F1C-8271-5F556CBB3448"
       ],
       "center": {
-        "x": -48.88978981427723,
-        "y": 175.42604410658157
+        "x": -106.51403298143477,
+        "y": 212.28628325298507
       },
       "labelOffset": {
         "x": -16.58723643699971,
@@ -754,7 +791,7 @@
     {
       "id": "room-6-1797881411156",
       "name": "Гостиная",
-      "areaM2": 13.65,
+      "areaM2": 17.99,
       "walls": [
         "8F9920EC-721D-4371-A7AE-1C1A8F22FAA9",
         "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
@@ -763,15 +800,15 @@
         "91A50BA8-2BEF-44D9-839C-667ECBD8B060"
       ],
       "center": {
-        "x": -430,
-        "y": 90
+        "x": -509,
+        "y": 74
       },
       "labelOffset": null
     },
     {
       "id": "room-5-1797881411156",
       "name": "Спальня",
-      "areaM2": 10.63,
+      "areaM2": 10.435,
       "walls": [
         "C4F9BD0B-C5F7-491E-9C71-BF5A2D696AAE",
         "7F0F3A61-AE10-4727-806B-07EF7CDD4960",
@@ -781,15 +818,15 @@
         "D09F47F3-EF4B-498E-A7B9-3909954832D3"
       ],
       "center": {
-        "x": -180.08944636071863,
-        "y": -44.71914463728061
+        "x": -180.10488131975046,
+        "y": -48.25107088590397
       },
       "labelOffset": null
     },
     {
       "id": "room-1-1797881411156",
       "name": "Лоджия",
-      "areaM2": 2.82,
+      "areaM2": 3.867,
       "walls": [
         "8BA63B59-E8F3-4717-BD87-16BB9FC27F94",
         "1qbbyxqw",
@@ -797,8 +834,8 @@
         "E94CA06E-FFD2-46FB-8846-99A35079717D"
       ],
       "center": {
-        "x": -460,
-        "y": -202.07871695592092
+        "x": -509.00000000000006,
+        "y": -200.5787169559209
       },
       "labelOffset": null
     }
@@ -991,16 +1028,24 @@
       "id": "eedjkr2f",
       "catalogId": "sym_switch",
       "position": {
-        "x": -30,
+        "x": -33.165774319298876,
         "y": 286.5
       },
       "rotation": 180,
-      "elevationCm": 150,
+      "elevationCm": 169,
       "scale": {
         "x": 1,
         "y": 1,
         "z": 1
-      }
+      },
+      "ceilingClearanceMm": 660,
+      "mountingHeightMm": 1690,
+      "mountingHeightStatus": "verified",
+      "distanceToDoorMm": 180,
+      "distanceReference": "nearest door jamb to switch placement reference",
+      "doorId": "jsmm3p9p",
+      "measurementStatus": "verified",
+      "measuredOn": "2026-12-24"
     },
     {
       "id": "6wgumjy4",
@@ -1123,7 +1168,7 @@
         "previewRoomProjectionMm": 559,
         "previewSideSweepMm": 204,
         "manufacturerMaximumAngleDeg": null,
-        "note": "LG manual allows doors to be re-hung to the opposite side by a service technician. The factory hinge side of the user\u2019s exact unit is not confirmed; the current kitchen preview places both hinges on the bathroom/external-corner side and swings the doors outward into the room as the selected collision-test configuration."
+        "note": "LG manual allows doors to be re-hung to the opposite side by a service technician. The factory hinge side of the user’s exact unit is not confirmed; the current kitchen preview places both hinges on the bathroom/external-corner side and swings the doors outward into the room as the selected collision-test configuration."
       }
     }
   ],
@@ -1159,6 +1204,163 @@
         "Толщина горизонтальной панели 18 мм — визуальное допущение, не проверенный обмер.",
         "Габариты самого радиатора не замерены и отдельный размерный объект радиатора не создаётся."
       ]
-    }
+    },
+    "verifiedInteriorMeasurements": [
+      {
+        "id": "pantry-to-corridor-living-divider",
+        "label": "380 см",
+        "valueMm": 3800,
+        "status": "verified",
+        "measuredOn": "2026-12-24",
+        "start": {
+          "x": 70,
+          "y": 300
+        },
+        "end": {
+          "x": -310,
+          "y": 300
+        },
+        "offsetCm": {
+          "x": 0,
+          "y": 38
+        },
+        "reference": "От стены кладовки до стены между коридором и гостиной."
+      },
+      {
+        "id": "pantry-to-living-bearing-outer-face",
+        "label": "784 см",
+        "valueMm": 7840,
+        "status": "verified",
+        "measuredOn": "2026-12-24",
+        "start": {
+          "x": 70,
+          "y": 300
+        },
+        "end": {
+          "x": -714,
+          "y": 300
+        },
+        "offsetCm": {
+          "x": 0,
+          "y": 78
+        },
+        "reference": "До наружной грани боковой несущей стены гостиной; 6 см к сумме 380+398 — половина толщины несущей стены 12 см."
+      },
+      {
+        "id": "corridor-clear-width",
+        "label": "147–148 см",
+        "valueMm": 1475,
+        "minMm": 1470,
+        "maxMm": 1480,
+        "status": "verified",
+        "measuredOn": "2026-12-24",
+        "start": {
+          "x": -250,
+          "y": 300
+        },
+        "end": {
+          "x": -250,
+          "y": 152.5
+        },
+        "offsetCm": {
+          "x": 42,
+          "y": 0
+        },
+        "reference": "Между стеной спальни и внешней стеной; в модели 147.5 см."
+      },
+      {
+        "id": "corridor-kitchen-turn-to-living-divider",
+        "label": "260 см",
+        "valueMm": 2600,
+        "status": "verified",
+        "measuredOn": "2026-12-24",
+        "start": {
+          "x": -50,
+          "y": 152.5
+        },
+        "end": {
+          "x": -310,
+          "y": 152.5
+        },
+        "offsetCm": {
+          "x": 0,
+          "y": -38
+        },
+        "reference": "От поворота коридора к кухне до стены между коридором и гостиной."
+      },
+      {
+        "id": "living-divider-to-side-bearing-wall",
+        "label": "398 см",
+        "valueMm": 3980,
+        "status": "verified",
+        "measuredOn": "2026-12-24",
+        "start": {
+          "x": -310,
+          "y": 225
+        },
+        "end": {
+          "x": -708,
+          "y": 225
+        },
+        "offsetCm": {
+          "x": 0,
+          "y": 38
+        },
+        "reference": "В гостиной от стены со стороны коридора до боковой несущей стены."
+      },
+      {
+        "id": "living-corner-to-loggia-wall",
+        "label": "452 см",
+        "valueMm": 4520,
+        "status": "verified",
+        "measuredOn": "2026-12-24",
+        "start": {
+          "x": -500,
+          "y": 300
+        },
+        "end": {
+          "x": -500,
+          "y": -152
+        },
+        "offsetCm": {
+          "x": 42,
+          "y": 0
+        },
+        "reference": "От угла гостиной до стены лоджии."
+      },
+      {
+        "id": "entrance-door-to-switch",
+        "label": "18 см",
+        "valueMm": 180,
+        "status": "verified",
+        "measuredOn": "2026-12-24",
+        "start": {
+          "x": -15.165774319298876,
+          "y": 300
+        },
+        "end": {
+          "x": -33.165774319298876,
+          "y": 300
+        },
+        "offsetCm": {
+          "x": 0,
+          "y": -26
+        },
+        "reference": "От ближайшей к выключателю кромки входного дверного проёма до точки привязки конца выключателя."
+      }
+    ],
+    "verifiedElectricalMeasurements": [
+      {
+        "id": "entrance-switch-ceiling-clearance",
+        "symbolId": "eedjkr2f",
+        "doorId": "jsmm3p9p",
+        "label": "66 см от потолка",
+        "ceilingClearanceMm": 660,
+        "mountingHeightMm": 1690,
+        "status": "verified",
+        "measuredOn": "2026-12-24",
+        "reference": "От потолка до точки привязки выключателя у входной двери."
+      }
+    ]
   }
 }
