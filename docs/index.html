@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="./styles.css">
   <link rel="stylesheet" href="./viewer.css?v=20261224-kitchen-door-preview-1">
   <script defer src="./viewer-ui.js?v=20261224-mobile-kitchen-2"></script>
-  <script type="module" src="./model-viewer.js?v=20261224-kitchen-door-preview-1"></script>
+  <script type="module" src="./model-viewer.js?v=20261224-window-niche-1"></script>
 </head>
 <body class="viewer-page">
   <main class="viewer-app" id="top">
@@ -130,8 +130,10 @@
       <div class="kitchen-editor-toggles">
         <label><input type="checkbox" data-kitchen-layer="kitchen_fridge" checked> Холодильник</label>
         <label><input type="checkbox" data-kitchen-layer="kitchen_gas" checked> Точка газа</label>
+        <label><input type="checkbox" data-kitchen-layer="kitchen_window_sill" checked> Подоконник</label>
+        <label><input type="checkbox" data-kitchen-layer="kitchen_radiator_niche" checked> Ниша радиатора</label>
       </div>
-      <p class="kitchen-editor-warning">Механизмы кухни показаны как схема: петли условно стоят со стороны начала каждого фасада, створки открываются в комнату. Реальные петли и ширины фасадов подтвердить по выбранным артикулам. LG: зазор от стен не менее 50 мм; угол 110° в просмотре условный, инструкция требует более 90° для доступа к полкам и ящикам.</p>
+      <p class="kitchen-editor-warning">Механизмы кухни показаны как схема: петли условно стоят со стороны начала каждого фасада, створки открываются в комнату. Реальные петли и ширины фасадов подтвердить по выбранным артикулам. LG: зазор от стен не менее 50 мм; угол 110° в просмотре условный, инструкция требует более 90° для доступа к полкам и ящикам. Подоконник и ниша построены по замерам от 24.12.2026. Высота подоконника пока взята из OpenPlan3D (90 см); габариты радиатора не замерены, поэтому сам радиатор не показан.</p>
       <button class="kitchen-editor-exit" id="exitKitchenEditor" type="button">← Вся квартира</button>
     </section>
 
