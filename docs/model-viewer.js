@@ -1249,7 +1249,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     let selectedWallSelection=null;
     function clearWallSelection(){
       selectedWallSelection=null;
-      wallSelectionHighlightGroup.clear();
+      for(const child of [...wallSelectionHighlightGroup.children]){
+        child.geometry?.dispose?.();
+        wallSelectionHighlightGroup.remove(child);
+      }
       if(selectedRoomSummary){selectedRoomSummary.hidden=true;selectedRoomSummary.textContent="";}
     }
     function clearAreaSelection(){
@@ -1389,17 +1392,17 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const samplePoint={x:hitX+normalX*sideSign*sampleOffset,y:hitY+normalY*sideSign*sampleOffset};
       const sideRoomIds=roomIdsAtPoint(samplePoint.x,samplePoint.y)
         .filter(id=>(wallRoomMap.get(wallId)||[]).includes(id));
-      if(sideRoomIds.length!==1)return;
-      const roomId=sideRoomIds[0];
-      const room=roomById.get(roomId);
+      if(sideRoomIds.length>1)return;
+      const roomId=sideRoomIds[0]||null;
+      const room=roomId?roomById.get(roomId):null;
       const wallIds=[...included].sort();
-      const selectionKey=wallIds.join("|")+"::"+roomId;
+      const selectionKey=wallIds.join("|")+"::"+(roomId||"outside");
       if(selectedWallSelection?.key===selectionKey)return;
       selectedWallSelection={key:selectionKey,wallIds,roomId,netAreaM2,totalLengthCm};
-      selectedRoomIds=[roomId];
+      selectedRoomIds=roomId?[roomId]:[];
       for(const [id,material] of roomFloorMaterials)material.opacity=id===roomId?0.22:0.001;
       if(areaRows){
-        areaRows.querySelectorAll("tr[data-room-id]").forEach(row=>row.classList.toggle("is-selected",row.dataset.roomId===roomId));
+        areaRows.querySelectorAll("tr[data-room-id]").forEach(row=>row.classList.toggle("is-selected",Boolean(roomId)&&row.dataset.roomId===roomId));
       }
       wallSelectionHighlightGroup.clear();
       const highlightMaterial=new THREE.MeshStandardMaterial({
@@ -1417,15 +1420,17 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         edges.renderOrder=5;wallSelectionHighlightGroup.add(edges);
       }
       const roomMetric=roomMetrics.get(roomId);
-      areaSelectionTitle.textContent="Стена · "+(room?.name||"Комната");
-      areaSelectionValue.textContent=formatArea(netAreaM2)+" м² · чистая площадь выбранной стены";
+      areaSelectionTitle.textContent=room
+        ?"Стена · "+room.name
+        :"Стена · внешняя сторона / вне помещения";
+      areaSelectionValue.textContent=formatArea(netAreaM2)+" м² · чистая площадь выбранной стороны";
       if(areaSelectionDetail){
         areaSelectionDetail.textContent="Длина всей стены: "+formatCentimetres(totalLengthCm)+
           " см · высота: "+formatCentimetres(wallHeightM*100)+" см.";
       }
-      if(selectedRoomSummary){
+      if(selectedRoomSummary&&room){
         selectedRoomSummary.hidden=false;
-        selectedRoomSummary.textContent=(room?.name||"Комната")+" · все стены: "+
+        selectedRoomSummary.textContent=room.name+" · все стены: "+
           formatArea(roomMetric?.wallM2||0)+" м² (чистая площадь)";
       }
       openAreaPanel();
