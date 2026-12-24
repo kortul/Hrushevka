@@ -661,7 +661,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       furnitureGroup.add(group);
     }
 
-    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-6");
+    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-7");
     const kitchenOptionLayers=createKitchenOptionLayers(THREE,data);
     asBuiltGroup.add(kitchenOptionLayers.root);
 
@@ -858,10 +858,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           child.visible=!enabled||ids.some(id=>kitchenBathroomRoomIds.has(id));
         }
       }
-      floorGroup.visible=!enabled;
+      floorGroup.visible=enabled?false:(document.querySelector('[data-model-layer="floor"]')?.checked??true);
       kitchenFocusFloorGroup.visible=enabled;
+      roomGroup.visible=enabled?true:(document.querySelector('[data-model-layer="rooms"]')?.checked??false);
       if(enabled){
-        roomGroup.visible=true;
         dimensionsVisible=false;
         if(dimensionToggle){
           dimensionToggle.classList.remove("is-active");
