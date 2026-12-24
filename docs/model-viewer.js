@@ -768,7 +768,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
     },{passive:false});
 
-    function focusKitchen(){
+    function focusKitchen(closeDrawer=false){
       // If no cabinet is selected, make the default set visible first.
       let selectedKitchen=[...kitchenOptionIds].find(id=>groups[id]?.visible);
       if(!selectedKitchen){
@@ -813,8 +813,13 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       controls.target.copy(focusCenter);
       controls.update();
 
+      // The toolbar action clears the phone drawer so the focused model is not covered.
+      if(closeDrawer){
+        const drawer=document.getElementById("layersDrawer");
+        if(drawer)drawer.open=false;
+      }
     }
-    document.getElementById("modelKitchenFocus")?.addEventListener("click",focusKitchen);
+    document.getElementById("modelKitchenFocus")?.addEventListener("click",()=>focusKitchen(true));
     document.getElementById("modelReset")?.addEventListener("click",()=>setViewMode("3d",true));
     document.getElementById("model3D")?.addEventListener("click",()=>setViewMode("3d",true));
     document.getElementById("modelTop")?.addEventListener("click",()=>setViewMode("2d",true));
