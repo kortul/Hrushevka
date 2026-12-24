@@ -212,7 +212,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           wallBox(windowGroup,frameX,frameZ,o.y1-frame/2,ow,frame,52,angle,frameMaterial);
         }
       }
-      for(const mesh of doorGroup.children.slice(doorChildStart)){      for(const mesh of doorGroup.children.slice(doorChildStart)){
+      for(const mesh of doorGroup.children.slice(doorChildStart)){
         mesh.userData.wallId=wall.id;mesh.userData.roomIds=wallRoomIds;
       }
       for(const mesh of windowGroup.children.slice(windowChildStart)){
