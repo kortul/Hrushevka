@@ -1,4 +1,5 @@
 import { OrbitControls } from "./vendor/OrbitControls.js";
+import { createKitchenOptionLayers, deriveKitchenWindowFeature } from "./kitchen-options.js?v=20261224-kitchen-window-niche-1";
 
 // Three.js is bundled locally to avoid third-party CDN/network failures.
 
@@ -20,6 +21,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const response=await fetch("./model-data.json",{cache:"no-cache"});
     if(!response.ok)throw new Error("model-data.json: "+response.status);
     const data=await response.json();
+    const kitchenWindowFeature=deriveKitchenWindowFeature(data);
     const kitchenRoomData=(data.rooms||[]).find(room=>room.name==="Кухня");
     const bathroomRoomData=(data.rooms||[]).find(room=>room.name==="Ванна");
     const kitchenBathroomRoomIds=new Set([kitchenRoomData?.id,bathroomRoomData?.id].filter(Boolean));
@@ -158,7 +160,20 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
       for(const w of data.windows.filter(x=>x.wallId===wall.id)){
         const c=w.position*len,ww=w.widthCm*10,sill=w.sillHeightCm*10;
-        openings.push({u0:Math.max(0,c-ww/2),u1:Math.min(len,c+ww/2),y0:sill,y1:Math.min(height,sill+w.heightCm*10),kind:"window"});
+        openings.push({u0:Math.max(0,c-ww/2),u1:Math.min(len,c+ww/2),y0:sill,y1:Math.min(height,sill+w.heightCm*10),kind:"window",windowId:w.id});
+      }
+      if(kitchenWindowFeature){
+        const parallel=Math.abs(ux*kitchenWindowFeature.tangent.x+uz*kitchenWindowFeature.tangent.z)>0.999;
+        const lineDistance=Math.abs((x1-kitchenWindowFeature.linePoint.x)*kitchenWindowFeature.interiorNormal.x+
+          (z1-kitchenWindowFeature.linePoint.z)*kitchenWindowFeature.interiorNormal.z);
+        if(parallel&&lineDistance<15){
+          const a=(kitchenWindowFeature.nicheStart.x-x1)*ux+(kitchenWindowFeature.nicheStart.z-z1)*uz;
+          const b=(kitchenWindowFeature.nicheEnd.x-x1)*ux+(kitchenWindowFeature.nicheEnd.z-z1)*uz;
+          const u0=Math.max(0,Math.min(a,b)),u1=Math.min(len,Math.max(a,b));
+          if(u1-u0>1&&kitchenWindowFeature.nicheTopY>0){
+            openings.push({u0,u1,y0:0,y1:Math.min(height,kitchenWindowFeature.nicheTopY),kind:"radiator-niche"});
+          }
+        }
       }
       const uCuts=[0,len],yCuts=[0,height];
       openings.forEach(o=>{uCuts.push(o.u0,o.u1);yCuts.push(o.y0,o.y1);});
@@ -181,17 +196,21 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         mesh.userData.roomIds=wallRoomIds;
       }
       for(const o of openings){
+        if(o.kind==="radiator-niche")continue;
         const mid=(o.u0+o.u1)/2,px=x1+ux*mid,pz=z1+uz*mid,ow=o.u1-o.u0;
         if(o.kind==="door"){
           const leafW=Math.max(ow-55,90),leafH=Math.max(o.y1-35,100);
           wallBox(doorGroup,px,pz,leafH/2,leafW,leafH,28,angle,doorMaterial);
         }else{
+          const moveX=o.windowId===kitchenWindowFeature?.windowId?kitchenWindowFeature.windowOffset.x:0;
+          const moveZ=o.windowId===kitchenWindowFeature?.windowId?kitchenWindowFeature.windowOffset.z:0;
+          const frameX=px+moveX,frameZ=pz+moveZ;
           const wh=o.y1-o.y0,frame=34;
-          wallBox(windowGroup,px,pz,(o.y0+o.y1)/2,Math.max(ow-46,40),Math.max(wh-46,40),18,angle,glassMaterial);
-          wallBox(windowGroup,x1+ux*(o.u0+frame/2),z1+uz*(o.u0+frame/2),(o.y0+o.y1)/2,frame,wh,52,angle,frameMaterial);
-          wallBox(windowGroup,x1+ux*(o.u1-frame/2),z1+uz*(o.u1-frame/2),(o.y0+o.y1)/2,frame,wh,52,angle,frameMaterial);
-          wallBox(windowGroup,px,pz,o.y0+frame/2,ow,frame,52,angle,frameMaterial);
-          wallBox(windowGroup,px,pz,o.y1-frame/2,ow,frame,52,angle,frameMaterial);
+          wallBox(windowGroup,frameX,frameZ,(o.y0+o.y1)/2,Math.max(ow-46,40),Math.max(wh-46,40),18,angle,glassMaterial);
+          wallBox(windowGroup,x1+ux*(o.u0+frame/2)+moveX,z1+uz*(o.u0+frame/2)+moveZ,(o.y0+o.y1)/2,frame,wh,52,angle,frameMaterial);
+          wallBox(windowGroup,x1+ux*(o.u1-frame/2)+moveX,z1+uz*(o.u1-frame/2)+moveZ,(o.y0+o.y1)/2,frame,wh,52,angle,frameMaterial);
+          wallBox(windowGroup,frameX,frameZ,o.y0+frame/2,ow,frame,52,angle,frameMaterial);
+          wallBox(windowGroup,frameX,frameZ,o.y1-frame/2,ow,frame,52,angle,frameMaterial);
         }
       }
       for(const mesh of doorGroup.children.slice(doorChildStart)){
@@ -663,7 +682,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       furnitureGroup.add(group);
     }
 
-    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-doors-1");
     const kitchenOptionLayers=createKitchenOptionLayers(THREE,data);
     asBuiltGroup.add(kitchenOptionLayers.root);
 
@@ -799,6 +817,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     groups.kitchen_marta.visible=true;
     groups.kitchen_fridge.visible=true;
     groups.kitchen_gas.visible=true;
+    groups.kitchen_window_sill.visible=true;
+    groups.kitchen_radiator_niche.visible=true;
 
     document.querySelectorAll("[data-model-layer]").forEach(input=>{
       const group=groups[input.dataset.modelLayer];
