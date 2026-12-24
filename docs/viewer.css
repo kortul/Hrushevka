@@ -349,3 +349,98 @@ body[data-kitchen-mode="true"] .viewer-model-buttons #modelDimensionsToggle,
 body[data-kitchen-mode="true"] .viewer-model-buttons #modelAreaToggle{display:none!important}
 
 body[data-view-mode^="design"] #kitchenModeTab{display:none!important}
+
+
+/* Mobile area picking is deliberately activated from the layer drawer, not tiny toolbar hit targets. */
+.viewer-area-mobile-open{
+  display:none;align-items:center;justify-content:space-between;width:100%;min-height:44px;
+  margin-top:10px;padding:0 12px;border:1px solid #536c59;border-radius:8px;
+  background:#1b2921;color:#dce8de;font:650 10px var(--sans);cursor:pointer
+}
+.viewer-area-mobile-open.is-active{border-color:#8ab697;background:#2a4332}
+@media(max-width:700px){
+  .viewer-model-buttons #modelAreaToggle{display:none!important}
+  .viewer-area-mobile-open{display:flex}
+  .viewer-area-panel{left:8px;right:8px;bottom:76px;width:auto;max-height:48dvh}
+  .viewer-area-panel .model-area-selection{margin-top:9px}
+  .viewer-area-panel .model-area-table-wrap{overflow-x:auto}
+}
+
+/* Dedicated kitchen mode: reserve a real canvas viewport above a bottom-sheet controller. */
+@media(max-width:700px){
+  body[data-kitchen-mode="true"] .viewer-topbar{
+    height:52px;padding:0 12px;border-bottom-color:#ffffff20;
+  }
+  body[data-kitchen-mode="true"] .viewer-top-meta,
+  body[data-kitchen-mode="true"] .viewer-variant-switch,
+  body[data-kitchen-mode="true"] .viewer-actions,
+  body[data-kitchen-mode="true"] .viewer-tools,
+  body[data-kitchen-mode="true"] .viewer-dock,
+  body[data-kitchen-mode="true"] .viewer-hint,
+  body[data-kitchen-mode="true"] .viewer-compass,
+  body[data-kitchen-mode="true"] .viewer-model-summary{
+    display:none!important;
+  }
+  body[data-kitchen-mode="true"] .viewer-viewport{
+    top:52px;left:0;right:0;bottom:var(--kitchen-mobile-panel-height,290px);
+    width:100%;height:auto!important;min-height:0;
+  }
+  body[data-kitchen-mode="true"] .kitchen-editor-panel{
+    --kitchen-mobile-panel-height:clamp(258px,36dvh,314px);
+    position:fixed;z-index:30;top:auto;left:0;right:0;bottom:0;
+    width:auto;height:var(--kitchen-mobile-panel-height);max-height:none;
+    overflow-y:auto;overscroll-behavior:contain;
+    padding:11px 12px calc(10px + env(safe-area-inset-bottom));
+    border:1px solid #ffffff25;border-bottom:0;border-radius:17px 17px 0 0;
+    box-shadow:0 -10px 38px #00000045;
+    background:rgba(17,26,20,.98);
+    touch-action:pan-y;
+  }
+  body[data-kitchen-mode="true"] .kitchen-editor-heading{gap:7px}
+  body[data-kitchen-mode="true"] .kitchen-editor-heading strong{font-size:17px}
+  body[data-kitchen-mode="true"] .kitchen-editor-room-tag{padding:5px 8px;font-size:8px}
+  body[data-kitchen-mode="true"] .kitchen-editor-intro,
+  body[data-kitchen-mode="true"] .kitchen-editor-warning{display:none!important}
+  body[data-kitchen-mode="true"] .kitchen-option-list{
+    display:flex;gap:8px;margin:10px -2px 0;padding:2px 2px 7px;
+    overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;
+  }
+  body[data-kitchen-mode="true"] .kitchen-option-list::-webkit-scrollbar{display:none}
+  body[data-kitchen-mode="true"] .kitchen-option-button{
+    flex:0 0 146px;width:146px;min-width:146px;min-height:66px;
+    padding:9px 10px;border-radius:10px;scroll-snap-align:start;
+    gap:6px;touch-action:manipulation;
+  }
+  body[data-kitchen-mode="true"] .kitchen-option-button b{font-size:12px}
+  body[data-kitchen-mode="true"] .kitchen-option-button small{font-size:9px}
+  body[data-kitchen-mode="true"] .kitchen-option-button>strong{font-size:10px}
+  body[data-kitchen-mode="true"] .kitchen-option-wide{grid-column:auto}
+  body[data-kitchen-mode="true"] .kitchen-fit-summary{
+    margin:3px 0 0;padding:8px 10px;min-height:36px;border-radius:8px;
+    font-size:9px;line-height:1.4;
+  }
+  body[data-kitchen-mode="true"] .kitchen-editor-toggles{
+    display:flex;gap:8px;margin-top:8px;
+  }
+  body[data-kitchen-mode="true"] .kitchen-editor-toggles label{
+    flex:1;justify-content:center;min-height:38px;padding:0 8px;
+    border-radius:8px;font-size:10px;touch-action:manipulation;
+  }
+  body[data-kitchen-mode="true"] .kitchen-editor-toggles input{width:16px;height:16px}
+  body[data-kitchen-mode="true"] .kitchen-editor-exit{
+    min-height:40px;margin-top:8px;border-radius:8px;font-size:11px;
+    touch-action:manipulation;
+  }
+}
+@media(max-width:380px){
+  body[data-kitchen-mode="true"] .kitchen-editor-panel{
+    --kitchen-mobile-panel-height:clamp(250px,38dvh,306px);
+    padding-left:9px;padding-right:9px;
+  }
+  body[data-kitchen-mode="true"] .kitchen-option-button{flex-basis:138px;min-width:138px;width:138px}
+}
+
+/* In kitchen mode, the mobile canvas is sized to the visible area, so taps never hit measurement pickers. */
+body[data-kitchen-mode="true"] #modelAreaPanel{display:none!important}
