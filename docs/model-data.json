@@ -1114,7 +1114,17 @@
       "status": "manufacturer_specific",
       "source": "https://www.lg.com/ru/refrigerators/lg-GA-B379SEQL",
       "checkedAt": "2026-12-24",
-      "sourceManual": "https://gscs-b2c.lge.com/open/downloadFile?fileId=IzgrelltOy7puynl1MQYoQ"
+      "sourceManual": "https://gscs-b2c.lge.com/open/downloadFile?fileId=IzgrelltOy7puynl1MQYoQ",
+      "doorOpening": {
+        "reversibleByService": true,
+        "serviceRequired": true,
+        "previewHingeSide": "gas/cabinet side (illustrative)",
+        "previewAngleDeg": 110,
+        "previewRoomProjectionMm": 559,
+        "previewSideSweepMm": 204,
+        "manufacturerMaximumAngleDeg": null,
+        "note": "LG manual allows doors to be re-hung to the opposite side by a service technician. The exact factory hinge side and maximum opening angle are not encoded as verified facts; the model uses the gas/cabinet-side hinge as a collision-test scenario."
+      }
     }
   ]
 }
