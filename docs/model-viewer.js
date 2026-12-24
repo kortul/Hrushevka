@@ -1125,7 +1125,27 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     canvas.addEventListener("pointercancel",()=>{areaPointerDown=null;});
 
     if("ResizeObserver" in window)new ResizeObserver(resize).observe(viewport);
-    else window.addEventListener("resize",resize);
+
+    // Mobile browsers can report stale layout sizes for a frame after rotation.
+    // Refit the kitchen only when orientation changes; ordinary viewport resizes
+    // (browser chrome / safe-area changes) must not interrupt a user's zoom.
+    let lastViewportOrientation=window.innerWidth>=window.innerHeight?"landscape":"portrait";
+    let orientationSyncFrame=0;
+    function syncViewportAfterOrientation(forceRefit=false){
+      const nextOrientation=window.innerWidth>=window.innerHeight?"landscape":"portrait";
+      const changed=nextOrientation!==lastViewportOrientation;
+      lastViewportOrientation=nextOrientation;
+      if(!changed&&!forceRefit){resize();return;}
+      if(orientationSyncFrame)cancelAnimationFrame(orientationSyncFrame);
+      orientationSyncFrame=requestAnimationFrame(()=>requestAnimationFrame(()=>{
+        orientationSyncFrame=0;
+        resize();
+        if(kitchenModeActive)focusKitchen();
+      }));
+    }
+    window.addEventListener("resize",()=>syncViewportAfterOrientation(false),{passive:true});
+    window.addEventListener("orientationchange",()=>syncViewportAfterOrientation(true),{passive:true});
+    window.visualViewport?.addEventListener("resize",()=>requestAnimationFrame(resize),{passive:true});
     if(isKitchenMode)setKitchenMode(true);
     function animate(){
       requestAnimationFrame(animate);
