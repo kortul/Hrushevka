@@ -473,7 +473,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       return {x:nx,z:nz};
     }
     function buildDimensionLayer(group,y,is3D){
-      const wallColor=0xd4e7d8,doorColor=0xf0b875,windowColor=0x75c9e8,overallColor=0xffffff;
+      const verifiedDimensionColor=0x39c879;
+      const pendingDimensionColor=0xf0a34a;
+      const wallColor=pendingDimensionColor,doorColor=pendingDimensionColor;
+      const windowColor=pendingDimensionColor,overallColor=pendingDimensionColor;
       for(const measurement of data.features?.verifiedInteriorMeasurements||[]){
         if(measurement.status!=="verified"||!measurement.start||!measurement.end)continue;
         const a={x:measurement.start.x*10,z:measurement.start.y*10};
@@ -483,7 +486,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           {x:a.x+offset.x,z:a.z+offset.z},
           {x:b.x+offset.x,z:b.z+offset.z},
           a,b,y,String(measurement.label||formatCentimetres(Number(measurement.valueMm)/10)+" см"),
-          0x9fc8f2,1050);
+          verifiedDimensionColor,1050);
       }
       for(const measurement of data.features?.verifiedElectricalMeasurements||[]){
         if(!is3D||measurement.status!=="verified"||!measurement.symbolId)continue;
@@ -495,13 +498,13 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const dimensionX=x+150;
         const a=new THREE.Vector3(x,mountY,z),b=new THREE.Vector3(x,ceilingY,z);
         const da=new THREE.Vector3(dimensionX,mountY,z),db=new THREE.Vector3(dimensionX,ceilingY,z);
-        addDimensionLine(group,a,da,0xf0b875);
-        addDimensionLine(group,b,db,0xf0b875);
-        addDimensionLine(group,da,db,0xf0b875);
+        addDimensionLine(group,a,da,verifiedDimensionColor);
+        addDimensionLine(group,b,db,verifiedDimensionColor);
+        addDimensionLine(group,da,db,verifiedDimensionColor);
         for(const point of [da,db]){
-          addDimensionLine(group,new THREE.Vector3(point.x-48,point.y,point.z),new THREE.Vector3(point.x+48,point.y,point.z),0xf0b875);
+          addDimensionLine(group,new THREE.Vector3(point.x-48,point.y,point.z),new THREE.Vector3(point.x+48,point.y,point.z),verifiedDimensionColor);
         }
-        const label=makeDimensionLabel(String(measurement.label||"66 см от потолка"),0xf0b875,760);
+        const label=makeDimensionLabel(String(measurement.label||"66 см от потолка"),verifiedDimensionColor,760);
         if(label){label.position.set(dimensionX+250,(mountY+ceilingY)/2,z);group.add(label);}
       }
       (data.walls||[]).forEach((wall,index)=>{
