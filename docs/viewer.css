@@ -305,6 +305,26 @@ body[data-view-mode^="design"] .viewer-model-buttons #modelDimensionsToggle,body
 .kitchen-editor-toggles input{margin:0;accent-color:#8fbea0}
 .kitchen-editor-warning{margin:10px 0;color:#9da99f;font-size:8px;line-height:1.5}
 .kitchen-editor-exit{width:100%;min-height:35px;border:1px solid #526b59;border-radius:7px;background:#26372b;color:#dce8de;font:650 10px var(--sans);cursor:pointer}
+.kitchen-door-controls{display:grid;gap:5px;margin-top:9px}
+.kitchen-door-toggle{
+  display:flex;align-items:center;justify-content:center;width:100%;min-height:39px;
+  padding:0 12px;border:1px solid #8ab697;border-radius:8px;background:#304b38;color:#f0f7f1;
+  font:700 10px var(--sans);cursor:pointer;touch-action:manipulation
+}
+.kitchen-door-toggle[aria-pressed="true"]{border-color:#e4b978;background:#4a3926;color:#fff4df}
+.kitchen-door-summary,.kitchen-door-collision{
+  margin:0;padding:7px 8px;border:1px solid #405346;border-radius:7px;
+  background:#1a2820;color:#b9c9bd;font-size:8px;line-height:1.45
+}
+.kitchen-door-collision[data-status="clear"]{border-color:#668d70;color:#bfe0c5}
+.kitchen-door-collision[data-status="warning"]{border-color:#b96b5e;color:#ffc1b7}
+:root[data-theme="light"] .kitchen-door-toggle{border-color:#729879;background:#dcebdd;color:#2e5739}
+:root[data-theme="light"] .kitchen-door-toggle[aria-pressed="true"]{border-color:#b8894b;background:#f4e7d2;color:#68461d}
+:root[data-theme="light"] .kitchen-door-summary,
+:root[data-theme="light"] .kitchen-door-collision{border-color:#d0ddcf;background:#eaf1e8;color:#405545}
+:root[data-theme="light"] .kitchen-door-collision[data-status="clear"]{border-color:#84a88a;color:#35633d}
+:root[data-theme="light"] .kitchen-door-collision[data-status="warning"]{border-color:#c88478;color:#8e382c}
+
 body[data-kitchen-mode="true"] .viewer-tools,
 body[data-kitchen-mode="true"] .viewer-project-card,
 body[data-kitchen-mode="true"] .viewer-model-summary{display:none!important}
@@ -368,7 +388,7 @@ body[data-view-mode^="design"] #kitchenModeTab{display:none!important}
 
 /* Dedicated kitchen mode: reserve a real canvas viewport above a bottom-sheet controller. */
 @media(max-width:700px){
-  body[data-kitchen-mode="true"]{--kitchen-mobile-panel-height:clamp(258px,36dvh,314px)}
+  body[data-kitchen-mode="true"]{--kitchen-mobile-panel-height:clamp(300px,44dvh,360px)}
   body[data-kitchen-mode="true"] .viewer-topbar{
     height:52px;padding:0 12px;border-bottom-color:#ffffff20;
   }
@@ -435,7 +455,7 @@ body[data-view-mode^="design"] #kitchenModeTab{display:none!important}
   }
 }
 @media(max-width:380px){
-  body[data-kitchen-mode="true"]{--kitchen-mobile-panel-height:clamp(250px,38dvh,306px)}
+  body[data-kitchen-mode="true"]{--kitchen-mobile-panel-height:clamp(288px,44dvh,344px)}
   body[data-kitchen-mode="true"] .kitchen-editor-panel{
     padding-left:9px;padding-right:9px;
   }
