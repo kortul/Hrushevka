@@ -339,7 +339,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const fridgeFrontX=fridgeDepthMm/2+11;
   const freezerDoorHeight=610,doorGap=18;
   const upperDoorHeight=fridgeHeightMm-freezerDoorHeight-doorGap;
-  // The official product gallery shows the factory hinge side. The family allows professional reversal.
+  // Preview hinge side is a test assumption on the kitchen/gas side; LG allows service-led reversal.
   addSwingDoor(fridge,{
     name:"LG · верхняя дверца",pivotX:fridgeFrontX,pivotY:freezerDoorHeight+doorGap,
     hingeZ:fridgeWidthMm/2,width:fridgeWidthMm,height:upperDoorHeight,
@@ -349,7 +349,8 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   addSwingDoor(fridge,{
     name:"LG · дверца морозилки",pivotX:fridgeFrontX,pivotY:0,
     hingeZ:fridgeWidthMm/2,width:fridgeWidthMm,height:freezerDoorHeight,
-    leafDirection:-1,openAngleDeg:-110,panelOffsetX:-9,material:fridgeFront,isFridge:true
+    leafDirection:-1,openAngleDeg:-110,hingeSideLabel:"условно со стороны гарнитура / газа",
+    panelOffsetX:-9,material:fridgeFront,isFridge:true
   });
   fridge.position.set(
     wallX-fridgeRearClearanceMm-fridgeDepthMm/2,
