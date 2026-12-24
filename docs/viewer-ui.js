@@ -2,7 +2,8 @@
   const root = document.documentElement;
   const themeToggle = document.getElementById("themeToggle");
   const layersDrawer = document.getElementById("layersDrawer");
-  const mode = new URLSearchParams(window.location.search).get("mode") === "design" ? "design" : "asbuilt";
+  const requestedMode = new URLSearchParams(window.location.search).get("mode");
+  const mode = requestedMode === "design" ? "design" : requestedMode === "kitchen" ? "kitchen" : "asbuilt";
   document.body.dataset.viewMode = mode;
   document.querySelectorAll("[data-plan-mode]").forEach(link => {
     const active = link.dataset.planMode === mode;
@@ -37,11 +38,16 @@
 
   function adaptLayerDrawer() {
     if (!layersDrawer) return;
-    if (window.matchMedia("(max-width: 700px)").matches) layersDrawer.open = false;
+    if (mode === "kitchen" || window.matchMedia("(max-width: 700px)").matches) layersDrawer.open = false;
     else layersDrawer.open = true;
   }
   adaptLayerDrawer();
   window.addEventListener("resize", adaptLayerDrawer);
+  if (mode === "kitchen") {
+    const kitchenTab = document.getElementById("kitchenModeTab");
+    kitchenTab?.classList.add("is-active");
+    kitchenTab?.setAttribute("aria-pressed", "true");
+  }
   if (mode === "design") {
     if (layersDrawer) layersDrawer.hidden = true;
     const projectCard = document.querySelector(".viewer-project-card");
