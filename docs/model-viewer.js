@@ -868,7 +868,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       if(kitchenDoorSummary){
         kitchenDoorSummary.textContent=
           "Гарнитур: "+stats.count+" створок · вынос до "+Math.round(stats.maxProjectionMm)+" мм. "+
-          "LG: 2 дверцы · "+fridgeStats.roomProjectionMm+" мм в комнату при 110° (угол для просмотра, не паспортный максимум).";
+          "LG: 2 дверцы · "+fridgeStats.roomProjectionMm+" мм в комнату, боковой сдвиг "+fridgeStats.sideSweepMm+" мм при 110° (угол для просмотра, не паспортный максимум).";
       }
       if(kitchenDoorsToggle){
         kitchenDoorsToggle.textContent=kitchenDoorsOpen?"Закрыть все двери":"Открыть все двери";
@@ -882,7 +882,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     function inspectKitchenDoorCollisions(){
       scene.updateMatrixWorld(true);
       const active=kitchenOptionLayers.doorControllers.filter(item=>
-        item.isFridge||item.optionId===selectedKitchenId
+        item.isFridge?groups.kitchen_fridge.visible:item.optionId===selectedKitchenId
       );
       const collisions=[];
       const hitItems=new Set();
@@ -898,10 +898,19 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           }
         }
       }
+      const selectedKitchenGroup=groups[selectedKitchenId];
+      const fridgeGroup=groups.kitchen_fridge;
+      const activePivots=new Set(active.map(item=>item.pivot));
+      const staticKitchenMeshes=(selectedKitchenGroup?.children||[])
+        .filter(object=>object.isMesh&&object.visible&&!activePivots.has(object));
+      const staticFridgeMeshes=(fridgeGroup?.children||[])
+        .filter(object=>object.isMesh&&object.visible&&!activePivots.has(object));
       const obstacles=[
         ...wallGroup.children.map(object=>({object,label:"стена"})),
         ...doorGroup.children.map(object=>({object,label:"дверь квартиры"})),
-        ...furnitureGroup.children.map(object=>({object,label:"мебель"}))
+        ...furnitureGroup.children.map(object=>({object,label:"мебель"})),
+        ...staticKitchenMeshes.map(object=>({object,label:"корпус/столешница гарнитура"})),
+        ...staticFridgeMeshes.map(object=>({object,label:"корпус холодильника"}))
       ];
       for(const item of active){
         const doorBounds=bounds.get(item);
