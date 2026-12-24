@@ -822,6 +822,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         }
       }
       refreshKitchenFitSummary();
+      lastDoorCollisionText="";
       refreshKitchenDoorSummary();
       if(kitchenDoorsOpen)kitchenOptionLayers.setDoorsOpen(true);
       if(refocus&&kitchenModeActive)focusKitchen();
@@ -1262,7 +1263,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const deltaSeconds=Math.min(0.05,Math.max(0,(frameTime-previousFrameTime)/1000));
       previousFrameTime=frameTime;
       const doorsSettled=kitchenOptionLayers.updateDoors(deltaSeconds);
-      if(kitchenDoorsOpen&&doorsSettled)inspectKitchenDoorCollisions();
+      if(kitchenDoorsOpen&&doorsSettled&&!lastDoorCollisionText)inspectKitchenDoorCollisions();
       if(activeView==="3d"&&targetDist!==null){
         const direction=new THREE.Vector3().subVectors(camera3D.position,controls.target);
         const currentDistance=direction.length();
