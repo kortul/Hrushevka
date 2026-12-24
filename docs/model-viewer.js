@@ -845,8 +845,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         "Стена "+Math.round(kitchenLayout.wallLength)+" мм − холодильник "+
         kitchenLayout.fridgeAlongWall+" мм = "+Math.round(kitchenLayout.availableKitchenRun)+
         " мм под кухню. "+lines.join(" · ")+
-        ". Газовая отметка по обмеру — примерно "+Math.round(fits.kitchen_marta.gasInset)+
-        " мм от газового торца Марты; фактическую трубу и подключение проверить на месте.";
+        ". Газовая отметка по обмеру попадает в габарит Марты: около "+
+        Math.round(fits.kitchen_marta.gasInset)+" мм от торца по длине и "+
+        Math.round(kitchenLayout.wallX-kitchenLayout.gasX)+
+        " мм от линии стены по глубине. Это условная точка плана, а не трасса трубы; кран и доступ проверить на месте.";
     }
 
     function setKitchenRoomVisibility(enabled){
