@@ -575,6 +575,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     }
 
     for(const item of data.furniture){
+      // The kitchen sink is rebuilt as an inset on each selected worktop below.
+      if(item.id==="2D7D8D55-549F-4D87-A4E1-54365200FE77")continue;
       const w=item.widthCm*10,d=item.depthCm*10,h=item.heightCm*10;
       const group=new THREE.Group(),mat=furnitureMaterials[item.catalogId]||furnitureMaterials.sink_b;
       const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);body.position.y=h/2;group.add(body);
@@ -612,8 +614,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       group.rotation.y=-item.rotation*Math.PI/180;furnitureGroup.add(group);
     }
 
-    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-2");
-    const kitchenOptionLayers=createKitchenOptionLayers(THREE);
+    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-3");
+    const kitchenOptionLayers=createKitchenOptionLayers(THREE,data);
     asBuiltGroup.add(kitchenOptionLayers.root);
 
     let designScene=null;
@@ -767,26 +769,51 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     },{passive:false});
 
     function focusKitchen(){
-      // The kitchen action must always reveal a real option, even when every option was unchecked.
-      const selectedKitchen=[...kitchenOptionIds].find(id=>groups[id]?.visible);
+      // If no cabinet is selected, make the default set visible first.
+      let selectedKitchen=[...kitchenOptionIds].find(id=>groups[id]?.visible);
       if(!selectedKitchen){
-        const defaultKitchen="kitchen_marta";
-        const defaultInput=document.querySelector('[data-model-layer="'+defaultKitchen+'"]');
-        if(defaultInput)defaultInput.checked=true;
-        if(groups[defaultKitchen])groups[defaultKitchen].visible=true;
+        selectedKitchen="kitchen_marta";
+        for(const id of kitchenOptionIds){
+          const selected=id===selectedKitchen;
+          if(groups[id])groups[id].visible=selected;
+          const input=document.querySelector('[data-model-layer="'+id+'"]');
+          if(input)input.checked=selected;
+        }
       }
       setViewMode("3d",false);
       targetDist=null;targetOrthoZoom=null;
-      target.set(850,1030,-1120);
-      // Keep the full 2 m kitchen run in frame on narrow portrait screens.
+
+      // Frame the actual selected cabinet geometry plus the nearby refrigerator.
+      const focusBounds=new THREE.Box3().setFromObject(groups[selectedKitchen]);
+      if(groups.kitchen_fridge?.visible)focusBounds.expandByObject(groups.kitchen_fridge);
+      focusBounds.expandByScalar(70);
+      const focusCenter=focusBounds.getCenter(new THREE.Vector3());
+      const focusSize=focusBounds.getSize(new THREE.Vector3());
+
+      // View from the open side of the kitchen, looking toward the cabinet fronts.
+      const cameraOffset=new THREE.Vector3(-1,0.48,-0.30).normalize();
+      const viewDirection=cameraOffset.clone().negate();
+      const worldUp=new THREE.Vector3(0,1,0);
+      const viewRight=new THREE.Vector3().crossVectors(viewDirection,worldUp).normalize();
+      const viewUp=new THREE.Vector3().crossVectors(viewRight,viewDirection).normalize();
+      const horizontalSpan=Math.abs(viewRight.x)*focusSize.x+Math.abs(viewRight.y)*focusSize.y+Math.abs(viewRight.z)*focusSize.z;
+      const verticalSpan=Math.abs(viewUp.x)*focusSize.x+Math.abs(viewUp.y)*focusSize.y+Math.abs(viewUp.z)*focusSize.z;
       const aspect=viewport.clientWidth/Math.max(1,viewport.clientHeight);
-      const portraitFit=Math.max(1,0.69/Math.max(0.3,aspect));
-      const focusOffset=new THREE.Vector3(-2650,1420,650);
-      camera3D.position.copy(target).addScaledVector(focusOffset,portraitFit);
-      camera3D.lookAt(target);
-      controls.target.copy(target);
+      const fovY=THREE.MathUtils.degToRad(camera3D.fov);
+      const fovX=2*Math.atan(Math.tan(fovY/2)*Math.max(0.3,aspect));
+      const fitDistance=Math.max(
+        horizontalSpan/(2*Math.tan(fovX/2)),
+        verticalSpan/(2*Math.tan(fovY/2))
+      )*1.14;
+
+      target.copy(focusCenter);
+      camera3D.up.set(0,1,0);
+      camera3D.position.copy(focusCenter).addScaledVector(cameraOffset,fitDistance);
+      camera3D.lookAt(focusCenter);
+      controls.target.copy(focusCenter);
       controls.update();
-      // On phones, open the layer drawer so the other kitchen options are immediately reachable.
+
+      // On phones, open the scrollable layer drawer so the other options remain one tap away.
       if(window.matchMedia("(max-width: 700px)").matches){
         const drawer=document.getElementById("layersDrawer");
         if(drawer)drawer.open=true;
