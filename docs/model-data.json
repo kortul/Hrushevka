@@ -1118,12 +1118,12 @@
       "doorOpening": {
         "reversibleByService": true,
         "serviceRequired": true,
-        "previewHingeSide": "gas/cabinet side (illustrative)",
+        "previewHingeSide": "bathroom/external-corner side (illustrative)",
         "previewAngleDeg": 110,
         "previewRoomProjectionMm": 559,
         "previewSideSweepMm": 204,
         "manufacturerMaximumAngleDeg": null,
-        "note": "LG manual allows doors to be re-hung to the opposite side by a service technician. The exact factory hinge side and maximum opening angle are not encoded as verified facts; the model uses the gas/cabinet-side hinge as a collision-test scenario."
+        "note": "LG manual allows doors to be re-hung to the opposite side by a service technician. The factory hinge side of the user\u2019s exact unit is not confirmed; the current kitchen preview places both hinges on the bathroom/external-corner side and swings the doors outward into the room as the selected collision-test configuration."
       }
     }
   ],
