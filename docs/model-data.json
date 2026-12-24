@@ -1102,13 +1102,19 @@
       },
       "levelingFeet": {
         "adjustable": true,
-        "adjustmentRangeMm": null,
-        "note": "The series manual explains how to raise/lower the front for leveling; it does not specify a numeric adjustment range."
+        "count": 2,
+        "location": "front",
+        "maxLiftMm": null,
+        "maxThreadExtensionMm": null,
+        "manufacturerPublishedAdjustmentRange": false,
+        "note": "Official LG manual: rotate the two front feet counter-clockwise to raise the front and clockwise to lower it; no maximum lift, thread extension or turn count is published. Feet are for leveling and slight rearward tilt, not specified height gain.",
+        "source": "https://gscs-b2c.lge.com/open/downloadFile?fileId=IzgrelltOy7puynl1MQYoQ"
       },
       "modeledLocation": "Existing kitchen option layer, bathroom-side corner; placement retained from the current schematic.",
       "status": "manufacturer_specific",
       "source": "https://www.lg.com/ru/refrigerators/lg-GA-B379SEQL",
-      "checkedAt": "2026-12-24"
+      "checkedAt": "2026-12-24",
+      "sourceManual": "https://gscs-b2c.lge.com/open/downloadFile?fileId=IzgrelltOy7puynl1MQYoQ"
     }
   ]
 }
