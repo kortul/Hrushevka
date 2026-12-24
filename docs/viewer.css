@@ -344,3 +344,6 @@ body[data-kitchen-mode="true"] .viewer-dock{z-index:17}
   .kitchen-editor-panel{max-height:38dvh;padding:8px}
   .kitchen-option-button{min-height:38px}
 }
+
+body[data-kitchen-mode="true"] .viewer-model-buttons #modelDimensionsToggle,
+body[data-kitchen-mode="true"] .viewer-model-buttons #modelAreaToggle{display:none!important}
