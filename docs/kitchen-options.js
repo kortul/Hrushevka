@@ -59,7 +59,8 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   function addSwingDoor(parent,options){
     const {
       name,optionId=null,pivotX,pivotY=0,hingeZ,width,height,leafDirection=1,
-      openAngleDeg=-90,panelOffsetX=9,material=fridgeFront,isFridge=false
+      openAngleDeg=-90,hingeSideLabel="со стороны начала модуля",
+      panelOffsetX=9,material=fridgeFront,isFridge=false
     }=options;
     const pivot=new THREE.Group();
     pivot.name=name+" · петля";
@@ -90,7 +91,8 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     arc.visible=false;
     const controller={
       name,optionId,isFridge,pivot,panel,arc,widthMm:width,heightMm:height,
-      openAngleRad:angle,openAngleDeg,panelOriginalColor:panelMaterial.color.getHex(),
+      openAngleRad:angle,openAngleDeg,hingeSideLabel,
+      panelOriginalColor:panelMaterial.color.getHex(),
       panelMaterial,targetRotation:0,hingeZ,pivotX
     };
     doorControllers.push(controller);
@@ -102,10 +104,16 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     for(let i=0;i<count;i++){
       const leafWidth=leafNominal-8;
       const segmentStart=startZ+i*leafNominal;
+      const leafDirection=count===2&&i===1?-1:1;
+      const hingeZ=leafDirection>0?segmentStart+4:segmentStart+leafNominal-4;
       addSwingDoor(parent,{
-        name:name+" · "+(i+1),optionId,pivotX,pivotY,
-        hingeZ:segmentStart+4,width:leafWidth,height,
-        leafDirection:1,openAngleDeg:-90,panelOffsetX:9,material
+        name:name+" · створка "+(i+1),optionId,pivotX,pivotY,
+        hingeZ,width:leafWidth,height,leafDirection,
+        openAngleDeg:leafDirection>0?-90:90,
+        hingeSideLabel:leafDirection>0
+          ?"со стороны газа / начала модуля"
+          :"со стороны холодильника / конца модуля",
+        panelOffsetX:9,material
       });
     }
   }
@@ -254,7 +262,12 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     doorStatsByOption[id]={
       count:optionDoors.length,
       maxLeafWidthMm:Math.max(0,...optionDoors.map(item=>item.widthMm)),
-      maxProjectionMm:Math.max(0,...optionDoors.map(item=>item.widthMm*Math.sin(Math.abs(item.openAngleRad))))
+      maxProjectionMm:Math.max(0,...optionDoors.map(item=>item.widthMm*Math.sin(Math.abs(item.openAngleRad)))),
+      details:optionDoors.map(item=>({
+        name:item.name,widthMm:item.widthMm,
+        projectionMm:Math.round(item.widthMm*Math.sin(Math.abs(item.openAngleRad))),
+        hingeSideLabel:item.hingeSideLabel,openAngleDeg:item.openAngleDeg
+      }))
     };
     layers[id]=group;
     root.add(group);
@@ -330,7 +343,8 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   addSwingDoor(fridge,{
     name:"LG · верхняя дверца",pivotX:fridgeFrontX,pivotY:freezerDoorHeight+doorGap,
     hingeZ:fridgeWidthMm/2,width:fridgeWidthMm,height:upperDoorHeight,
-    leafDirection:-1,openAngleDeg:-110,panelOffsetX:-9,material:fridgeFront,isFridge:true
+    leafDirection:-1,openAngleDeg:-110,hingeSideLabel:"условно со стороны гарнитура / газа",
+    panelOffsetX:-9,material:fridgeFront,isFridge:true
   });
   addSwingDoor(fridge,{
     name:"LG · дверца морозилки",pivotX:fridgeFrontX,pivotY:0,
@@ -352,6 +366,11 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     count:2,widthMm:fridgeWidthMm,angleDeg:110,
     roomProjectionMm:Math.round(fridgeProjection),
     sideSweepMm:Math.round(fridgeSideSweep),
+    details:doorControllers.filter(item=>item.isFridge).map(item=>({
+      name:item.name,widthMm:item.widthMm,
+      projectionMm:Math.round(item.widthMm*Math.sin(Math.abs(item.openAngleRad))),
+      hingeSideLabel:item.hingeSideLabel,openAngleDeg:item.openAngleDeg
+    })),
     angleNote:"110° is an illustrative preview angle; LG specifies more than 90° for shelf/drawer removal at a side wall, but does not publish an exact maximum angle."
   };
 
