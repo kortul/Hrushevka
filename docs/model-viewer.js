@@ -663,7 +663,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       furnitureGroup.add(group);
     }
 
-    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-8");
+    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-doors-1");
     const kitchenOptionLayers=createKitchenOptionLayers(THREE,data);
     asBuiltGroup.add(kitchenOptionLayers.root);
 
@@ -795,6 +795,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     let selectedKitchenId="kitchen_marta";
     let kitchenModeActive=false;
     const kitchenLayout=kitchenOptionLayers.layout;
+    let kitchenDoorsOpen=false;
     groups.kitchen_marta.visible=true;
     groups.kitchen_fridge.visible=true;
     groups.kitchen_gas.visible=true;
@@ -821,6 +822,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         }
       }
       refreshKitchenFitSummary();
+      refreshKitchenDoorSummary();
+      if(kitchenDoorsOpen)kitchenOptionLayers.setDoorsOpen(true);
       if(refocus&&kitchenModeActive)focusKitchen();
     }
 
@@ -853,6 +856,93 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         ". Точка газа — ориентир по цифровому обмеру; проверить кран и подключение на месте.";
     }
     refreshKitchenFitSummary();
+
+    const kitchenDoorsToggle=document.getElementById("kitchenDoorsToggle");
+    const kitchenDoorSummary=document.getElementById("kitchenDoorSummary");
+    const kitchenDoorCollisionSummary=document.getElementById("kitchenDoorCollisionSummary");
+    let lastDoorCollisionText="";
+    function refreshKitchenDoorSummary(){
+      const stats=kitchenOptionLayers.doorStatsByOption[selectedKitchenId]||{count:0,maxLeafWidthMm:0,maxProjectionMm:0};
+      const fridgeStats=kitchenOptionLayers.fridgeDoorStats;
+      if(kitchenDoorSummary){
+        kitchenDoorSummary.textContent=
+          "Гарнитур: "+stats.count+" створок · вынос до "+Math.round(stats.maxProjectionMm)+" мм. "+
+          "LG: 2 дверцы · "+fridgeStats.roomProjectionMm+" мм в комнату при 110° (угол для просмотра, не паспортный максимум).";
+      }
+      if(kitchenDoorsToggle){
+        kitchenDoorsToggle.textContent=kitchenDoorsOpen?"Закрыть все двери":"Открыть все двери";
+        kitchenDoorsToggle.setAttribute("aria-pressed",String(kitchenDoorsOpen));
+      }
+      if(!kitchenDoorsOpen&&kitchenDoorCollisionSummary){
+        kitchenDoorCollisionSummary.textContent="Выберите «Открыть все двери», чтобы проверить пересечения створок, стен и мебели.";
+        kitchenDoorCollisionSummary.dataset.status="idle";
+      }
+    }
+    function inspectKitchenDoorCollisions(){
+      scene.updateMatrixWorld(true);
+      const active=kitchenOptionLayers.doorControllers.filter(item=>
+        item.isFridge||item.optionId===selectedKitchenId
+      );
+      const collisions=[];
+      const hitItems=new Set();
+      const bounds=new Map(active.map(item=>[
+        item,new THREE.Box3().setFromObject(item.pivot).expandByScalar(3)
+      ]));
+      for(let i=0;i<active.length;i++){
+        for(let j=i+1;j<active.length;j++){
+          const a=active[i],b=active[j];
+          if(bounds.get(a).intersectsBox(bounds.get(b))){
+            collisions.push(a.name+" ↔ "+b.name);
+            hitItems.add(a);hitItems.add(b);
+          }
+        }
+      }
+      const obstacles=[
+        ...wallGroup.children.map(object=>({object,label:"стена"})),
+        ...doorGroup.children.map(object=>({object,label:"дверь квартиры"})),
+        ...furnitureGroup.children.map(object=>({object,label:"мебель"}))
+      ];
+      for(const item of active){
+        const doorBounds=bounds.get(item);
+        for(const obstacle of obstacles){
+          if(!obstacle.object.visible)continue;
+          const obstacleBounds=new THREE.Box3().setFromObject(obstacle.object);
+          if(doorBounds.intersectsBox(obstacleBounds)){
+            collisions.push(item.name+" ↔ "+obstacle.label);
+            hitItems.add(item);
+            break;
+          }
+        }
+      }
+      for(const item of active){
+        const colliding=hitItems.has(item);
+        item.panelMaterial.color.setHex(colliding?0xc6534c:item.panelOriginalColor);
+        item.panelMaterial.emissive?.setHex(colliding?0x50100c:0x000000);
+      }
+      const unique=[...new Set(collisions)];
+      const result=unique.length
+        ?"Возможные пересечения по габаритным оболочкам: "+unique.join("; ")+". Красным отмечены створки для проверки."
+        :"Пересечений открытых створок со стенами, дверями квартиры и существующей мебелью по текущей 3D-геометрии не найдено.";
+      if(kitchenDoorCollisionSummary&&result!==lastDoorCollisionText){
+        lastDoorCollisionText=result;
+        kitchenDoorCollisionSummary.textContent=result;
+        kitchenDoorCollisionSummary.dataset.status=unique.length?"warning":"clear";
+      }
+    }
+    refreshKitchenDoorSummary();
+    kitchenDoorsToggle?.addEventListener("click",()=>{
+      kitchenDoorsOpen=!kitchenDoorsOpen;
+      kitchenOptionLayers.setDoorsOpen(kitchenDoorsOpen);
+      refreshKitchenDoorSummary();
+      lastDoorCollisionText="";
+      if(!kitchenDoorsOpen){
+        for(const item of kitchenOptionLayers.doorControllers){
+          item.panelMaterial.color.setHex(item.panelOriginalColor);
+          item.panelMaterial.emissive?.setHex(0x000000);
+        }
+        lastDoorCollisionText="";
+      }
+    });
 
     function setKitchenRoomVisibility(enabled){
       const roomGroups=[wallGroup,doorGroup,windowGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup];
@@ -1166,8 +1256,13 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     window.addEventListener("orientationchange",restoreBrowserViewportScale,{passive:true});
     window.visualViewport?.addEventListener("resize",()=>requestAnimationFrame(resize),{passive:true});
     if(isKitchenMode)setKitchenMode(true);
-    function animate(){
+    let previousFrameTime=performance.now();
+    function animate(frameTime=performance.now()){
       requestAnimationFrame(animate);
+      const deltaSeconds=Math.min(0.05,Math.max(0,(frameTime-previousFrameTime)/1000));
+      previousFrameTime=frameTime;
+      const doorsSettled=kitchenOptionLayers.updateDoors(deltaSeconds);
+      if(kitchenDoorsOpen&&doorsSettled)inspectKitchenDoorCollisions();
       if(activeView==="3d"&&targetDist!==null){
         const direction=new THREE.Vector3().subVectors(camera3D.position,controls.target);
         const currentDistance=direction.length();
