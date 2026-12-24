@@ -133,7 +133,7 @@ body.viewer-page{background:#101713;color:#e7eee8;font-family:Inter,"Segoe UI",A
   .viewer-layer-grid .layer-emoji{display:none}
   .viewer-layer-grid .viewer-layer-wide{grid-column:span 2}
   .viewer-kitchen-layers{margin-top:10px;padding-top:8px}
-  .viewer-kitchen-note{display:none}
+  .viewer-kitchen-note{display:block;font-size:9px;line-height:1.5;margin:9px 1px 2px;color:#aab8ad}
   .viewer-kitchen-layers .viewer-layer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
   .viewer-kitchen-layers .viewer-layer-grid label{justify-content:flex-start;min-height:38px;padding:5px 8px;font-size:10px;line-height:1.25;text-align:left;white-space:normal}
   .viewer-kitchen-heading>b{font-size:12px}
