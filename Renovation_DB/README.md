@@ -9,6 +9,7 @@
 ## Содержание
 
 - [PROJECT.md](PROJECT.md) — паспорт квартиры и известные ограничения.
+- [knowledge/apartment/verified-measurements-2026-12-24.md](knowledge/apartment/verified-measurements-2026-12-24.md) — проверенные обмеры коридора, гостиной, дверей и выключателя у входа от 24.12.2026.
 - [../docs/design/DESIGN_BRIEF.md](../docs/design/DESIGN_BRIEF.md) — отдельное техническое задание для дизайн-проекта Astra и координаты 3D-сцены.
 - [AI_WORKFLOW.md](AI_WORKFLOW.md) — как использовать ИИ для планирования, исследований, расчётов, подрядчиков и ведения базы.
 - [knowledge/ai/sketch-to-cad-workflow.md](knowledge/ai/sketch-to-cad-workflow.md) — анализ видео и процесс перехода от эскиза к проверяемой CAD-модели.

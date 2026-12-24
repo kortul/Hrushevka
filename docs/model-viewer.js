@@ -81,6 +81,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       setWallOpacity(wallOpacityInput.value);
     }
     const doorMaterial=new THREE.MeshStandardMaterial({color:0x9b7654,roughness:0.72});
+    const skirtingMaterial=new THREE.MeshStandardMaterial({color:0x8e806e,roughness:0.88});
     const glassMaterial=new THREE.MeshPhysicalMaterial({color:0x75b9d1,roughness:0.18,metalness:0.08,transparent:true,opacity:0.62,transmission:0.12});
     const frameMaterial=new THREE.MeshStandardMaterial({color:0xd3ddd8,roughness:0.5});
     const furnitureMaterials={
@@ -156,7 +157,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const openings=[];
       for(const d of data.doors.filter(x=>x.wallId===wall.id)){
         const c=d.position*len,w=d.widthCm*10;
-        openings.push({u0:Math.max(0,c-w/2),u1:Math.min(len,c+w/2),y0:0,y1:Math.min(height,d.heightCm*10),kind:"door"});
+        const bottomOffsetMm=Math.max(0,Number(d.bottomOffsetCm)||0)*10;
+        const doorHeightMm=Math.max(0,Number(d.heightCm)||0)*10;
+        const y0=Math.min(height,bottomOffsetMm);
+        openings.push({u0:Math.max(0,c-w/2),u1:Math.min(len,c+w/2),y0,y1:Math.min(height,y0+doorHeightMm),kind:"door",bottomOffsetMm});
       }
       for(const w of data.windows.filter(x=>x.wallId===wall.id)){
         const c=w.position*len,ww=w.widthCm*10;
@@ -200,8 +204,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         if(o.kind==="radiator-niche")continue;
         const mid=(o.u0+o.u1)/2,px=x1+ux*mid,pz=z1+uz*mid,ow=o.u1-o.u0;
         if(o.kind==="door"){
-          const leafW=Math.max(ow-55,90),leafH=Math.max(o.y1-35,100);
-          wallBox(doorGroup,px,pz,leafH/2,leafW,leafH,28,angle,doorMaterial);
+          const openingHeight=o.y1-o.y0;
+          const leafW=Math.max(ow-55,90),leafH=Math.max(openingHeight-35,100);
+          if(o.bottomOffsetMm>0){
+            wallBox(doorGroup,px,pz,o.bottomOffsetMm/2,ow,o.bottomOffsetMm,thick+20,angle,skirtingMaterial);
+          }
+          wallBox(doorGroup,px,pz,o.y0+leafH/2,leafW,leafH,28,angle,doorMaterial);
         }else{
           const moveX=o.windowId===kitchenWindowFeature?.windowId?kitchenWindowFeature.windowOffset.x:0;
           const moveZ=o.windowId===kitchenWindowFeature?.windowId?kitchenWindowFeature.windowOffset.z:0;
@@ -465,11 +473,52 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       return {x:nx,z:nz};
     }
     function buildDimensionLayer(group,y,is3D){
-      const wallColor=0xd4e7d8,doorColor=0xf0b875,windowColor=0x75c9e8,overallColor=0xffffff;
+      const verifiedDimensionColor=0x39c879;
+      const pendingDimensionColor=0xf0a34a;
+      const wallColor=pendingDimensionColor,doorColor=pendingDimensionColor;
+      const windowColor=pendingDimensionColor,overallColor=pendingDimensionColor;
+      for(const measurement of data.features?.verifiedInteriorMeasurements||[]){
+        if(measurement.status!=="verified"||!measurement.start||!measurement.end)continue;
+        const a={x:measurement.start.x*10,z:measurement.start.y*10};
+        const b={x:measurement.end.x*10,z:measurement.end.y*10};
+        const offset={x:(Number(measurement.offsetCm?.x)||0)*10,z:(Number(measurement.offsetCm?.y)||0)*10};
+        addPlanDimension(group,
+          {x:a.x+offset.x,z:a.z+offset.z},
+          {x:b.x+offset.x,z:b.z+offset.z},
+          a,b,y,String(measurement.label||formatCentimetres(Number(measurement.valueMm)/10)+" см"),
+          verifiedDimensionColor,1050);
+      }
+      for(const measurement of data.features?.verifiedElectricalMeasurements||[]){
+        if(!is3D||measurement.status!=="verified"||!measurement.symbolId)continue;
+        const symbol=(data.symbols||[]).find(item=>item.id===measurement.symbolId);
+        if(!symbol?.position)continue;
+        const x=symbol.position.x*10,z=symbol.position.y*10;
+        const ceilingY=Number(data.metadata.wallHeightMm)||2500;
+        const mountY=ceilingY-Number(measurement.ceilingClearanceMm||0);
+        const dimensionX=x+150;
+        const a=new THREE.Vector3(x,mountY,z),b=new THREE.Vector3(x,ceilingY,z);
+        const da=new THREE.Vector3(dimensionX,mountY,z),db=new THREE.Vector3(dimensionX,ceilingY,z);
+        addDimensionLine(group,a,da,verifiedDimensionColor);
+        addDimensionLine(group,b,db,verifiedDimensionColor);
+        addDimensionLine(group,da,db,verifiedDimensionColor);
+        for(const point of [da,db]){
+          addDimensionLine(group,new THREE.Vector3(point.x-48,point.y,point.z),new THREE.Vector3(point.x+48,point.y,point.z),verifiedDimensionColor);
+        }
+        const label=makeDimensionLabel(String(measurement.label||"66 см от потолка"),verifiedDimensionColor,760);
+        if(label){label.position.set(dimensionX+250,(mountY+ceilingY)/2,z);group.add(label);}
+      }
       (data.walls||[]).forEach((wall,index)=>{
         const x1=wall.start.x*10,z1=wall.start.y*10,x2=wall.end.x*10,z2=wall.end.y*10;
         const lengthCm=Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y);
         if(lengthCm<2)return;
+        const wallHasVerifiedDimension=(data.features?.verifiedInteriorMeasurements||[]).some(measurement=>{
+          if(measurement.status!=="verified"||!measurement.start||!measurement.end)return false;
+          const ax=measurement.start.x,ay=measurement.start.y,bx=measurement.end.x,by=measurement.end.y;
+          const direct=Math.hypot(wall.start.x-ax,wall.start.y-ay)<0.1&&Math.hypot(wall.end.x-bx,wall.end.y-by)<0.1;
+          const reverse=Math.hypot(wall.start.x-bx,wall.start.y-by)<0.1&&Math.hypot(wall.end.x-ax,wall.end.y-ay)<0.1;
+          return direct||reverse;
+        });
+        if(wallHasVerifiedDimension)return; // Avoid duplicating an explicit green measured dimension.
         const normal=outwardWallNormal(wall),offset=430+(index%3)*95;
         addPlanDimension(group,
           {x:x1+normal.x*offset,z:z1+normal.z*offset},
@@ -487,12 +536,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           const refStart={x:(wall.start.x+ux*startCm)*10,z:(wall.start.y+uz*startCm)*10};
           const refEnd={x:(wall.start.x+ux*endCm)*10,z:(wall.start.y+uz*endCm)*10};
           const offset=-245;
+          const currentDoorColor=door.measurementStatus==="verified"?verifiedDimensionColor:pendingDimensionColor;
           addPlanDimension(group,
             {x:refStart.x+normal.x*offset,z:refStart.z+normal.z*offset},
             {x:refEnd.x+normal.x*offset,z:refEnd.z+normal.z*offset},
             refStart,refEnd,y,
-            "Д "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(door.heightCm)||0)+" см",
-            doorColor,900);
+            "Д "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(door.heightCm)||0)+" см"+
+              (Number(door.bottomOffsetCm)>0?" · низ +"+formatCentimetres(Number(door.bottomOffsetCm))+" см":""),
+            currentDoorColor,1000);
         }
         for(const window of (data.windows||[]).filter(item=>item.wallId===wall.id)){
           const centerCm=Number(window.position)*lengthCm,half=(Number(window.widthCm)||0)/2;
@@ -506,8 +557,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
             refStart,refEnd,y,
             "О "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(window.heightCm)||0)+" см",
             windowColor,900);
-          if(is3D&&Number(window.sillHeightCm)>0){
-            const sillLabel=makeDimensionLabel("П "+formatCentimetres(Number(window.sillHeightCm))+" см",windowColor,600);
+          const sillHeightMm=window.id===kitchenWindowFeature?.windowId
+            ?kitchenWindowFeature.sillHeightMm:Number(window.sillHeightCm)*10;
+          if(is3D&&sillHeightMm>0){
+            const sillStatusColor=window.id===kitchenWindowFeature?.windowId?verifiedDimensionColor:pendingDimensionColor;
+            const sillLabel=makeDimensionLabel("П "+formatCentimetres(sillHeightMm/10)+" см",sillStatusColor,600);
             if(sillLabel){
               sillLabel.position.set((refStart.x+refEnd.x)/2,y+170,(refStart.z+refEnd.z)/2);
               group.add(sillLabel);
@@ -617,13 +671,17 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const style=markerStyle[symbol.catalogId];if(!style||!symbol.position)continue;
       let y;
       if(symbol.catalogId==="sym_outlet"||symbol.catalogId==="sym_switch"){
-        y=Math.max(50,(Number(symbol.elevationCm)||90)*10);
+        const wallHeight=Number(data.metadata.wallHeightMm)||2500;
+        const ceilingClearanceMm=Number(symbol.ceilingClearanceMm);
+        y=Number.isFinite(ceilingClearanceMm)?Math.max(50,wallHeight-ceilingClearanceMm):Math.max(50,(Number(symbol.elevationCm)||90)*10);
       }else if(symbol.catalogId==="sym_ceiling_light"){
         y=lightLevel;
       }else{
         y=110; // OpenPlan3D did not export elevation for gas/water symbols; visual placeholder only.
       }
-      const icon=makeSymbolIconSprite(style.icon,style.color);
+      const hasVerifiedMeasurement=symbol.measurementStatus==="verified"||
+        (data.features?.verifiedElectricalMeasurements||[]).some(item=>item.status==="verified"&&item.symbolId===symbol.id);
+      const icon=makeSymbolIconSprite(style.icon,hasVerifiedMeasurement?"#39c879":style.color);
       if(!icon)continue;
       icon.position.set(symbol.position.x*10,y,symbol.position.y*10);
       icon.userData.roomIds=symbol.catalogId==="sym_gas_line"&&kitchenRoomData?[kitchenRoomData.id]:
@@ -726,9 +784,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     let targetOrthoZoom=null;
     let dimensionsVisible=false;
     const dimensionToggle=document.getElementById("modelDimensionsToggle");
+    const measurementStatusLegend=document.getElementById("measurementStatusLegend");
     function updateDimensionVisibility(){
       dimension3DGroup.visible=dimensionsVisible&&activeView==="3d";
       dimension2DGroup.visible=dimensionsVisible&&activeView==="2d";
+      if(measurementStatusLegend)measurementStatusLegend.hidden=!dimensionsVisible;
     }
     function updateOrthographicFrustum(){
       const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight),aspect=w/h;
