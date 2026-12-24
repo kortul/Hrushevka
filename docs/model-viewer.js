@@ -881,7 +881,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         for(const item of rows){
           const line=document.createElement("p");
           line.className="kitchen-door-row";
-          line.textContent=item.name+": фасад "+item.widthMm+" мм · вынос "+item.projectionMm+
+          const kitchenNames={
+            kitchen_marta:"Марта",kitchen_helmer:"Хелмер",kitchen_kelli:"Келли",
+            kitchen_lacha:"Лача",kitchen_provans:"Прованс арт. 5"
+          };
+          const displayName=item.name.replace(selectedKitchenId,kitchenNames[selectedKitchenId]||selectedKitchenId);
+          line.textContent=displayName+": фасад "+item.widthMm+" мм · вынос "+item.projectionMm+
             " мм · петли "+item.hingeSideLabel+".";
           kitchenDoorList.appendChild(line);
         }
