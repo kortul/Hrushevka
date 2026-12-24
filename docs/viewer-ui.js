@@ -38,7 +38,7 @@
 
   function adaptLayerDrawer() {
     if (!layersDrawer) return;
-    if (mode === "kitchen" || window.matchMedia("(max-width: 700px)").matches) layersDrawer.open = false;
+    if (document.body.dataset.kitchenMode === "true" || window.matchMedia("(max-width: 700px)").matches) layersDrawer.open = false;
     else layersDrawer.open = true;
   }
   adaptLayerDrawer();
