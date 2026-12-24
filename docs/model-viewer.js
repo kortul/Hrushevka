@@ -888,12 +888,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       document.body.dataset.kitchenMode=kitchenModeActive?"true":"false";
       const panel=document.getElementById("kitchenEditorPanel");
       const tab=document.getElementById("kitchenModeTab");
+      const asBuiltTab=document.querySelector('[data-plan-mode="asbuilt"]');
       const drawer=document.getElementById("layersDrawer");
       if(panel)panel.hidden=!kitchenModeActive;
       if(tab){
         tab.classList.toggle("is-active",kitchenModeActive);
         tab.setAttribute("aria-pressed",String(kitchenModeActive));
       }
+      if(asBuiltTab)asBuiltTab.classList.toggle("is-active",!kitchenModeActive);
       if(drawer)drawer.open=false;
       const areaPanel=document.getElementById("modelAreaPanel");
       const areaToggle=document.getElementById("modelAreaToggle");
