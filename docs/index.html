@@ -186,16 +186,17 @@
       <div class="model-area-selection" aria-live="polite">
         <strong id="modelAreaSelectionTitle">Выберите поверхность в модели</strong>
         <span id="modelAreaSelectionValue">Нажмите на пол комнаты или стену, чтобы увидеть расчёт.</span>
-          <small id="modelAreaSelectionDetail"></small>
+        <small id="modelAreaSelectionDetail"></small>
       </div>
+      <div class="model-selected-room-summary" id="modelSelectedRoomSummary" hidden aria-live="polite"></div>
       <div class="model-area-table-wrap">
         <table class="model-area-table">
-          <thead><tr><th>Комната</th><th>Пол</th><th>Стены без дверей</th></tr></thead>
+          <thead><tr><th>Комната</th><th>Пол</th><th>Стены (чистая)</th></tr></thead>
           <tbody id="modelAreaRows"></tbody>
           <tfoot id="modelAreaTotals"></tfoot>
         </table>
       </div>
-      <p class="model-area-note">Все стены в модели имеют высоту 2,35 м. При выборе стены показываются полная площадь и площадь за вычетом дверных и оконных проёмов. В таблице комнат вычитаются только двери; окна пока не вычитаются, общие стены считаются с каждой стороны.</p>
+      <p class="model-area-note">Все стены в модели имеют высоту 2,35 м. Площади стен в таблице и при выборе стены показаны за вычетом дверных и оконных проёмов. Общие стены учитываются отдельно для каждой комнаты — по её внутренней стороне.</p>
     </section>
   </main>
 </body>
