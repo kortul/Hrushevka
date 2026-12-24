@@ -68,7 +68,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   function addSinkOnCounter(group,topY,counterDepth){
     // OpenPlan3D sink footprint is about 512 x 399 mm, rotated 90 degrees.
     // Keep it fully on the worktop; the shallower Kelli top moves it toward the wall.
-    const sinkX=counterDepth<520?wallX-counterDepth/2:sourceSinkX;
+    const sinkX=wallX-counterDepth/2;
     const sinkZ=sourceSinkZ;
     const outerX=399,outerZ=512,rim=22,rimHeight=14;
     const innerX=outerX-rim*2,innerZ=outerZ-rim*2;
