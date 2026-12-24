@@ -131,11 +131,13 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   // Model X = depth, Z = width along the kitchen wall. Leveling feet are adjustable;
   // the available manual does not publish a numeric adjustment range.
   const fridgeWidthMm=595, fridgeDepthMm=643, fridgeHeightMm=1737;
-  // LG manual: at least 50 mm free at the sides, rear and top.
-  const fridgeSideClearanceMm=50, fridgeRearClearanceMm=50;
+  // LG requires at least 50 mm at the sides; the hinge side needs more room for the 110° preview swing.
+  // 255 mm = 204 mm modeled side sweep + about 51 mm residual clearance; opposite side remains 50 mm.
+  const fridgeHingeSideClearanceMm=255, fridgeOppositeSideClearanceMm=50, fridgeRearClearanceMm=50;
   // The cabinetry stops 50 mm before the refrigerator's opposite side.
-  const fridgeAlongWall=fridgeWidthMm+2*fridgeSideClearanceMm;
+  const fridgeAlongWall=fridgeWidthMm+fridgeHingeSideClearanceMm+fridgeOppositeSideClearanceMm;
   const doorControllers=[];
+  const fridgeDrawerControllers=[];
   const doorStatsByOption={};
   let doorsOpen=false;
   const wallLength=Math.abs(bathroomSideZ-gasSideZ);
@@ -437,10 +439,36 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   box(fridge,fridgeDepthMm,18,fridgeWidthMm,0,fridgeHeightMm-9,0,fridgeBody);
   box(fridge,18,fridgeHeightMm-36,fridgeWidthMm-32,-fridgeDepthMm/2+9,fridgeHeightMm/2,0,fridgeBody);
   box(fridge,10,fridgeHeightMm-56,fridgeWidthMm-48,-fridgeDepthMm/2+24,fridgeHeightMm/2,0,cavity);
-  // Shelves/drawers are only visual cues, not a component-accurate interior model.
+  // Shelves remain schematic; pull-out drawers keep their original vertical positions while sliding toward the room.
   for(const y of [790,1110,1405]){
     box(fridge,fridgeDepthMm-70,10,fridgeWidthMm-58,0,y,0,steel);
   }
+  const fridgeDrawerPlastic=new THREE.MeshStandardMaterial({
+    color:0xb9cdd0,roughness:0.28,metalness:0,transparent:true,opacity:0.46,depthWrite:false
+  });
+  const fridgeDrawerBase=new THREE.MeshStandardMaterial({
+    color:0x82999d,roughness:0.42,metalness:0,transparent:true,opacity:0.58,depthWrite:false
+  });
+  function addFridgeDrawer(name,bottomY,{width=510,depth=520,height=132,travel=270}={}){
+    const drawer=new THREE.Group();
+    drawer.name=name;
+    const wall=12;
+    box(drawer,depth,10,width,0,5,0,fridgeDrawerBase);
+    box(drawer,depth,height,wall,0,height/2,-width/2+wall/2,fridgeDrawerPlastic);
+    box(drawer,depth,height,wall,0,height/2,width/2-wall/2,fridgeDrawerPlastic);
+    box(drawer,wall,height,width,depth/2-wall/2,height/2,fridgeDrawerPlastic);
+    box(drawer,wall,height,width,-depth/2+wall/2,height/2,0,fridgeDrawerPlastic);
+    // Small front grip; the basket itself remains translucent so its depth is visible.
+    box(drawer,10,16,118,depth/2+2,height-18,0,steel);
+    const closedX=fridgeDepthMm/2-26-depth/2;
+    drawer.position.set(closedX,bottomY,0);
+    fridge.add(drawer);
+    fridgeDrawerControllers.push({name,group:drawer,closedX,openX:closedX+travel});
+  }
+  // Two freezer baskets and one vegetable drawer; dimensions are illustrative, not a verified LG spare-part layout.
+  addFridgeDrawer("LG · нижний ящик морозильной камеры",58,{width:500,depth:500,height:126,travel:260});
+  addFridgeDrawer("LG · верхний ящик морозильной камеры",315,{width:500,depth:500,height:126,travel:260});
+  addFridgeDrawer("LG · ящик для овощей",645,{width:510,depth:520,height:130,travel:270});
   const fridgeFrontX=fridgeDepthMm/2+11;
   const freezerDoorHeight=610,doorGap=18;
   const upperDoorHeight=fridgeHeightMm-freezerDoorHeight-doorGap;
@@ -461,7 +489,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   fridge.position.set(
     wallX-fridgeRearClearanceMm-fridgeDepthMm/2,
     0,
-    bathroomSideZ-fridgeSideClearanceMm-fridgeWidthMm/2
+    bathroomSideZ-fridgeHingeSideClearanceMm-fridgeWidthMm/2
   );
   fridge.rotation.y=Math.PI;
   layers.kitchen_fridge=fridge;
@@ -625,13 +653,23 @@ export function createKitchenOptionLayers(THREE,modelData={}){
         item.pivot.rotation.y=item.targetRotation;
       }
     }
+    for(const item of fridgeDrawerControllers){
+      const targetX=doorsOpen?item.openX:item.closedX;
+      const difference=targetX-item.group.position.x;
+      if(Math.abs(difference)>0.5){
+        item.group.position.x+=difference*alpha;
+        settled=false;
+      }else{
+        item.group.position.x=targetX;
+      }
+    }
     return settled;
   }
   return {
-    root,layers,doorControllers,setDoorsOpen,updateDoors,doorStatsByOption,fridgeDoorStats,
+    root,layers,doorControllers,fridgeDrawerControllers,setDoorsOpen,updateDoors,doorStatsByOption,fridgeDoorStats,
     layout:{
       wallX,bathroomSideZ,gasSideZ,gasX,gasZ,wallLength,
-      fridgeAlongWall,fridgeSideClearanceMm,fridgeRearClearanceMm,
+      fridgeAlongWall,fridgeHingeSideClearanceMm,fridgeOppositeSideClearanceMm,fridgeRearClearanceMm,
       availableKitchenRun,fitByOption
     }
   };
