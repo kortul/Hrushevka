@@ -52,7 +52,6 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     const counterCenterX=wallX-counterDepth/2;
     box(group,bodyDepth-18,bodyHeight,width-16,bodyCenterX,plinthHeight+bodyHeight/2,zCenter,style.body);
     box(group,bodyDepth-24,plinthHeight,width-26,bodyCenterX,plinthHeight/2,zCenter,style.plinth);
-    box(group,counterDepth,topThickness,width,counterCenterX,plinthHeight+bodyHeight+topThickness/2,zCenter,style.top);
     box(group,18,bodyHeight-20,width-34,bodyFrontX,plinthHeight+bodyHeight/2,zCenter,style.front);
     addHandle(group,bodyFrontX-10,plinthHeight+bodyHeight*0.68,zCenter,width>620?120:88);
   }
@@ -119,6 +118,9 @@ export function createKitchenOptionLayers(THREE,modelData={}){
       cursor+=width;
     }
     const counterTopY=style.plinthHeight+style.baseHeight+style.topThickness;
+    // One continuous slab keeps the sink area free of cabinet-to-cabinet seams.
+    box(group,style.counterDepth,style.topThickness,totalWidth,wallX-style.counterDepth/2,
+      counterTopY-style.topThickness/2,startZ+totalWidth/2,style.top);
     addSinkOnCounter(group,counterTopY,style.counterDepth);
     layers[id]=group;
     root.add(group);
