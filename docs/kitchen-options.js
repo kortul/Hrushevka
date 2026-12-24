@@ -108,9 +108,9 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   }
 
   function addFitMarker(group,startZ){
-    const spare=gasSideZ-startZ;
-    const overhang=Math.max(0,-spare);
-    const free=Math.max(0,spare);
+    const delta=startZ-gasSideZ;
+    const overhang=Math.max(0,-delta);
+    const free=Math.max(0,delta);
     const color=overhang>0?0xe46c61:0x79c99a;
     const markerX=wallX-660,markerY=125;
     const a=Math.min(gasSideZ,startZ),b=Math.max(gasSideZ,startZ);
