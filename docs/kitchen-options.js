@@ -65,10 +65,10 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     box(group,depth+4,22,width,centerX,centerY+height/2-11,zCenter,style.trim);
   }
 
-  function addSinkOnCounter(group,topY,counterDepth){
+  function addSinkOnCounter(group,topY,counterDepth,baseDepth){
     // OpenPlan3D sink footprint is about 512 x 399 mm, rotated 90 degrees.
     // Keep it fully on the worktop; the shallower Kelli top moves it toward the wall.
-    const sinkX=wallX-counterDepth/2;
+    const sinkX=wallX-baseDepth/2;
     const sinkZ=sourceSinkZ;
     const outerX=399,outerZ=512,rim=22,rimHeight=14;
     const innerX=outerX-rim*2,innerZ=outerZ-rim*2;
@@ -121,7 +121,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     // One continuous slab keeps the sink area free of cabinet-to-cabinet seams.
     box(group,style.counterDepth,style.topThickness,totalWidth,wallX-style.counterDepth/2,
       counterTopY-style.topThickness/2,startZ+totalWidth/2,style.top);
-    addSinkOnCounter(group,counterTopY,style.counterDepth);
+    addSinkOnCounter(group,counterTopY,style.counterDepth,style.baseDepth);
     layers[id]=group;
     root.add(group);
     group.visible=false;
