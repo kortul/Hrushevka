@@ -1144,7 +1144,26 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }));
     }
     window.addEventListener("resize",()=>syncViewportAfterOrientation(false),{passive:true});
-    window.addEventListener("orientationchange",()=>syncViewportAfterOrientation(true),{passive:true});
+
+    // iOS Safari can retain the page-level pinch scale across a device rotation.
+    // Re-apply the fixed viewport only when that browser scale is actually enlarged;
+    // pinch inside the canvas remains handled by OrbitControls.
+    const viewportMeta=document.querySelector('meta[name="viewport"]');
+    const stableViewportContent=viewportMeta?.getAttribute("content")||"width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover";
+    function restoreBrowserViewportScale(){
+      const pageScale=window.visualViewport?.scale||1;
+      if(pageScale>1.02&&viewportMeta){
+        viewportMeta.setAttribute("content","width=device-width, initial-scale=1");
+        requestAnimationFrame(()=>requestAnimationFrame(()=>{
+          viewportMeta.setAttribute("content",stableViewportContent);
+          window.scrollTo(0,0);
+          syncViewportAfterOrientation(true);
+        }));
+      }else{
+        syncViewportAfterOrientation(true);
+      }
+    }
+    window.addEventListener("orientationchange",restoreBrowserViewportScale,{passive:true});
     window.visualViewport?.addEventListener("resize",()=>requestAnimationFrame(resize),{passive:true});
     if(isKitchenMode)setKitchenMode(true);
     function animate(){
