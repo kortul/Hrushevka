@@ -94,7 +94,7 @@
           <span><b>2 350 мм</b><small>высота стен в модели*</small></span>
         </div>
         <div class="viewer-data-line"><span class="viewer-live-dot"></span> OpenPlan3D · 21.12.2026</div>
-        <p>* Все стены временно выставлены на 2 350 мм по запросу. Это рабочее допущение; высоту нужно перепроверить в каждой комнате.</p>
+        <p>* Все стены временно имеют единую высоту 2 350 мм по запросу. Перед ремонтом высоту нужно перепроверить на объекте.</p>
       </div>
     </aside>
 
@@ -186,6 +186,7 @@
       <div class="model-area-selection" aria-live="polite">
         <strong id="modelAreaSelectionTitle">Выберите поверхность в модели</strong>
         <span id="modelAreaSelectionValue">Нажмите на пол комнаты или стену, чтобы увидеть расчёт.</span>
+          <small id="modelAreaSelectionDetail"></small>
       </div>
       <div class="model-area-table-wrap">
         <table class="model-area-table">
@@ -194,7 +195,7 @@
           <tfoot id="modelAreaTotals"></tfoot>
         </table>
       </div>
-      <p class="model-area-note">Стены: длина контура × 2,50 м минус дверные проёмы. Окна пока не вычитаются; общие стены считаются с каждой стороны. Высоту нужно проверить на объекте.</p>
+      <p class="model-area-note">Все стены в модели имеют высоту 2,35 м. При выборе стены показываются полная площадь и площадь за вычетом дверных и оконных проёмов. В таблице комнат вычитаются только двери; окна пока не вычитаются, общие стены считаются с каждой стороны.</p>
     </section>
   </main>
 </body>
