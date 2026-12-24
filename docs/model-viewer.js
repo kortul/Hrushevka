@@ -59,12 +59,13 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const minX=b.minX*10,maxX=b.maxX*10,minZ=b.minY*10,maxZ=b.maxY*10;
     const center=new THREE.Vector3((minX+maxX)/2,0,(minZ+maxZ)/2);
     const width=maxX-minX,depth=maxZ-minZ;
-    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group(),roomFloorGroup=new THREE.Group(),kitchenFocusFloorGroup=new THREE.Group(),dimension3DGroup=new THREE.Group(),dimension2DGroup=new THREE.Group();
+    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group(),roomFloorGroup=new THREE.Group(),kitchenFocusFloorGroup=new THREE.Group(),dimension3DGroup=new THREE.Group(),dimension2DGroup=new THREE.Group(),wallSelectionHighlightGroup=new THREE.Group();
+    wallSelectionHighlightGroup.name="selected-wall-highlight";
     roomGroup.visible=false;
     dimension3DGroup.visible=false;
     dimension2DGroup.visible=false;
     const asBuiltGroup=new THREE.Group();
-    asBuiltGroup.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup,kitchenFocusFloorGroup,dimension3DGroup,dimension2DGroup);
+    asBuiltGroup.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup,kitchenFocusFloorGroup,dimension3DGroup,dimension2DGroup,wallSelectionHighlightGroup);
     kitchenFocusFloorGroup.visible=false;
     asBuiltGroup.visible=!isDesignMode;
     scene.add(asBuiltGroup);
@@ -121,28 +122,47 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
     }
     const measurementWallHeightM=wallHeightMm/1000;
+    function getWallOpeningAreas(wallId,wallLengthCm){
+      const widthWithinWall=(opening)=>{
+        const centerCm=Math.max(0,Math.min(1,Number(opening.position)||0))*wallLengthCm;
+        const halfWidthCm=Math.max(0,Number(opening.widthCm)||0)/2;
+        return Math.max(0,Math.min(wallLengthCm,centerCm+halfWidthCm)-Math.max(0,centerCm-halfWidthCm));
+      };
+      const doorM2=(data.doors||[]).filter(item=>item.wallId===wallId).reduce((sum,door)=>{
+        const widthM=widthWithinWall(door)/100;
+        const bottomM=Math.max(0,Number(door.bottomOffsetCm)||0)/100;
+        const topM=Math.min(measurementWallHeightM,bottomM+Math.max(0,Number(door.heightCm)||0)/100);
+        return sum+widthM*Math.max(0,topM-bottomM);
+      },0);
+      const windowM2=(data.windows||[]).filter(item=>item.wallId===wallId).reduce((sum,window)=>{
+        const widthM=widthWithinWall(window)/100;
+        const sillCm=window.id===kitchenWindowFeature?.windowId
+          ?Number(kitchenWindowFeature.sillHeightMm)/10:(Number(window.sillHeightCm)||0);
+        const bottomM=Math.max(0,sillCm)/100;
+        const topM=Math.min(measurementWallHeightM,bottomM+Math.max(0,Number(window.heightCm)||0)/100);
+        return sum+widthM*Math.max(0,topM-bottomM);
+      },0);
+      return {doorM2,windowM2};
+    }
     const roomMetrics=new Map();
     for(const room of data.rooms||[]){
       const roomWallIds=new Set(room.walls||[]);
-      let grossWallM2=0,doorDeductionM2=0;
+      let grossWallM2=0,doorDeductionM2=0,windowDeductionM2=0;
       for(const wallId of roomWallIds){
         const wall=wallById.get(wallId);
         if(!wall)continue;
         const wallLengthCm=Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y);
         grossWallM2+=(wallLengthCm/100)*measurementWallHeightM;
-        for(const door of (data.doors||[]).filter(item=>item.wallId===wallId)){
-          const centerCm=Number(door.position)*wallLengthCm;
-          const halfWidthCm=(Number(door.widthCm)||0)/2;
-          const actualWidthCm=Math.max(0,Math.min(wallLengthCm,centerCm+halfWidthCm)-Math.max(0,centerCm-halfWidthCm));
-          const doorHeightM=Math.min((Number(door.heightCm)||0)/100,measurementWallHeightM);
-          doorDeductionM2+=(actualWidthCm/100)*doorHeightM;
-        }
+        const openings=getWallOpeningAreas(wallId,wallLengthCm);
+        doorDeductionM2+=openings.doorM2;
+        windowDeductionM2+=openings.windowM2;
       }
       roomMetrics.set(room.id,{
         floorM2:Number(room.areaM2)||0,
         grossWallM2,
         doorDeductionM2,
-        wallM2:Math.max(0,grossWallM2-doorDeductionM2)
+        windowDeductionM2,
+        wallM2:Math.max(0,grossWallM2-doorDeductionM2-windowDeductionM2)
       });
     }
 
@@ -1140,10 +1160,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const areaToggle=document.getElementById("modelAreaToggle");
       const areaToggleMobile=document.getElementById("modelAreaToggleMobile");
       if(kitchenModeActive){
-        if(areaPanel)areaPanel.hidden=true;
-        for(const button of [areaToggle,areaToggleMobile]){
-          if(button){button.setAttribute("aria-expanded","false");button.classList.remove("is-active");}
-        }
+        setAreaPanelOpen(false);
       }
       const dockButton=document.getElementById("modelKitchenFocus");
       if(dockButton)dockButton.classList.toggle("is-active",kitchenModeActive);
@@ -1228,6 +1245,22 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const areaSelectionDetail=document.getElementById("modelAreaSelectionDetail");
     const areaRows=document.getElementById("modelAreaRows");
     const areaTotals=document.getElementById("modelAreaTotals");
+    const selectedRoomSummary=document.getElementById("modelSelectedRoomSummary");
+    let selectedWallSelection=null;
+    function clearWallSelection(){
+      selectedWallSelection=null;
+      wallSelectionHighlightGroup.clear();
+      if(selectedRoomSummary){selectedRoomSummary.hidden=true;selectedRoomSummary.textContent="";}
+    }
+    function clearAreaSelection(){
+      clearWallSelection();
+      selectedRoomIds=[];
+      for(const material of roomFloorMaterials.values())material.opacity=0.001;
+      if(areaRows)areaRows.querySelectorAll("tr.is-selected").forEach(row=>row.classList.remove("is-selected"));
+      if(areaSelectionTitle)areaSelectionTitle.textContent="Выберите поверхность в модели";
+      if(areaSelectionValue)areaSelectionValue.textContent="Нажмите на пол комнаты или стену, чтобы увидеть расчёт.";
+      if(areaSelectionDetail)areaSelectionDetail.textContent="";
+    }
     function setAreaPanelOpen(open){
       if(areaPanel)areaPanel.hidden=!open;
       for(const button of [areaToggle,areaToggleMobile]){
@@ -1237,10 +1270,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
       if(!open){
         areaPointerDown=null;
-        for(const material of roomFloorMaterials.values())material.opacity=0.001;
-        if(areaRows)areaRows.querySelectorAll("tr.is-selected").forEach(row=>row.classList.remove("is-selected"));
-        selectedRoomIds=[];
-        if(areaSelectionDetail)areaSelectionDetail.textContent="";
+        clearAreaSelection();
       }
     }
     function toggleAreaPanel(){
@@ -1283,6 +1313,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       setAreaPanelOpen(true);
     }
     function selectRoomAreas(mode,roomIds){
+      clearWallSelection();
       const validIds=[...new Set(roomIds||[])].filter(id=>roomById.has(id));
       selectedRoomIds=validIds;
       for(const [roomId,material] of roomFloorMaterials){
@@ -1306,9 +1337,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
       openAreaPanel();
     }
-    function selectWallArea(wallId){
+    function selectWallArea(wallId,intersectionPoint){
       const selectedWall=wallById.get(wallId);
-      if(!selectedWall)return;
+      if(!selectedWall||!intersectionPoint)return;
       const baseDx=selectedWall.end.x-selectedWall.start.x;
       const baseDy=selectedWall.end.y-selectedWall.start.y;
       const baseLength=Math.hypot(baseDx,baseDy)||1;
@@ -1332,62 +1363,70 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
             touches(member.start,candidate.start)||touches(member.start,candidate.end)||
             touches(member.end,candidate.start)||touches(member.end,candidate.end)
           );
-          if(connected){
-            wallRun.push(candidate);
-            included.add(candidate.id);
-            expanded=true;
-          }
+          if(connected){wallRun.push(candidate);included.add(candidate.id);expanded=true;}
         }
       }
       const wallMembers=wallRun.map(wall=>({
-        wall,
-        lengthCm:Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y)
+        wall,lengthCm:Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y)
       }));
       const totalLengthCm=wallMembers.reduce((sum,member)=>sum+member.lengthCm,0);
-      const wallHeightM=wallHeightMm/1000;
+      const wallHeightM=measurementWallHeightM;
       const grossAreaM2=(totalLengthCm/100)*wallHeightM;
-      const openingWidthCm=(opening,lengthCm)=>{
-        const position=Math.max(0,Math.min(1,Number(opening.position)||0));
-        const centerCm=position*lengthCm;
-        const halfWidthCm=Math.max(0,Number(opening.widthCm)||0)/2;
-        return Math.max(0,Math.min(lengthCm,centerCm+halfWidthCm)-Math.max(0,centerCm-halfWidthCm));
-      };
-      const memberById=new Map(wallMembers.map(member=>[member.wall.id,member]));
-      const doorAreaM2=(data.doors||[]).filter(door=>memberById.has(door.wallId)).reduce((sum,door)=>{
-        const member=memberById.get(door.wallId);
-        const widthM=openingWidthCm(door,member.lengthCm)/100;
-        const bottomM=Math.max(0,Number(door.bottomOffsetCm)||0)/100;
-        const topM=Math.min(wallHeightM,bottomM+Math.max(0,Number(door.heightCm)||0)/100);
-        return sum+widthM*Math.max(0,topM-bottomM);
-      },0);
-      const windowAreaM2=(data.windows||[]).filter(window=>memberById.has(window.wallId)).reduce((sum,window)=>{
-        const member=memberById.get(window.wallId);
-        const widthM=openingWidthCm(window,member.lengthCm)/100;
-        const sillCm=window.id===kitchenWindowFeature?.windowId
-          ?Number(kitchenWindowFeature.sillHeightMm)/10:(Number(window.sillHeightCm)||0);
-        const bottomM=Math.max(0,sillCm)/100;
-        const topM=Math.min(wallHeightM,bottomM+Math.max(0,Number(window.heightCm)||0)/100);
-        return sum+widthM*Math.max(0,topM-bottomM);
-      },0);
-      const netAreaM2=Math.max(0,grossAreaM2-doorAreaM2-windowAreaM2);
-      const roomIds=[...new Set(wallMembers.flatMap(member=>wallRoomMap.get(member.wall.id)||[]))].filter(id=>roomById.has(id));
-      selectedRoomIds=roomIds;
-      for(const [roomId,material] of roomFloorMaterials){
-        material.opacity=roomIds.includes(roomId)?0.22:0.001;
-      }
+      const openingAreas=wallMembers.reduce((sum,member)=>{
+        const openings=getWallOpeningAreas(member.wall.id,member.lengthCm);
+        sum.doorM2+=openings.doorM2;sum.windowM2+=openings.windowM2;return sum;
+      },{doorM2:0,windowM2:0});
+      const netAreaM2=Math.max(0,grossAreaM2-openingAreas.doorM2-openingAreas.windowM2);
+      const hitX=intersectionPoint.x/10,hitY=intersectionPoint.z/10;
+      const normalX=-baseDy/baseLength,normalY=baseDx/baseLength;
+      const signedOffset=(hitX-selectedWall.start.x)*normalX+(hitY-selectedWall.start.y)*normalY;
+      const halfThickness=Math.max(0,Number(selectedWall.thicknessCm)||0)/2;
+      // In 2D the ray hits the wall's top face; in 3D it normally hits one vertical side.
+      const sideEpsilon=activeView==="2d"?0.15:0.35;
+      if(Math.abs(signedOffset)<sideEpsilon)return;
+      const sideSign=Math.sign(signedOffset);
+      const sampleOffset=activeView==="2d"?halfThickness+1.5:Math.max(1.5,Math.abs(signedOffset)+0.75);
+      const samplePoint={x:hitX+normalX*sideSign*sampleOffset,y:hitY+normalY*sideSign*sampleOffset};
+      const sideRoomIds=roomIdsAtPoint(samplePoint.x,samplePoint.y)
+        .filter(id=>(wallRoomMap.get(wallId)||[]).includes(id));
+      if(sideRoomIds.length!==1)return;
+      const roomId=sideRoomIds[0];
+      const room=roomById.get(roomId);
+      const wallIds=[...included].sort();
+      const selectionKey=wallIds.join("|")+"::"+roomId;
+      if(selectedWallSelection?.key===selectionKey)return;
+      selectedWallSelection={key:selectionKey,wallIds,roomId,netAreaM2,totalLengthCm};
+      selectedRoomIds=[roomId];
+      for(const [id,material] of roomFloorMaterials)material.opacity=id===roomId?0.22:0.001;
       if(areaRows){
-        areaRows.querySelectorAll("tr[data-room-id]").forEach(row=>{
-          row.classList.toggle("is-selected",roomIds.includes(row.dataset.roomId));
-        });
+        areaRows.querySelectorAll("tr[data-room-id]").forEach(row=>row.classList.toggle("is-selected",row.dataset.roomId===roomId));
       }
-      const roomNames=roomIds.map(id=>roomById.get(id).name||"Комната");
-      areaSelectionTitle.textContent="Стена · "+(roomNames.length?roomNames.join(" / "):"без привязки к комнате");
-      areaSelectionValue.textContent=formatArea(netAreaM2)+" м² без проёмов";
+      wallSelectionHighlightGroup.clear();
+      const highlightMaterial=new THREE.MeshStandardMaterial({
+        color:0x25e2d0,roughness:0.42,metalness:0.05,transparent:true,opacity:0.22,
+        depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1
+      });
+      const outlineMaterial=new THREE.LineBasicMaterial({color:0x35f4e2,transparent:true,opacity:0.98,depthTest:false});
+      for(const mesh of wallGroup.children){
+        if(!included.has(mesh.userData.wallId))continue;
+        const overlay=new THREE.Mesh(mesh.geometry,highlightMaterial);
+        overlay.position.copy(mesh.position);overlay.quaternion.copy(mesh.quaternion);overlay.scale.copy(mesh.scale);
+        overlay.renderOrder=4;wallSelectionHighlightGroup.add(overlay);
+        const edges=new THREE.LineSegments(new THREE.EdgesGeometry(mesh.geometry),outlineMaterial);
+        edges.position.copy(mesh.position);edges.quaternion.copy(mesh.quaternion);edges.scale.copy(mesh.scale);
+        edges.renderOrder=5;wallSelectionHighlightGroup.add(edges);
+      }
+      const roomMetric=roomMetrics.get(roomId);
+      areaSelectionTitle.textContent="Стена · "+(room?.name||"Комната");
+      areaSelectionValue.textContent=formatArea(netAreaM2)+" м² · чистая площадь выбранной стены";
       if(areaSelectionDetail){
-        areaSelectionDetail.textContent=
-          "Полная площадь: "+formatArea(grossAreaM2)+" м² · двери: "+formatArea(doorAreaM2)+
-          " м² · окна: "+formatArea(windowAreaM2)+" м² · размер: "+
-          formatCentimetres(totalLengthCm)+" × "+formatCentimetres(wallHeightM*100)+" см.";
+        areaSelectionDetail.textContent="Длина всей стены: "+formatCentimetres(totalLengthCm)+
+          " см · высота: "+formatCentimetres(wallHeightM*100)+" см.";
+      }
+      if(selectedRoomSummary){
+        selectedRoomSummary.hidden=false;
+        selectedRoomSummary.textContent=(room?.name||"Комната")+" · все стены: "+
+          formatArea(roomMetric?.wallM2||0)+" м² (чистая площадь)";
       }
       openAreaPanel();
     }
@@ -1420,7 +1459,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const wallPickingEnabled=wallGroup.visible&&(!wallOpacityInput||Number(wallOpacityInput.value)>0);
       if(wallPickingEnabled){
         for(const hit of areaRaycaster.intersectObjects(wallGroup.children,false)){
-          hits.push({distance:hit.distance,type:"wall",wallId:hit.object.userData.wallId,roomIds:hit.object.userData.roomIds||[]});
+          hits.push({distance:hit.distance,type:"wall",wallId:hit.object.userData.wallId,point:hit.point});
+        }
+      }
+      // Doors and window frames/glass block wall picking so a click on an opening never selects the wall behind it.
+      for(const blockerGroup of [doorGroup,windowGroup]){
+        if(!blockerGroup.visible)continue;
+        for(const hit of areaRaycaster.intersectObjects(blockerGroup.children,false)){
+          hits.push({distance:hit.distance,type:"blocker"});
         }
       }
       if(floorGroup.visible){
@@ -1430,8 +1476,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
       hits.sort((a,b)=>a.distance-b.distance);
       const hit=hits[0];
-      if(!hit)return;
-      if(hit.type==="wall")selectWallArea(hit.wallId);
+      if(!hit){clearAreaSelection();return;}
+      if(hit.type==="blocker")return;
+      if(hit.type==="wall")selectWallArea(hit.wallId,hit.point);
       else selectRoomAreas("floor",[hit.roomId]);
     });
     canvas.addEventListener("pointercancel",()=>{areaPointerDown=null;});
