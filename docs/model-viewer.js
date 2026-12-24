@@ -81,6 +81,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       setWallOpacity(wallOpacityInput.value);
     }
     const doorMaterial=new THREE.MeshStandardMaterial({color:0x9b7654,roughness:0.72});
+    const skirtingMaterial=new THREE.MeshStandardMaterial({color:0x8e806e,roughness:0.88});
     const glassMaterial=new THREE.MeshPhysicalMaterial({color:0x75b9d1,roughness:0.18,metalness:0.08,transparent:true,opacity:0.62,transmission:0.12});
     const frameMaterial=new THREE.MeshStandardMaterial({color:0xd3ddd8,roughness:0.5});
     const furnitureMaterials={
@@ -156,7 +157,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const openings=[];
       for(const d of data.doors.filter(x=>x.wallId===wall.id)){
         const c=d.position*len,w=d.widthCm*10;
-        openings.push({u0:Math.max(0,c-w/2),u1:Math.min(len,c+w/2),y0:0,y1:Math.min(height,d.heightCm*10),kind:"door"});
+        const bottomOffsetMm=Math.max(0,Number(d.bottomOffsetCm)||0)*10;
+        const doorHeightMm=Math.max(0,Number(d.heightCm)||0)*10;
+        const y0=Math.min(height,bottomOffsetMm);
+        openings.push({u0:Math.max(0,c-w/2),u1:Math.min(len,c+w/2),y0,y1:Math.min(height,y0+doorHeightMm),kind:"door",bottomOffsetMm});
       }
       for(const w of data.windows.filter(x=>x.wallId===wall.id)){
         const c=w.position*len,ww=w.widthCm*10;
@@ -200,8 +204,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         if(o.kind==="radiator-niche")continue;
         const mid=(o.u0+o.u1)/2,px=x1+ux*mid,pz=z1+uz*mid,ow=o.u1-o.u0;
         if(o.kind==="door"){
-          const leafW=Math.max(ow-55,90),leafH=Math.max(o.y1-35,100);
-          wallBox(doorGroup,px,pz,leafH/2,leafW,leafH,28,angle,doorMaterial);
+          const openingHeight=o.y1-o.y0;
+          const leafW=Math.max(ow-55,90),leafH=Math.max(openingHeight-35,100);
+          if(o.bottomOffsetMm>0){
+            wallBox(doorGroup,px,pz,o.bottomOffsetMm/2,ow,o.bottomOffsetMm,thick+20,angle,skirtingMaterial);
+          }
+          wallBox(doorGroup,px,pz,o.y0+leafH/2,leafW,leafH,28,angle,doorMaterial);
         }else{
           const moveX=o.windowId===kitchenWindowFeature?.windowId?kitchenWindowFeature.windowOffset.x:0;
           const moveZ=o.windowId===kitchenWindowFeature?.windowId?kitchenWindowFeature.windowOffset.z:0;
@@ -466,6 +474,36 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     }
     function buildDimensionLayer(group,y,is3D){
       const wallColor=0xd4e7d8,doorColor=0xf0b875,windowColor=0x75c9e8,overallColor=0xffffff;
+      for(const measurement of data.features?.verifiedInteriorMeasurements||[]){
+        if(measurement.status!=="verified"||!measurement.start||!measurement.end)continue;
+        const a={x:measurement.start.x*10,z:measurement.start.y*10};
+        const b={x:measurement.end.x*10,z:measurement.end.y*10};
+        const offset={x:(Number(measurement.offsetCm?.x)||0)*10,z:(Number(measurement.offsetCm?.y)||0)*10};
+        addPlanDimension(group,
+          {x:a.x+offset.x,z:a.z+offset.z},
+          {x:b.x+offset.x,z:b.z+offset.z},
+          a,b,y,String(measurement.label||formatCentimetres(Number(measurement.valueMm)/10)+" см"),
+          0x9fc8f2,1050);
+      }
+      for(const measurement of data.features?.verifiedElectricalMeasurements||[]){
+        if(!is3D||measurement.status!=="verified"||!measurement.symbolId)continue;
+        const symbol=(data.symbols||[]).find(item=>item.id===measurement.symbolId);
+        if(!symbol?.position)continue;
+        const x=symbol.position.x*10,z=symbol.position.y*10;
+        const ceilingY=Number(data.metadata.wallHeightMm)||2500;
+        const mountY=ceilingY-Number(measurement.ceilingClearanceMm||0);
+        const dimensionX=x+150;
+        const a=new THREE.Vector3(x,mountY,z),b=new THREE.Vector3(x,ceilingY,z);
+        const da=new THREE.Vector3(dimensionX,mountY,z),db=new THREE.Vector3(dimensionX,ceilingY,z);
+        addDimensionLine(group,a,da,0xf0b875);
+        addDimensionLine(group,b,db,0xf0b875);
+        addDimensionLine(group,da,db,0xf0b875);
+        for(const point of [da,db]){
+          addDimensionLine(group,new THREE.Vector3(point.x-48,point.y,point.z),new THREE.Vector3(point.x+48,point.y,point.z),0xf0b875);
+        }
+        const label=makeDimensionLabel(String(measurement.label||"66 см от потолка"),0xf0b875,760);
+        if(label){label.position.set(dimensionX+250,(mountY+ceilingY)/2,z);group.add(label);}
+      }
       (data.walls||[]).forEach((wall,index)=>{
         const x1=wall.start.x*10,z1=wall.start.y*10,x2=wall.end.x*10,z2=wall.end.y*10;
         const lengthCm=Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y);
@@ -491,8 +529,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
             {x:refStart.x+normal.x*offset,z:refStart.z+normal.z*offset},
             {x:refEnd.x+normal.x*offset,z:refEnd.z+normal.z*offset},
             refStart,refEnd,y,
-            "Д "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(door.heightCm)||0)+" см",
-            doorColor,900);
+            "Д "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(door.heightCm)||0)+" см"+
+              (Number(door.bottomOffsetCm)>0?" · низ +"+formatCentimetres(Number(door.bottomOffsetCm))+" см":""),
+            doorColor,1000);
         }
         for(const window of (data.windows||[]).filter(item=>item.wallId===wall.id)){
           const centerCm=Number(window.position)*lengthCm,half=(Number(window.widthCm)||0)/2;
@@ -617,7 +656,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const style=markerStyle[symbol.catalogId];if(!style||!symbol.position)continue;
       let y;
       if(symbol.catalogId==="sym_outlet"||symbol.catalogId==="sym_switch"){
-        y=Math.max(50,(Number(symbol.elevationCm)||90)*10);
+        const wallHeight=Number(data.metadata.wallHeightMm)||2500;
+        const ceilingClearanceMm=Number(symbol.ceilingClearanceMm);
+        y=Number.isFinite(ceilingClearanceMm)?Math.max(50,wallHeight-ceilingClearanceMm):Math.max(50,(Number(symbol.elevationCm)||90)*10);
       }else if(symbol.catalogId==="sym_ceiling_light"){
         y=lightLevel;
       }else{
