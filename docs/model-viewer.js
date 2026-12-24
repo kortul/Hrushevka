@@ -860,22 +860,38 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
     const kitchenDoorsToggle=document.getElementById("kitchenDoorsToggle");
     const kitchenDoorSummary=document.getElementById("kitchenDoorSummary");
+    const kitchenDoorList=document.getElementById("kitchenDoorList");
     const kitchenDoorCollisionSummary=document.getElementById("kitchenDoorCollisionSummary");
     let lastDoorCollisionText="";
     function refreshKitchenDoorSummary(){
-      const stats=kitchenOptionLayers.doorStatsByOption[selectedKitchenId]||{count:0,maxLeafWidthMm:0,maxProjectionMm:0};
+      const stats=kitchenOptionLayers.doorStatsByOption[selectedKitchenId]||{count:0,maxLeafWidthMm:0,maxProjectionMm:0,details:[]};
       const fridgeStats=kitchenOptionLayers.fridgeDoorStats;
       if(kitchenDoorSummary){
         kitchenDoorSummary.textContent=
-          "Гарнитур: "+stats.count+" створок · вынос до "+Math.round(stats.maxProjectionMm)+" мм. "+
-          "LG: 2 дверцы · "+fridgeStats.roomProjectionMm+" мм в комнату, боковой сдвиг "+fridgeStats.sideSweepMm+" мм при 110° (угол для просмотра, не паспортный максимум).";
+          "Гарнитур: "+stats.count+" створок · максимальный вынос "+Math.round(stats.maxProjectionMm)+" мм при 90°. "+
+          "LG: 2 дверцы · "+fridgeStats.roomProjectionMm+" мм в комнату и "+fridgeStats.sideSweepMm+
+          " мм бокового сдвига при 110° (условный угол просмотра).";
+      }
+      if(kitchenDoorList){
+        kitchenDoorList.replaceChildren();
+        const rows=[
+          ...(stats.details||[]),
+          ...(fridgeStats.details||[]).map(item=>({...item,hingeSideLabel:item.hingeSideLabel+" · 110° условно"}))
+        ];
+        for(const item of rows){
+          const line=document.createElement("p");
+          line.className="kitchen-door-row";
+          line.textContent=item.name+": фасад "+item.widthMm+" мм · вынос "+item.projectionMm+
+            " мм · петли "+item.hingeSideLabel+".";
+          kitchenDoorList.appendChild(line);
+        }
       }
       if(kitchenDoorsToggle){
         kitchenDoorsToggle.textContent=kitchenDoorsOpen?"Закрыть все двери":"Открыть все двери";
         kitchenDoorsToggle.setAttribute("aria-pressed",String(kitchenDoorsOpen));
       }
       if(!kitchenDoorsOpen&&kitchenDoorCollisionSummary){
-        kitchenDoorCollisionSummary.textContent="Выберите «Открыть все двери», чтобы проверить пересечения створок, стен и мебели.";
+        kitchenDoorCollisionSummary.textContent="Откройте двери, чтобы проверить их траектории относительно корпусов, столешницы, холодильника, стен и мебели.";
         kitchenDoorCollisionSummary.dataset.status="idle";
       }
     }
@@ -896,8 +912,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const activePivots=new Set(active.map(item=>item.pivot));
       const staticKitchenMeshes=(selectedKitchenGroup?.children||[])
         .filter(object=>object.isMesh&&object.visible&&!activePivots.has(object));
-      const staticFridgeMeshes=(fridgeGroup?.children||[])
-        .filter(object=>object.isMesh&&object.visible&&!activePivots.has(object));
+      const staticFridgeMeshes=fridgeGroup?.visible?(fridgeGroup.children||[])
+        .filter(object=>object.isMesh&&object.visible&&!activePivots.has(object)):[];
       obstacles.push(
         ...staticKitchenMeshes.map(object=>({object,label:"корпус/столешница гарнитура"})),
         ...staticFridgeMeshes.map(object=>({object,label:"корпус холодильника"}))
@@ -926,7 +942,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
             if(item.isFridge&&obstacle.label==="корпус холодильника")continue;
             if(sweepBounds.intersectsBox(obstacle.bounds)){
               recordHit(item,obstacle.label);
-              break;
             }
           }
           for(const other of active){
