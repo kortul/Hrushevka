@@ -318,6 +318,13 @@ body[data-view-mode^="design"] .viewer-model-buttons #modelDimensionsToggle,body
 }
 .kitchen-door-collision[data-status="clear"]{border-color:#668d70;color:#bfe0c5}
 .kitchen-door-collision[data-status="warning"]{border-color:#b96b5e;color:#ffc1b7}
+.kitchen-door-details{border:1px solid #405346;border-radius:7px;background:#19271f;color:#c7d4ca}
+.kitchen-door-details>summary{padding:7px 9px;font-size:8px;font-weight:700;cursor:pointer}
+.kitchen-door-list{max-height:150px;overflow:auto;padding:0 9px 7px}
+.kitchen-door-row{margin:5px 0;color:#aebeb2;font-size:8px;line-height:1.4}
+:root[data-theme="light"] .kitchen-door-details{border-color:#d0ddcf;background:#eaf1e8;color:#405545}
+:root[data-theme="light"] .kitchen-door-row{color:#536a58}
+
 :root[data-theme="light"] .kitchen-door-toggle{border-color:#729879;background:#dcebdd;color:#2e5739}
 :root[data-theme="light"] .kitchen-door-toggle[aria-pressed="true"]{border-color:#b8894b;background:#f4e7d2;color:#68461d}
 :root[data-theme="light"] .kitchen-door-summary,
