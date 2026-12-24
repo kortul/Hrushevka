@@ -905,7 +905,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       refreshKitchenFitSummary();
       lastDoorCollisionText="";
       refreshKitchenDoorSummary();
-      if(kitchenDoorsOpen){kitchenOptionLayers.setDoorsOpen(true);doorPreviewNeedsRefocus=true;}
+      if(kitchenDoorsOpen)kitchenOptionLayers.setDoorsOpen(true);
       if(refocus&&kitchenModeActive)focusKitchen();
     }
 
@@ -944,7 +944,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const kitchenDoorList=document.getElementById("kitchenDoorList");
     const kitchenDoorCollisionSummary=document.getElementById("kitchenDoorCollisionSummary");
     let lastDoorCollisionText="";
-    let doorPreviewNeedsRefocus=false;
     function refreshKitchenDoorSummary(){
       const stats=kitchenOptionLayers.doorStatsByOption[selectedKitchenId]||{count:0,maxLeafWidthMm:0,maxProjectionMm:0,details:[]};
       const fridgeStats=kitchenOptionLayers.fridgeDoorStats;
@@ -1060,7 +1059,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     kitchenDoorsToggle?.addEventListener("click",()=>{
       kitchenDoorsOpen=!kitchenDoorsOpen;
       kitchenOptionLayers.setDoorsOpen(kitchenDoorsOpen);
-      doorPreviewNeedsRefocus=kitchenDoorsOpen;
       refreshKitchenDoorSummary();
       lastDoorCollisionText="";
       if(!kitchenDoorsOpen){
@@ -1069,7 +1067,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           item.panelMaterial.emissive?.setHex(0x000000);
         }
         lastDoorCollisionText="";
-        doorPreviewNeedsRefocus=false;
       }
     });
 
@@ -1109,7 +1106,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       kitchenModeActive=Boolean(enabled);
       if(!kitchenModeActive&&kitchenDoorsOpen){
         kitchenDoorsOpen=false;
-        doorPreviewNeedsRefocus=false;
         kitchenOptionLayers.setDoorsOpen(false);
         lastDoorCollisionText="";
         for(const item of kitchenOptionLayers.doorControllers){
@@ -1404,10 +1400,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const doorsSettled=kitchenOptionLayers.updateDoors(deltaSeconds);
       if(kitchenDoorsOpen&&doorsSettled&&!lastDoorCollisionText){
         inspectKitchenDoorCollisions();
-        if(doorPreviewNeedsRefocus){
-          doorPreviewNeedsRefocus=false;
-          if(kitchenModeActive)focusKitchen();
-        }
       }
       if(activeView==="3d"&&targetDist!==null){
         const direction=new THREE.Vector3().subVectors(camera3D.position,controls.target);
