@@ -661,7 +661,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       furnitureGroup.add(group);
     }
 
-    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-7");
+    const {createKitchenOptionLayers}=await import("./kitchen-options.js?v=20261224-kitchen-8");
     const kitchenOptionLayers=createKitchenOptionLayers(THREE,data);
     asBuiltGroup.add(kitchenOptionLayers.root);
 
