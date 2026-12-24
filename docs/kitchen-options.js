@@ -22,7 +22,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const wallZs=longWall?[longWall.start.y,longWall.end.y].map(v=>v*10):[-2491.6,138.4];
   const bathroomSideZ=Math.max(...wallZs);
   const gasSideZ=Math.min(...wallZs);
-  const fridgeAlongWall=650;
+  const fridgeAlongWall=600;
   const wallLength=Math.abs(bathroomSideZ-gasSideZ);
   const availableKitchenRun=Math.max(0,wallLength-fridgeAlongWall);
   const fitByOption={};
@@ -236,11 +236,11 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   // Fridge stays in the bathroom-side corner; the kitchen run starts immediately beside it.
   const fridge=new THREE.Group();
   fridge.name="Холодильник · эскиз 600×650×1850";
-  box(fridge,600,1850,650,0,925,0,fridgeBody);
-  box(fridge,18,1780,612,309,925,0,fridgeFront);
-  box(fridge,15,110,22,322,1030,-220,steel);
-  box(fridge,15,110,22,322,1030,220,steel);
-  fridge.position.set(wallX-1000,0,bathroomSideZ-325);
+  box(fridge,650,1850,600,0,925,0,fridgeBody);
+  box(fridge,18,1780,562,334,925,0,fridgeFront);
+  box(fridge,15,110,22,347,1030,-200,steel);
+  box(fridge,15,110,22,347,1030,200,steel);
+  fridge.position.set(wallX-325,0,bathroomSideZ-300);
   fridge.rotation.y=Math.PI;
   layers.kitchen_fridge=fridge;
   root.add(fridge);
