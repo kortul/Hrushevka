@@ -444,17 +444,18 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const fridgeFrontX=fridgeDepthMm/2+11;
   const freezerDoorHeight=610,doorGap=18;
   const upperDoorHeight=fridgeHeightMm-freezerDoorHeight-doorGap;
-  // Preview hinge side is a test assumption on the kitchen/gas side; LG allows service-led reversal.
+  // The fridge group is rotated 180° below: local -Z maps to the bathroom/external-corner side in world space.
+  // Keep the hinges on that side and swing outward into the room (local +110° before the parent rotation).
   addSwingDoor(fridge,{
     name:"LG · верхняя дверца",pivotX:fridgeFrontX,pivotY:freezerDoorHeight+doorGap,
-    hingeZ:fridgeWidthMm/2,width:fridgeWidthMm,height:upperDoorHeight,
-    leafDirection:-1,openAngleDeg:-110,hingeSideLabel:"условно со стороны гарнитура / газа",
+    hingeZ:-fridgeWidthMm/2,width:fridgeWidthMm,height:upperDoorHeight,
+    leafDirection:1,openAngleDeg:110,hingeSideLabel:"со стороны ванной / внешнего угла",
     panelOffsetX:-9,material:fridgeFront,isFridge:true
   });
   addSwingDoor(fridge,{
     name:"LG · дверца морозилки",pivotX:fridgeFrontX,pivotY:0,
-    hingeZ:fridgeWidthMm/2,width:fridgeWidthMm,height:freezerDoorHeight,
-    leafDirection:-1,openAngleDeg:-110,hingeSideLabel:"условно со стороны гарнитура / газа",
+    hingeZ:-fridgeWidthMm/2,width:fridgeWidthMm,height:freezerDoorHeight,
+    leafDirection:1,openAngleDeg:110,hingeSideLabel:"со стороны ванной / внешнего угла",
     panelOffsetX:-9,material:fridgeFront,isFridge:true
   });
   fridge.position.set(
