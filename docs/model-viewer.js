@@ -726,9 +726,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       controls.enableDamping=true;
       controls.dampingFactor=0.08;
       controls.screenSpacePanning=true;
-      controls.enableZoom=false;
+      // Keep native OrbitControls zoom enabled: mouse wheel and two-finger pinch
+      // both use this path. The custom wheel handler is removed to avoid double zoom.
+      controls.enableZoom=true;
       controls.minDistance=minCameraDistance;
       controls.maxDistance=sceneViewMaxDistance;
+      controls.minZoom=0.45;
+      controls.maxZoom=12;
+      controls.zoomSpeed=0.9;
       if(activeView==="3d"){
         controls.enableRotate=true;
         controls.rotateSpeed=0.8;
@@ -921,18 +926,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     document.getElementById("kitchenModeTab")?.addEventListener("click",()=>setKitchenMode(!kitchenModeActive));
     document.getElementById("openKitchenEditor")?.addEventListener("click",()=>setKitchenMode(true));
     document.getElementById("exitKitchenEditor")?.addEventListener("click",()=>setKitchenMode(false));
-
-    canvas.addEventListener("wheel",ev=>{
-      ev.preventDefault();
-      const factor=Math.exp(-ev.deltaY*0.0012);
-      if(activeView==="2d"){
-        targetOrthoZoom=THREE.MathUtils.clamp(camera2D.zoom*factor,0.45,12);
-      }else{
-        const direction=new THREE.Vector3().subVectors(camera.position,controls.target);
-        const distance=direction.length();
-        targetDist=THREE.MathUtils.clamp(distance/factor,minCameraDistance,sceneViewMaxDistance);
-      }
-    },{passive:false});
 
     function focusKitchen(){
       setViewMode("3d",false);
