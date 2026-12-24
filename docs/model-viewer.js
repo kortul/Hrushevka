@@ -824,7 +824,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       refreshKitchenFitSummary();
       lastDoorCollisionText="";
       refreshKitchenDoorSummary();
-      if(kitchenDoorsOpen)kitchenOptionLayers.setDoorsOpen(true);
+      if(kitchenDoorsOpen){kitchenOptionLayers.setDoorsOpen(true);doorPreviewNeedsRefocus=true;}
       if(refocus&&kitchenModeActive)focusKitchen();
     }
 
@@ -863,6 +863,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const kitchenDoorList=document.getElementById("kitchenDoorList");
     const kitchenDoorCollisionSummary=document.getElementById("kitchenDoorCollisionSummary");
     let lastDoorCollisionText="";
+    let doorPreviewNeedsRefocus=false;
     function refreshKitchenDoorSummary(){
       const stats=kitchenOptionLayers.doorStatsByOption[selectedKitchenId]||{count:0,maxLeafWidthMm:0,maxProjectionMm:0,details:[]};
       const fridgeStats=kitchenOptionLayers.fridgeDoorStats;
@@ -978,6 +979,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     kitchenDoorsToggle?.addEventListener("click",()=>{
       kitchenDoorsOpen=!kitchenDoorsOpen;
       kitchenOptionLayers.setDoorsOpen(kitchenDoorsOpen);
+      doorPreviewNeedsRefocus=kitchenDoorsOpen;
       refreshKitchenDoorSummary();
       lastDoorCollisionText="";
       if(!kitchenDoorsOpen){
@@ -986,6 +988,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           item.panelMaterial.emissive?.setHex(0x000000);
         }
         lastDoorCollisionText="";
+        doorPreviewNeedsRefocus=false;
       }
     });
 
@@ -1023,6 +1026,17 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
     function setKitchenMode(enabled){
       kitchenModeActive=Boolean(enabled);
+      if(!kitchenModeActive&&kitchenDoorsOpen){
+        kitchenDoorsOpen=false;
+        doorPreviewNeedsRefocus=false;
+        kitchenOptionLayers.setDoorsOpen(false);
+        lastDoorCollisionText="";
+        for(const item of kitchenOptionLayers.doorControllers){
+          item.panelMaterial.color.setHex(item.panelOriginalColor);
+          item.panelMaterial.emissive?.setHex(0x000000);
+        }
+        refreshKitchenDoorSummary();
+      }
       document.body.dataset.kitchenMode=kitchenModeActive?"true":"false";
       document.body.dataset.viewMode=kitchenModeActive?"kitchen":"asbuilt";
       const panel=document.getElementById("kitchenEditorPanel");
@@ -1307,7 +1321,13 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const deltaSeconds=Math.min(0.05,Math.max(0,(frameTime-previousFrameTime)/1000));
       previousFrameTime=frameTime;
       const doorsSettled=kitchenOptionLayers.updateDoors(deltaSeconds);
-      if(kitchenDoorsOpen&&doorsSettled&&!lastDoorCollisionText)inspectKitchenDoorCollisions();
+      if(kitchenDoorsOpen&&doorsSettled&&!lastDoorCollisionText){
+        inspectKitchenDoorCollisions();
+        if(doorPreviewNeedsRefocus){
+          doorPreviewNeedsRefocus=false;
+          if(kitchenModeActive)focusKitchen();
+        }
+      }
       if(activeView==="3d"&&targetDist!==null){
         const direction=new THREE.Vector3().subVectors(camera3D.position,controls.target);
         const currentDistance=direction.length();
