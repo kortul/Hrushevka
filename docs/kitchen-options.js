@@ -26,7 +26,12 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   // Model X = depth, Z = width along the kitchen wall. Leveling feet are adjustable;
   // the available manual does not publish a numeric adjustment range.
   const fridgeWidthMm=595, fridgeDepthMm=643, fridgeHeightMm=1737;
-  const fridgeAlongWall=fridgeWidthMm;
+  // LG manual: at least 50 mm free at the sides, rear and top.
+  const fridgeSideClearanceMm=50, fridgeRearClearanceMm=50;
+  // The cabinetry stops 50 mm before the refrigerator's opposite side.
+  const fridgeAlongWall=fridgeWidthMm+2*fridgeSideClearanceMm;
+  const doorControllers=[];
+  const doorStatsByOption={};
   const wallLength=Math.abs(bathroomSideZ-gasSideZ);
   const availableKitchenRun=Math.max(0,wallLength-fridgeAlongWall);
   const fitByOption={};
@@ -50,27 +55,83 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     box(group,14,13,18,x,y,z-length/2,steel);
     box(group,14,13,18,x,y,z+length/2,steel);
   }
-  function addBaseModule(group,zCenter,width,style){
+  function addSwingDoor(parent,options){
+    const {
+      name,optionId=null,pivotX,pivotY=0,hingeZ,width,height,leafDirection=1,
+      openAngleDeg=-90,panelOffsetX=9,material=fridgeFront,isFridge=false
+    }=options;
+    const pivot=new THREE.Group();
+    pivot.name=name+" · петля";
+    pivot.position.set(pivotX,pivotY,hingeZ);
+    const panelMaterial=material.clone();
+    const panel=box(pivot,18,height,width,panelOffsetX,height/2,leafDirection*width/2,panelMaterial);
+    panel.name=name+" · фасад";
+    // A restrained bar handle is deliberately schematic; hinge side is explicit in the preview.
+    const handleX=panelOffsetX>0?-7:7;
+    const handle=box(pivot,12,132,16,handleX,height*0.52,leafDirection*(width-58),steel);
+    handle.name=name+" · ручка";
+    parent.add(pivot);
+
+    const arcPoints=[];
+    const angle=THREE.MathUtils.degToRad(openAngleDeg);
+    for(let i=0;i<=36;i++){
+      const t=angle*i/36;
+      const dx=Math.sin(t)*leafDirection*width;
+      const dz=Math.cos(t)*leafDirection*width;
+      arcPoints.push(new THREE.Vector3(pivotX+dx,8,hingeZ+dz));
+    }
+    const arc=new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(arcPoints),
+      new THREE.LineBasicMaterial({color:isFridge?0x79b9d1:0xd9c19a,transparent:true,opacity:0.72,depthTest:true})
+    );
+    arc.name=name+" · траектория";
+    parent.add(arc);
+    arc.visible=false;
+    const controller={
+      name,optionId,isFridge,pivot,panel,arc,widthMm:width,heightMm:height,
+      openAngleRad:angle,openAngleDeg,panelOriginalColor:panelMaterial.color.getHex(),
+      panelMaterial,targetRotation:0,hingeZ,pivotX
+    };
+    doorControllers.push(controller);
+    return controller;
+  }
+  function addDoorSet(parent,{name,optionId,startZ,width,pivotX,pivotY,height,material,splitWide=true}){
+    const count=splitWide&&width>600?2:1;
+    const leafNominal=width/count;
+    for(let i=0;i<count;i++){
+      const leafWidth=leafNominal-8;
+      const segmentStart=startZ+i*leafNominal;
+      addSwingDoor(parent,{
+        name:name+" · "+(i+1),optionId,pivotX,pivotY,
+        hingeZ:segmentStart+4,width:leafWidth,height,
+        leafDirection:1,openAngleDeg:-90,panelOffsetX:9,material
+      });
+    }
+  }
+  function addBaseModule(group,zCenter,width,style,startZ,optionId,moduleIndex){
     const bodyDepth=style.baseDepth;
-    const counterDepth=style.counterDepth;
     const bodyHeight=style.baseHeight;
     const plinthHeight=style.plinthHeight;
-    const topThickness=style.topThickness;
     const bodyCenterX=wallX-bodyDepth/2;
     const bodyFrontX=wallX-bodyDepth-9;
-    const counterCenterX=wallX-counterDepth/2;
     box(group,bodyDepth-18,bodyHeight,width-16,bodyCenterX,plinthHeight+bodyHeight/2,zCenter,style.body);
     box(group,bodyDepth-24,plinthHeight,width-26,bodyCenterX,plinthHeight/2,zCenter,style.plinth);
-    box(group,18,bodyHeight-20,width-34,bodyFrontX,plinthHeight+bodyHeight/2,zCenter,style.front);
-    addHandle(group,bodyFrontX-10,plinthHeight+bodyHeight*0.68,zCenter,width>620?120:88);
+    addDoorSet(group,{
+      name:optionId+" · нижний модуль "+(moduleIndex+1),
+      optionId,startZ,width,pivotX:bodyFrontX-9,pivotY:plinthHeight+10,
+      height:bodyHeight-20,material:style.front
+    });
   }
-  function addUpperModule(group,zCenter,width,style){
+  function addUpperModule(group,zCenter,width,style,startZ,optionId,moduleIndex){
     const depth=style.upperDepth,height=style.upperHeight;
     const centerX=wallX-depth/2,frontX=wallX-depth-9;
     const centerY=style.upperCenterY;
     box(group,depth-14,height-14,width-16,centerX,centerY,zCenter,style.body);
-    box(group,18,height-40,width-34,frontX,centerY,zCenter,style.front);
-    addHandle(group,frontX-10,centerY-height*0.28,zCenter,width>620?120:88);
+    addDoorSet(group,{
+      name:optionId+" · верхний модуль "+(moduleIndex+1),
+      optionId,startZ,width,pivotX:frontX-9,
+      pivotY:centerY-(height-40)/2,height:height-40,material:style.front
+    });
     box(group,depth+4,22,width,centerX,centerY+height/2-11,zCenter,style.trim);
   }
 
@@ -170,22 +231,30 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     const endZ=bathroomSideZ-fridgeAlongWall;
     const startZ=endZ-totalWidth;
     let cursor=startZ;
-    for(const width of widths){
-      addBaseModule(group,cursor+width/2,width,style);
+    for(let i=0;i<widths.length;i++){
+      const width=widths[i];
+      addBaseModule(group,cursor+width/2,width,style,cursor,id,i);
       cursor+=width;
     }
     cursor=startZ;
-    for(const width of style.upperWidths||widths){
-      addUpperModule(group,cursor+width/2,width,style);
+    const upperWidths=style.upperWidths||widths;
+    for(let i=0;i<upperWidths.length;i++){
+      const width=upperWidths[i];
+      addUpperModule(group,cursor+width/2,width,style,cursor,id,i);
       cursor+=width;
     }
     const counterTopY=style.plinthHeight+style.baseHeight+style.topThickness;
-    // One continuous slab keeps the sink area free of cabinet-to-cabinet seams.
     box(group,style.counterDepth,style.topThickness,totalWidth,wallX-style.counterDepth/2,
       counterTopY-style.topThickness/2,startZ+totalWidth/2,style.top);
     addSinkOnCounter(group,counterTopY,style.counterDepth,style.baseDepth,startZ,endZ);
     const fit=addFitMarker(group,startZ);
     fitByOption[id]={...fit,totalWidth,availableKitchenRun};
+    const optionDoors=doorControllers.filter(item=>item.optionId===id);
+    doorStatsByOption[id]={
+      count:optionDoors.length,
+      maxLeafWidthMm:Math.max(0,...optionDoors.map(item=>item.widthMm)),
+      maxProjectionMm:Math.max(0,...optionDoors.map(item=>item.widthMm*Math.sin(Math.abs(item.openAngleRad))))
+    };
     layers[id]=group;
     root.add(group);
     group.visible=false;
@@ -241,13 +310,45 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   // Keep the full manufacturer envelope inside the measured kitchen corner.
   const fridge=new THREE.Group();
   fridge.name="LG GA-B379SEQL · Ш595 × Г643 × В1737 мм";
+  // Body envelope is exact; the split between upper/lower door heights is illustrative.
   box(fridge,fridgeDepthMm,fridgeHeightMm,fridgeWidthMm,0,fridgeHeightMm/2,0,fridgeBody);
-  box(fridge,18,1667,fridgeWidthMm-38,fridgeDepthMm/2-9,fridgeHeightMm/2,0,fridgeFront);
-  fridge.position.set(wallX-fridgeDepthMm/2,0,bathroomSideZ-fridgeWidthMm/2);
+  const cavity=mat(0x26343a,0.82);
+  box(fridge,12,fridgeHeightMm-44,fridgeWidthMm-42,fridgeDepthMm/2+2,fridgeHeightMm/2,0,cavity);
+  // Shelves/drawers are only visual cues, not a component-accurate interior model.
+  for(const y of [790,1110,1405]){
+    box(fridge,fridgeDepthMm-36,10,fridgeWidthMm-68,fridgeDepthMm/2-9,y,0,steel);
+  }
+  const fridgeFrontX=fridgeDepthMm/2+11;
+  const freezerDoorHeight=610,doorGap=18;
+  const upperDoorHeight=fridgeHeightMm-freezerDoorHeight-doorGap;
+  // The official product gallery shows the factory hinge side. The family allows professional reversal.
+  addSwingDoor(fridge,{
+    name:"LG · верхняя дверца",pivotX:fridgeFrontX,pivotY:freezerDoorHeight+doorGap,
+    hingeZ:fridgeWidthMm/2,width:fridgeWidthMm,height:upperDoorHeight,
+    leafDirection:-1,openAngleDeg:-110,panelOffsetX:-9,material:fridgeFront,isFridge:true
+  });
+  addSwingDoor(fridge,{
+    name:"LG · дверца морозилки",pivotX:fridgeFrontX,pivotY:0,
+    hingeZ:fridgeWidthMm/2,width:fridgeWidthMm,height:freezerDoorHeight,
+    leafDirection:-1,openAngleDeg:-110,panelOffsetX:-9,material:fridgeFront,isFridge:true
+  });
+  fridge.position.set(
+    wallX-fridgeRearClearanceMm-fridgeDepthMm/2,
+    0,
+    bathroomSideZ-fridgeSideClearanceMm-fridgeWidthMm/2
+  );
   fridge.rotation.y=Math.PI;
   layers.kitchen_fridge=fridge;
   root.add(fridge);
   fridge.visible=true;
+  const fridgeProjection=fridgeWidthMm*Math.sin(THREE.MathUtils.degToRad(110));
+  const fridgeSideSweep=fridgeWidthMm*Math.max(0,-Math.cos(THREE.MathUtils.degToRad(110)));
+  const fridgeDoorStats={
+    count:2,widthMm:fridgeWidthMm,angleDeg:110,
+    roomProjectionMm:Math.round(fridgeProjection),
+    sideSweepMm:Math.round(fridgeSideSweep),
+    angleNote:"110° is an illustrative preview angle; LG specifies more than 90° for shelf/drawer removal at a side wall, but does not publish an exact maximum angle."
+  };
 
   // Exact plan anchor for gas; the stem only visualizes the anchor elevation.
   const gas=new THREE.Group();
@@ -274,5 +375,33 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   root.add(gas);
   gas.visible=true;
 
-  return {root,layers,layout:{wallX,bathroomSideZ,gasSideZ,gasX,gasZ,wallLength,fridgeAlongWall,availableKitchenRun,fitByOption}};
+  function setDoorsOpen(open){
+    doorsOpen=Boolean(open);
+    for(const item of doorControllers){
+      item.targetRotation=doorsOpen?item.openAngleRad:0;
+      item.arc.visible=doorsOpen;
+    }
+  }
+  function updateDoors(deltaSeconds){
+    const alpha=1-Math.exp(-9*Math.max(0,Math.min(0.1,deltaSeconds)));
+    let settled=true;
+    for(const item of doorControllers){
+      const difference=item.targetRotation-item.pivot.rotation.y;
+      if(Math.abs(difference)>0.001){
+        item.pivot.rotation.y+=difference*alpha;
+        settled=false;
+      }else{
+        item.pivot.rotation.y=item.targetRotation;
+      }
+    }
+    return settled;
+  }
+  return {
+    root,layers,doorControllers,setDoorsOpen,updateDoors,doorStatsByOption,fridgeDoorStats,
+    layout:{
+      wallX,bathroomSideZ,gasSideZ,gasX,gasZ,wallLength,
+      fridgeAlongWall,fridgeSideClearanceMm,fridgeRearClearanceMm,
+      availableKitchenRun,fitByOption
+    }
+  };
 }
