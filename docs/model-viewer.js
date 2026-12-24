@@ -858,6 +858,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           child.visible=!enabled||ids.some(id=>kitchenBathroomRoomIds.has(id));
         }
       }
+      const layerParents=[
+        ["walls",wallGroup],["windows",windowGroup],["doors",doorGroup],
+        ["furniture",furnitureGroup],["markers",markerGroup]
+      ];
+      for(const [key,group] of layerParents){
+        const input=document.querySelector('[data-model-layer="'+key+'"]');
+        group.visible=enabled?true:(input?.checked??true);
+      }
       floorGroup.visible=enabled?false:(document.querySelector('[data-model-layer="floor"]')?.checked??true);
       kitchenFocusFloorGroup.visible=enabled;
       roomGroup.visible=enabled?true:(document.querySelector('[data-model-layer="rooms"]')?.checked??false);
@@ -885,6 +893,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         tab.setAttribute("aria-pressed",String(kitchenModeActive));
       }
       if(drawer)drawer.open=false;
+      const areaPanel=document.getElementById("modelAreaPanel");
+      const areaToggle=document.getElementById("modelAreaToggle");
+      if(kitchenModeActive&&areaPanel){areaPanel.hidden=true;if(areaToggle)areaToggle.setAttribute("aria-expanded","false");}
+      const dockButton=document.getElementById("modelKitchenFocus");
+      if(dockButton)dockButton.classList.toggle("is-active",kitchenModeActive);
       setKitchenRoomVisibility(kitchenModeActive);
       if(kitchenModeActive){
         setViewMode("3d",false);
