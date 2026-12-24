@@ -815,6 +815,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           button.setAttribute("aria-pressed",String(selected));
         }
       }
+      refreshKitchenFitSummary();
       if(refocus&&kitchenModeActive)focusKitchen();
     }
 
@@ -883,6 +884,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     function setKitchenMode(enabled){
       kitchenModeActive=Boolean(enabled);
       document.body.dataset.kitchenMode=kitchenModeActive?"true":"false";
+      document.body.dataset.viewMode=kitchenModeActive?"kitchen":"asbuilt";
       const panel=document.getElementById("kitchenEditorPanel");
       const tab=document.getElementById("kitchenModeTab");
       const asBuiltTab=document.querySelector('[data-plan-mode="asbuilt"]');
@@ -896,7 +898,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       if(drawer)drawer.open=false;
       const areaPanel=document.getElementById("modelAreaPanel");
       const areaToggle=document.getElementById("modelAreaToggle");
-      if(kitchenModeActive&&areaPanel){areaPanel.hidden=true;if(areaToggle)areaToggle.setAttribute("aria-expanded","false");}
+      const areaToggleMobile=document.getElementById("modelAreaToggleMobile");
+      if(kitchenModeActive){
+        areaPickingEnabled=false;
+        if(areaPanel)areaPanel.hidden=true;
+        for(const button of [areaToggle,areaToggleMobile]){
+          if(button){button.setAttribute("aria-expanded","false");button.classList.remove("is-active");}
+        }
+      }
       const dockButton=document.getElementById("modelKitchenFocus");
       if(dockButton)dockButton.classList.toggle("is-active",kitchenModeActive);
       setKitchenRoomVisibility(kitchenModeActive);
