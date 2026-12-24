@@ -886,18 +886,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       );
       const collisions=[];
       const hitItems=new Set();
-      const bounds=new Map(active.map(item=>[
-        item,new THREE.Box3().setFromObject(item.pivot).expandByScalar(3)
-      ]));
-      for(let i=0;i<active.length;i++){
-        for(let j=i+1;j<active.length;j++){
-          const a=active[i],b=active[j];
-          if(bounds.get(a).intersectsBox(bounds.get(b))){
-            collisions.push(a.name+" ↔ "+b.name);
-            hitItems.add(a);hitItems.add(b);
-          }
-        }
-      }
+      const obstacles=[
+        ...wallGroup.children.map(object=>({object,label:"стена"})),
+        ...doorGroup.children.map(object=>({object,label:"дверь квартиры"})),
+        ...furnitureGroup.children.map(object=>({object,label:"мебель"}))
+      ];
       const selectedKitchenGroup=groups[selectedKitchenId];
       const fridgeGroup=groups.kitchen_fridge;
       const activePivots=new Set(active.map(item=>item.pivot));
@@ -905,25 +898,48 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         .filter(object=>object.isMesh&&object.visible&&!activePivots.has(object));
       const staticFridgeMeshes=(fridgeGroup?.children||[])
         .filter(object=>object.isMesh&&object.visible&&!activePivots.has(object));
-      const obstacles=[
-        ...wallGroup.children.map(object=>({object,label:"стена"})),
-        ...doorGroup.children.map(object=>({object,label:"дверь квартиры"})),
-        ...furnitureGroup.children.map(object=>({object,label:"мебель"})),
+      obstacles.push(
         ...staticKitchenMeshes.map(object=>({object,label:"корпус/столешница гарнитура"})),
         ...staticFridgeMeshes.map(object=>({object,label:"корпус холодильника"}))
-      ];
+      );
+      const obstacleBounds=obstacles
+        .filter(item=>item.object.visible)
+        .map(item=>({...item,bounds:new THREE.Box3().setFromObject(item.object)}));
+      const finalBounds=new Map(active.map(item=>[
+        item,new THREE.Box3().setFromObject(item.pivot).expandByScalar(2)
+      ]));
+      const recordHit=(item,description)=>{
+        collisions.push(item.name+" ↔ "+description);
+        hitItems.add(item);
+      };
+
+      // Sample the complete swing path, not only the final open pose.
       for(const item of active){
-        const doorBounds=bounds.get(item);
-        for(const obstacle of obstacles){
-          if(!obstacle.object.visible)continue;
-          const obstacleBounds=new THREE.Box3().setFromObject(obstacle.object);
-          if(doorBounds.intersectsBox(obstacleBounds)){
-            collisions.push(item.name+" ↔ "+obstacle.label);
-            hitItems.add(item);
-            break;
+        const finalAngle=item.pivot.rotation.y;
+        for(let step=1;step<=20;step++){
+          item.pivot.rotation.y=item.openAngleRad*step/20;
+          scene.updateMatrixWorld(true);
+          const sweepBounds=new THREE.Box3().setFromObject(item.pivot).expandByScalar(2);
+
+          for(const obstacle of obstacleBounds){
+            // A refrigerator door is designed to overlap its own front/hinge structure.
+            if(item.isFridge&&obstacle.label==="корпус холодильника")continue;
+            if(sweepBounds.intersectsBox(obstacle.bounds)){
+              recordHit(item,obstacle.label);
+              break;
+            }
+          }
+          for(const other of active){
+            if(other===item)continue;
+            if(sweepBounds.intersectsBox(finalBounds.get(other))){
+              recordHit(item,other.name);
+              hitItems.add(other);
+            }
           }
         }
+        item.pivot.rotation.y=finalAngle;
       }
+      scene.updateMatrixWorld(true);
       for(const item of active){
         const colliding=hitItems.has(item);
         item.panelMaterial.color.setHex(colliding?0xc6534c:item.panelOriginalColor);
@@ -931,15 +947,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
       const unique=[...new Set(collisions)];
       const result=unique.length
-        ?"Возможные пересечения по габаритным оболочкам: "+unique.join("; ")+". Красным отмечены створки для проверки."
-        :"Пересечений открытых створок со стенами, дверями квартиры и существующей мебелью по текущей 3D-геометрии не найдено.";
+        ?"Возможные пересечения на траектории открывания: "+unique.join("; ")+". Красным отмечены створки для проверки."
+        :"Пересечений на траектории и в открытом положении со стенами, дверями, мебелью, корпусами и столешницами по текущей 3D-геометрии не найдено.";
       if(kitchenDoorCollisionSummary&&result!==lastDoorCollisionText){
         lastDoorCollisionText=result;
         kitchenDoorCollisionSummary.textContent=result;
         kitchenDoorCollisionSummary.dataset.status=unique.length?"warning":"clear";
       }
-    }
-    refreshKitchenDoorSummary();
+    }    refreshKitchenDoorSummary();
     kitchenDoorsToggle?.addEventListener("click",()=>{
       kitchenDoorsOpen=!kitchenDoorsOpen;
       kitchenOptionLayers.setDoorsOpen(kitchenDoorsOpen);
