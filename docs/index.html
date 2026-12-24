@@ -8,9 +8,9 @@
   <title>Hrushevka — 3D-модель квартиры</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%232d473e'/%3E%3Cpath d='M18 14v36m0-18 25-18M29 32l16 18' stroke='%23f4f1eb' stroke-width='6' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
-  <link rel="stylesheet" href="./viewer.css?v=20261224-orientation-1">
+  <link rel="stylesheet" href="./viewer.css?v=20261224-kitchen-door-preview-1">
   <script defer src="./viewer-ui.js?v=20261224-mobile-kitchen-2"></script>
-  <script type="module" src="./model-viewer.js?v=20261224-mobile-orientation-3"></script>
+  <script type="module" src="./model-viewer.js?v=20261224-kitchen-door-preview-1"></script>
 </head>
 <body class="viewer-page">
   <main class="viewer-app" id="top">
@@ -109,24 +109,30 @@
           <span><b>Марта</b><small>200 см</small></span><strong class="kitchen-fit-bad">+30 мм</strong>
         </button>
         <button class="kitchen-option-button" type="button" data-kitchen-option="kitchen_helmer" aria-pressed="false">
-          <span><b>Хелмер</b><small>160 см</small></span><strong class="kitchen-fit-good">+430 мм</strong>
+          <span><b>Хелмер</b><small>160 см</small></span><strong class="kitchen-fit-good">+335 мм</strong>
         </button>
         <button class="kitchen-option-button" type="button" data-kitchen-option="kitchen_kelli" aria-pressed="false">
-          <span><b>Келли</b><small>120 см</small></span><strong class="kitchen-fit-good">+830 мм</strong>
+          <span><b>Келли</b><small>120 см</small></span><strong class="kitchen-fit-good">+735 мм</strong>
         </button>
         <button class="kitchen-option-button" type="button" data-kitchen-option="kitchen_lacha" aria-pressed="false">
-          <span><b>Лача</b><small>140 см</small></span><strong class="kitchen-fit-good">+630 мм</strong>
+          <span><b>Лача</b><small>140 см</small></span><strong class="kitchen-fit-good">+535 мм</strong>
         </button>
         <button class="kitchen-option-button kitchen-option-wide" type="button" data-kitchen-option="kitchen_provans" aria-pressed="false">
-          <span><b>Прованс арт. 5</b><small>180 см · эскиз прямой линии</small></span><strong class="kitchen-fit-good">+230 мм</strong>
+          <span><b>Прованс арт. 5</b><small>180 см · эскиз прямой линии</small></span><strong class="kitchen-fit-good">+135 мм</strong>
         </button>
       </div>
       <p class="kitchen-fit-summary" id="kitchenFitSummary" aria-live="polite"></p>
+      <p class="kitchen-fit-summary" id="kitchenFitSummary" aria-live="polite"></p>
+      <div class="kitchen-door-controls">
+        <button class="kitchen-door-toggle" id="kitchenDoorsToggle" type="button" aria-pressed="false">Открыть все двери</button>
+        <p class="kitchen-door-summary" id="kitchenDoorSummary" aria-live="polite"></p>
+        <p class="kitchen-door-collision" id="kitchenDoorCollisionSummary" data-status="idle" aria-live="polite">Проверка пересечений появится после открытия.</p>
+      </div>
       <div class="kitchen-editor-toggles">
         <label><input type="checkbox" data-kitchen-layer="kitchen_fridge" checked> Холодильник</label>
         <label><input type="checkbox" data-kitchen-layer="kitchen_gas" checked> Точка газа</label>
       </div>
-      <p class="kitchen-editor-warning">Размеры — по карточкам и цифровому обмеру. 30 мм свободного места у Марты — только геометрический остаток, не монтажный зазор. Газовую трубу, вентиляцию, открывание холодильника и реальные зазоры проверить на квартире.</p>
+      <p class="kitchen-editor-warning">Механизмы кухни показаны как схема: петли условно стоят со стороны начала каждого фасада, створки открываются в комнату. Реальные петли и ширины фасадов подтвердить по выбранным артикулам. LG: зазор от стен не менее 50 мм; угол 110° в просмотре условный, инструкция требует более 90° для доступа к полкам и ящикам.</p>
       <button class="kitchen-editor-exit" id="exitKitchenEditor" type="button">← Вся квартира</button>
     </section>
 
