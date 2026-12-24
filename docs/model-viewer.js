@@ -511,6 +511,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const x1=wall.start.x*10,z1=wall.start.y*10,x2=wall.end.x*10,z2=wall.end.y*10;
         const lengthCm=Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y);
         if(lengthCm<2)return;
+        const wallHasVerifiedDimension=(data.features?.verifiedInteriorMeasurements||[]).some(measurement=>{
+          if(measurement.status!=="verified"||!measurement.start||!measurement.end)return false;
+          const ax=measurement.start.x,ay=measurement.start.y,bx=measurement.end.x,by=measurement.end.y;
+          const direct=Math.hypot(wall.start.x-ax,wall.start.y-ay)<0.1&&Math.hypot(wall.end.x-bx,wall.end.y-by)<0.1;
+          const reverse=Math.hypot(wall.start.x-bx,wall.start.y-by)<0.1&&Math.hypot(wall.end.x-ax,wall.end.y-ay)<0.1;
+          return direct||reverse;
+        });
+        if(wallHasVerifiedDimension)return; // Avoid duplicating an explicit green measured dimension.
         const normal=outwardWallNormal(wall),offset=430+(index%3)*95;
         addPlanDimension(group,
           {x:x1+normal.x*offset,z:z1+normal.z*offset},
@@ -528,13 +536,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           const refStart={x:(wall.start.x+ux*startCm)*10,z:(wall.start.y+uz*startCm)*10};
           const refEnd={x:(wall.start.x+ux*endCm)*10,z:(wall.start.y+uz*endCm)*10};
           const offset=-245;
+          const currentDoorColor=door.measurementStatus==="verified"?verifiedDimensionColor:pendingDimensionColor;
           addPlanDimension(group,
             {x:refStart.x+normal.x*offset,z:refStart.z+normal.z*offset},
             {x:refEnd.x+normal.x*offset,z:refEnd.z+normal.z*offset},
             refStart,refEnd,y,
             "Д "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(door.heightCm)||0)+" см"+
               (Number(door.bottomOffsetCm)>0?" · низ +"+formatCentimetres(Number(door.bottomOffsetCm))+" см":""),
-            doorColor,1000);
+            currentDoorColor,1000);
         }
         for(const window of (data.windows||[]).filter(item=>item.wallId===wall.id)){
           const centerCm=Number(window.position)*lengthCm,half=(Number(window.widthCm)||0)/2;
@@ -548,8 +557,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
             refStart,refEnd,y,
             "О "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(window.heightCm)||0)+" см",
             windowColor,900);
-          if(is3D&&Number(window.sillHeightCm)>0){
-            const sillLabel=makeDimensionLabel("П "+formatCentimetres(Number(window.sillHeightCm))+" см",windowColor,600);
+          const sillHeightMm=window.id===kitchenWindowFeature?.windowId
+            ?kitchenWindowFeature.sillHeightMm:Number(window.sillHeightCm)*10;
+          if(is3D&&sillHeightMm>0){
+            const sillStatusColor=window.id===kitchenWindowFeature?.windowId?verifiedDimensionColor:pendingDimensionColor;
+            const sillLabel=makeDimensionLabel("П "+formatCentimetres(sillHeightMm/10)+" см",sillStatusColor,600);
             if(sillLabel){
               sillLabel.position.set((refStart.x+refEnd.x)/2,y+170,(refStart.z+refEnd.z)/2);
               group.add(sillLabel);
@@ -667,7 +679,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }else{
         y=110; // OpenPlan3D did not export elevation for gas/water symbols; visual placeholder only.
       }
-      const icon=makeSymbolIconSprite(style.icon,style.color);
+      const hasVerifiedMeasurement=symbol.measurementStatus==="verified"||
+        (data.features?.verifiedElectricalMeasurements||[]).some(item=>item.status==="verified"&&item.symbolId===symbol.id);
+      const icon=makeSymbolIconSprite(style.icon,hasVerifiedMeasurement?"#39c879":style.color);
       if(!icon)continue;
       icon.position.set(symbol.position.x*10,y,symbol.position.y*10);
       icon.userData.roomIds=symbol.catalogId==="sym_gas_line"&&kitchenRoomData?[kitchenRoomData.id]:
@@ -770,9 +784,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     let targetOrthoZoom=null;
     let dimensionsVisible=false;
     const dimensionToggle=document.getElementById("modelDimensionsToggle");
+    const measurementStatusLegend=document.getElementById("measurementStatusLegend");
     function updateDimensionVisibility(){
       dimension3DGroup.visible=dimensionsVisible&&activeView==="3d";
       dimension2DGroup.visible=dimensionsVisible&&activeView==="2d";
+      if(measurementStatusLegend)measurementStatusLegend.hidden=!dimensionsVisible;
     }
     function updateOrthographicFrustum(){
       const w=Math.max(1,viewport.clientWidth),h=Math.max(1,viewport.clientHeight),aspect=w/h;
