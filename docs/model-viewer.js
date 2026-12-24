@@ -813,11 +813,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       controls.target.copy(focusCenter);
       controls.update();
 
-      // On phones, open the scrollable layer drawer so the other options remain one tap away.
-      if(window.matchMedia("(max-width: 700px)").matches){
-        const drawer=document.getElementById("layersDrawer");
-        if(drawer)drawer.open=true;
-      }
     }
     document.getElementById("modelKitchenFocus")?.addEventListener("click",focusKitchen);
     document.getElementById("modelReset")?.addEventListener("click",()=>setViewMode("3d",true));
