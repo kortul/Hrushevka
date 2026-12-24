@@ -22,8 +22,8 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const wallZs=longWall?[longWall.start.y,longWall.end.y].map(v=>v*10):[-2491.6,138.4];
   const bathroomSideZ=Math.max(...wallZs);
   const gasSymbol=(modelData.symbols||[]).find(s=>s.catalogId==="sym_gas_line");
-  const gasX=gasSymbol?.position?.x*10??1855;
-  const gasZ=gasSymbol?.position?.y*10??-2357;
+  const gasX=gasSymbol?.position?.x!=null?gasSymbol.position.x*10:1855;
+  const gasZ=gasSymbol?.position?.y!=null?gasSymbol.position.y*10:-2357;
   const kitchenSink=(modelData.furniture||[]).find(f=>f.id==="2D7D8D55-549F-4D87-A4E1-54365200FE77");
   const sourceSinkX=(kitchenSink?.position?.x??160)*10;
   const sourceSinkZ=(kitchenSink?.position?.y??-70)*10;
@@ -52,7 +52,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     const counterCenterX=wallX-counterDepth/2;
     box(group,bodyDepth-18,bodyHeight,width-16,bodyCenterX,plinthHeight+bodyHeight/2,zCenter,style.body);
     box(group,bodyDepth-24,plinthHeight,width-26,bodyCenterX,plinthHeight/2,zCenter,style.plinth);
-    box(group,counterDepth+24,topThickness,width+24,counterCenterX,plinthHeight+bodyHeight+topThickness/2,zCenter,style.top);
+    box(group,counterDepth,topThickness,width,counterCenterX,plinthHeight+bodyHeight+topThickness/2,zCenter,style.top);
     box(group,18,bodyHeight-20,width-34,bodyFrontX,plinthHeight+bodyHeight/2,zCenter,style.front);
     addHandle(group,bodyFrontX-10,plinthHeight+bodyHeight*0.68,zCenter,width>620?120:88);
   }
@@ -63,7 +63,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     box(group,depth-14,height-14,width-16,centerX,centerY,zCenter,style.body);
     box(group,18,height-40,width-34,frontX,centerY,zCenter,style.front);
     addHandle(group,frontX-10,centerY-height*0.28,zCenter,width>620?120:88);
-    box(group,depth+4,22,width+18,centerX,centerY+height/2+8,zCenter,style.trim);
+    box(group,depth+4,22,width,centerX,centerY+height/2-11,zCenter,style.trim);
   }
 
   function addSinkOnCounter(group,topY,counterDepth){
