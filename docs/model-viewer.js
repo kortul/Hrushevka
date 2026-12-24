@@ -913,9 +913,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     document.querySelectorAll("[data-model-layer]").forEach(input=>{
       const group=groups[input.dataset.modelLayer];
       if(group)group.visible=input.checked;
+      if(input.dataset.modelLayer==="walls")wallSelectionHighlightGroup.visible=input.checked;
       input.addEventListener("change",()=>{
         if(!group)return;
         group.visible=input.checked;
+        if(input.dataset.modelLayer==="walls")wallSelectionHighlightGroup.visible=input.checked;
       });
     });
 
