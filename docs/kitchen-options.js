@@ -142,7 +142,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   createLinear("kitchen_helmer",[400,400,400,400],{
     body:mat(0xb6aa97,0.78),front:mat(0xd4c9b8,0.55),top:mat(0x796c5d,0.55),
     plinth:mat(0x918779,0.85),trim:mat(0xc4b8a7,0.6),
-    baseDepth:600,counterDepth:600,baseHeight:720,plinthHeight:100,topThickness:26,
+    baseDepth:478,counterDepth:600,baseHeight:720,plinthHeight:100,topThickness:26,
     upperDepth:318,upperHeight:716,upperCenterY:1782
   });
 
@@ -151,7 +151,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   createLinear("kitchen_kelli",[400,400,400],{
     body:mat(0xe5e7e3,0.72),front:mat(0xf7f8f5,0.38),top:mat(0xc9b99f,0.5),
     plinth:mat(0xc8ccc6,0.8),trim:mat(0xe6e9e4,0.6),
-    baseDepth:478,counterDepth:478,baseHeight:716,plinthHeight:100,topThickness:26,
+    baseDepth:478,counterDepth:600,baseHeight:716,plinthHeight:100,topThickness:26,
     upperDepth:318,upperHeight:716,upperCenterY:1774
   });
 
