@@ -145,6 +145,7 @@ html[data-theme="light"] .symbol-room{background:#467657}
 .model-area-selection{display:flex;flex-wrap:wrap;align-items:baseline;gap:7px 16px;padding:11px 13px;border:1px solid var(--line);border-radius:7px;background:var(--paper2)}
 .model-area-selection strong{color:var(--green2);font-size:12px;font-weight:800}
 .model-area-selection span{color:var(--ink);font-size:11px;font-variant-numeric:tabular-nums}
+.model-area-selection small{width:100%;color:var(--muted);font-size:10px;line-height:1.45;font-variant-numeric:tabular-nums}
 .model-area-table-wrap{overflow-x:auto;margin-top:12px}
 .model-area-table{width:100%;min-width:440px;border-collapse:collapse;font-size:11px}
 .model-area-table th,.model-area-table td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
