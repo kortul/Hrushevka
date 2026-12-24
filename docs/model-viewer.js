@@ -1307,26 +1307,62 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       openAreaPanel();
     }
     function selectWallArea(wallId){
-      const wall=wallById.get(wallId);
-      if(!wall)return;
-      const lengthCm=Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y);
-      const wallLengthM=lengthCm/100;
+      const selectedWall=wallById.get(wallId);
+      if(!selectedWall)return;
+      const baseDx=selectedWall.end.x-selectedWall.start.x;
+      const baseDy=selectedWall.end.y-selectedWall.start.y;
+      const baseLength=Math.hypot(baseDx,baseDy)||1;
+      const sameLine=wall=>{
+        if(Math.abs(Number(wall.thicknessCm)-Number(selectedWall.thicknessCm))>0.01)return false;
+        const dx=wall.end.x-wall.start.x,dy=wall.end.y-wall.start.y;
+        const length=Math.hypot(dx,dy)||1;
+        if(Math.abs(baseDx*dy-baseDy*dx)/(baseLength*length)>0.001)return false;
+        const distance=point=>Math.abs(baseDx*(point.y-selectedWall.start.y)-baseDy*(point.x-selectedWall.start.x))/baseLength;
+        return distance(wall.start)<0.2&&distance(wall.end)<0.2;
+      };
+      const touches=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)<0.15;
+      const wallRun=[selectedWall];
+      const included=new Set([selectedWall.id]);
+      let expanded=true;
+      while(expanded){
+        expanded=false;
+        for(const candidate of data.walls||[]){
+          if(included.has(candidate.id)||!sameLine(candidate))continue;
+          const connected=wallRun.some(member=>
+            touches(member.start,candidate.start)||touches(member.start,candidate.end)||
+            touches(member.end,candidate.start)||touches(member.end,candidate.end)
+          );
+          if(connected){
+            wallRun.push(candidate);
+            included.add(candidate.id);
+            expanded=true;
+          }
+        }
+      }
+      const wallMembers=wallRun.map(wall=>({
+        wall,
+        lengthCm:Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y)
+      }));
+      const totalLengthCm=wallMembers.reduce((sum,member)=>sum+member.lengthCm,0);
       const wallHeightM=wallHeightMm/1000;
-      const grossAreaM2=wallLengthM*wallHeightM;
-      const openingWidthCm=opening=>{
+      const grossAreaM2=(totalLengthCm/100)*wallHeightM;
+      const openingWidthCm=(opening,lengthCm)=>{
         const position=Math.max(0,Math.min(1,Number(opening.position)||0));
         const centerCm=position*lengthCm;
         const halfWidthCm=Math.max(0,Number(opening.widthCm)||0)/2;
         return Math.max(0,Math.min(lengthCm,centerCm+halfWidthCm)-Math.max(0,centerCm-halfWidthCm));
       };
-      const doorAreaM2=(data.doors||[]).filter(item=>item.wallId===wallId).reduce((sum,door)=>{
-        const widthM=openingWidthCm(door)/100;
+      const memberById=new Map(wallMembers.map(member=>[member.wall.id,member]));
+      const doorAreaM2=(data.doors||[]).filter(door=>memberById.has(door.wallId)).reduce((sum,door)=>{
+        const member=memberById.get(door.wallId);
+        const widthM=openingWidthCm(door,member.lengthCm)/100;
         const bottomM=Math.max(0,Number(door.bottomOffsetCm)||0)/100;
         const topM=Math.min(wallHeightM,bottomM+Math.max(0,Number(door.heightCm)||0)/100);
         return sum+widthM*Math.max(0,topM-bottomM);
       },0);
-      const windowAreaM2=(data.windows||[]).filter(item=>item.wallId===wallId).reduce((sum,window)=>{
-        const widthM=openingWidthCm(window)/100;
+      const windowAreaM2=(data.windows||[]).filter(window=>memberById.has(window.wallId)).reduce((sum,window)=>{
+        const member=memberById.get(window.wallId);
+        const widthM=openingWidthCm(window,member.lengthCm)/100;
         const sillCm=window.id===kitchenWindowFeature?.windowId
           ?Number(kitchenWindowFeature.sillHeightMm)/10:(Number(window.sillHeightCm)||0);
         const bottomM=Math.max(0,sillCm)/100;
@@ -1334,7 +1370,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         return sum+widthM*Math.max(0,topM-bottomM);
       },0);
       const netAreaM2=Math.max(0,grossAreaM2-doorAreaM2-windowAreaM2);
-      const roomIds=[...new Set(wallRoomMap.get(wallId)||[])].filter(id=>roomById.has(id));
+      const roomIds=[...new Set(wallMembers.flatMap(member=>wallRoomMap.get(member.wall.id)||[]))].filter(id=>roomById.has(id));
       selectedRoomIds=roomIds;
       for(const [roomId,material] of roomFloorMaterials){
         material.opacity=roomIds.includes(roomId)?0.22:0.001;
@@ -1351,7 +1387,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         areaSelectionDetail.textContent=
           "Полная площадь: "+formatArea(grossAreaM2)+" м² · двери: "+formatArea(doorAreaM2)+
           " м² · окна: "+formatArea(windowAreaM2)+" м² · размер: "+
-          formatCentimetres(lengthCm)+" × "+formatCentimetres(wallHeightM*100)+" см.";
+          formatCentimetres(totalLengthCm)+" × "+formatCentimetres(wallHeightM*100)+" см.";
       }
       openAreaPanel();
     }
