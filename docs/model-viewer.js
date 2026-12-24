@@ -1140,7 +1140,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const areaToggle=document.getElementById("modelAreaToggle");
       const areaToggleMobile=document.getElementById("modelAreaToggleMobile");
       if(kitchenModeActive){
-        areaPickingEnabled=false;
         if(areaPanel)areaPanel.hidden=true;
         for(const button of [areaToggle,areaToggleMobile]){
           if(button){button.setAttribute("aria-expanded","false");button.classList.remove("is-active");}
