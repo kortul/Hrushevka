@@ -1084,6 +1084,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     areaToggle?.addEventListener("click",toggleAreaPanel);
     areaToggleMobile?.addEventListener("click",toggleAreaPanel);
     document.querySelector(".viewer-area-close")?.addEventListener("click",()=>setAreaPanelOpen(false));
+    window.addEventListener("keydown",event=>{if(event.key==="Escape")setAreaPanelOpen(false);});
     const areaRaycaster=new THREE.Raycaster();
     const areaPointer=new THREE.Vector2();
     let areaPointerDown=null;
