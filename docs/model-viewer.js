@@ -1247,12 +1247,20 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const areaTotals=document.getElementById("modelAreaTotals");
     const selectedRoomSummary=document.getElementById("modelSelectedRoomSummary");
     let selectedWallSelection=null;
-    function clearWallSelection(){
-      selectedWallSelection=null;
+    function clearWallHighlight(){
+      const materials=new Set();
       for(const child of [...wallSelectionHighlightGroup.children]){
         child.geometry?.dispose?.();
+        for(const material of (Array.isArray(child.material)?child.material:[child.material])){
+          if(material)materials.add(material);
+        }
         wallSelectionHighlightGroup.remove(child);
       }
+      materials.forEach(material=>material.dispose());
+    }
+    function clearWallSelection(){
+      selectedWallSelection=null;
+      clearWallHighlight();
       if(selectedRoomSummary){selectedRoomSummary.hidden=true;selectedRoomSummary.textContent="";}
     }
     function clearAreaSelection(){
@@ -1404,7 +1412,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       if(areaRows){
         areaRows.querySelectorAll("tr[data-room-id]").forEach(row=>row.classList.toggle("is-selected",Boolean(roomId)&&row.dataset.roomId===roomId));
       }
-      wallSelectionHighlightGroup.clear();
+      clearWallHighlight();
       const highlightMaterial=new THREE.MeshStandardMaterial({
         color:0x25e2d0,roughness:0.42,metalness:0.05,transparent:true,opacity:0.22,
         depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1
@@ -1428,10 +1436,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         areaSelectionDetail.textContent="Длина всей стены: "+formatCentimetres(totalLengthCm)+
           " см · высота: "+formatCentimetres(wallHeightM*100)+" см.";
       }
-      if(selectedRoomSummary&&room){
-        selectedRoomSummary.hidden=false;
-        selectedRoomSummary.textContent=room.name+" · все стены: "+
-          formatArea(roomMetric?.wallM2||0)+" м² (чистая площадь)";
+      if(selectedRoomSummary){
+        selectedRoomSummary.hidden=!room;
+        selectedRoomSummary.textContent=room
+          ?room.name+" · все стены: "+formatArea(roomMetric?.wallM2||0)+" м² (чистая площадь)"
+          :"";
       }
       openAreaPanel();
     }
