@@ -16,7 +16,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const kitchenWalls=(kitchenRoom?.walls||[]).map(id=>wallById.get(id)).filter(Boolean);
   // The sink/cabinet wall is the eastern vertical boundary of the kitchen room.
   const longWall=kitchenWalls
-    .filter(w=>Math.abs(w.start.x-w.end.x)<0.05)
+    .filter(w=>Math.abs(w.start.x-w.end.x)<2)
     .sort((a,b)=>Math.max(b.start.x,b.end.x)-Math.max(a.start.x,a.end.x))[0];
   const wallX=longWall?((longWall.start.x+longWall.end.x)/2)*10:2000;
   const wallZs=longWall?[longWall.start.y,longWall.end.y].map(v=>v*10):[-2491.6,138.4];
