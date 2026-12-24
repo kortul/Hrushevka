@@ -15,6 +15,7 @@
 - [knowledge/ai/sketch-to-cad-workflow.md](knowledge/ai/sketch-to-cad-workflow.md) — анализ видео и процесс перехода от эскиза к проверяемой CAD-модели.
 - [knowledge/ai/interactive-interior-design-reference.md](knowledge/ai/interactive-interior-design-reference.md) — референс по сценарному 3D-проектированию интерьера, проходам, перегородкам и мебели.
 - [knowledge/modeling/3d-workflow.md](knowledge/modeling/3d-workflow.md) — где вести точную геометрию в OpenPlan3D, FreeCAD BIM и Blender.
+- [knowledge/modeling/wall-area-selection.md](knowledge/modeling/wall-area-selection.md) — согласованные требования к выбору стороны стены, подсветке и расчёту чистой площади стены и комнаты.
 - [knowledge/electric/switches.md](knowledge/electric/switches.md) — фото-референсы старых выключателей и список того, что нужно проверить.
 - [.agents/skills/prompt-improver/SKILL.md](../.agents/skills/prompt-improver/SKILL.md) — правила создания коротких и эффективных промптов.
 - [../AGENTS.md](../AGENTS.md) — краткие правила для AI-агентов, работающих с репозиторием.
