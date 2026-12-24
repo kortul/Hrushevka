@@ -20,6 +20,15 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const response=await fetch("./model-data.json",{cache:"no-cache"});
     if(!response.ok)throw new Error("model-data.json: "+response.status);
     const data=await response.json();
+    // Current working assumption: every wall in the apartment is 235 cm high.
+    const wallHeightMm=2350;
+    data.metadata=data.metadata||{};
+    data.metadata.wallHeightMm=wallHeightMm;
+    for(const wall of data.walls||[]){
+      wall.sourceHeightCm=235;
+      wall.startHeightCm=235;
+      wall.endHeightCm=235;
+    }
     const {createKitchenOptionLayers,deriveKitchenWindowFeature}=await import("./kitchen-options.js?v=20261224-kitchen-window-niche-4");
     const kitchenWindowFeature=deriveKitchenWindowFeature(data);
     const kitchenRoomData=(data.rooms||[]).find(room=>room.name==="Кухня");
@@ -111,7 +120,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         wallRoomMap.get(wallId).push(room.id);
       }
     }
-    const measurementWallHeightM=(Number(data.metadata.wallHeightMm)||2500)/1000;
+    const measurementWallHeightM=wallHeightMm/1000;
     const roomMetrics=new Map();
     for(const room of data.rooms||[]){
       const roomWallIds=new Set(room.walls||[]);
@@ -153,7 +162,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const dx=(wall.end.x-wall.start.x)*10,dz=(wall.end.y-wall.start.y)*10;
       const len=Math.hypot(dx,dz);if(len<1)continue;
       const ux=dx/len,uz=dz/len,angle=-Math.atan2(dz,dx),thick=wall.thicknessCm*10;
-      const height=data.metadata.wallHeightMm;
+      const height=wallHeightMm;
       const openings=[];
       for(const d of data.doors.filter(x=>x.wallId===wall.id)){
         const c=d.position*len,w=d.widthCm*10;
@@ -493,7 +502,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const symbol=(data.symbols||[]).find(item=>item.id===measurement.symbolId);
         if(!symbol?.position)continue;
         const x=symbol.position.x*10,z=symbol.position.y*10;
-        const ceilingY=Number(data.metadata.wallHeightMm)||2500;
+        const ceilingY=wallHeightMm;
         const mountY=ceilingY-Number(measurement.ceilingClearanceMm||0);
         const dimensionX=x+150;
         const a=new THREE.Vector3(x,mountY,z),b=new THREE.Vector3(x,ceilingY,z);
@@ -590,7 +599,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         if(label){label.position.set(x+180,measurementWallHeightM*500,z);group.add(label);}
       }
     }
-    buildDimensionLayer(dimension3DGroup,(Number(data.metadata.wallHeightMm)||2500)+220,true);
+    buildDimensionLayer(dimension3DGroup,(wallHeightMm)+220,true);
     buildDimensionLayer(dimension2DGroup,100,false);
 
     // Utility symbols in the 3D scene are vector pictograms, not text labels.
@@ -666,12 +675,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       sym_water_supply:{icon:"water",color:"#55b9ee"},
       sym_ceiling_light:{icon:"light",color:"#e9d477"}
     };
-    const lightLevel=Math.max(100,Number(data.metadata.wallHeightMm)||2500)-90;
+    const lightLevel=Math.max(100,wallHeightMm)-90;
     for(const symbol of data.symbols||[]){
       const style=markerStyle[symbol.catalogId];if(!style||!symbol.position)continue;
       let y;
       if(symbol.catalogId==="sym_outlet"||symbol.catalogId==="sym_switch"){
-        const wallHeight=Number(data.metadata.wallHeightMm)||2500;
+        const wallHeight=wallHeightMm;
         const ceilingClearanceMm=Number(symbol.ceilingClearanceMm);
         y=Number.isFinite(ceilingClearanceMm)?Math.max(50,wallHeight-ceilingClearanceMm):Math.max(50,(Number(symbol.elevationCm)||90)*10);
       }else if(symbol.catalogId==="sym_ceiling_light"){
@@ -1217,12 +1226,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const areaToggleMobile=document.getElementById("modelAreaToggleMobile");
     const areaSelectionTitle=document.getElementById("modelAreaSelectionTitle");
     const areaSelectionValue=document.getElementById("modelAreaSelectionValue");
+    const areaSelectionDetail=document.getElementById("modelAreaSelectionDetail");
     const areaRows=document.getElementById("modelAreaRows");
     const areaTotals=document.getElementById("modelAreaTotals");
-    let areaPickingEnabled=false;
     function setAreaPanelOpen(open){
       if(areaPanel)areaPanel.hidden=!open;
-      areaPickingEnabled=Boolean(open)&&!kitchenModeActive;
       for(const button of [areaToggle,areaToggleMobile]){
         if(!button)continue;
         button.setAttribute("aria-expanded",String(Boolean(open)));
@@ -1233,6 +1241,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         for(const material of roomFloorMaterials.values())material.opacity=0.001;
         if(areaRows)areaRows.querySelectorAll("tr.is-selected").forEach(row=>row.classList.remove("is-selected"));
         selectedRoomIds=[];
+        if(areaSelectionDetail)areaSelectionDetail.textContent="";
       }
     }
     function toggleAreaPanel(){
@@ -1290,18 +1299,60 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const room=roomById.get(validIds[0]),metric=roomMetrics.get(validIds[0]);
         areaSelectionTitle.textContent="Пол комнаты · "+(room.name||"Комната");
         areaSelectionValue.textContent=formatArea(metric.floorM2)+" м²";
-      }else if(mode==="wall"&&validIds.length){
-        const rooms=validIds.map(id=>roomById.get(id));
-        areaSelectionTitle.textContent=validIds.length>1
-          ?"Общая стена · "+rooms.map(room=>room.name||"Комната").join(" / ")
-          :"Стены комнаты · "+(rooms[0].name||"Комната");
-        areaSelectionValue.textContent=rooms.map(room=>{
-          const metric=roomMetrics.get(room.id);
-          return (room.name||"Комната")+": "+formatArea(metric.wallM2)+" м²";
-        }).join(" · ");
+        if(areaSelectionDetail)areaSelectionDetail.textContent="";
       }else{
-        areaSelectionTitle.textContent="Стена без привязки к комнате";
-        areaSelectionValue.textContent="В OpenPlan3D для этого сегмента не назначена именованная комната.";
+        areaSelectionTitle.textContent="Поверхность не привязана к комнате";
+        areaSelectionValue.textContent="Для этого участка нет данных о площади помещения.";
+        if(areaSelectionDetail)areaSelectionDetail.textContent="";
+      }
+      openAreaPanel();
+    }
+    function selectWallArea(wallId){
+      const wall=wallById.get(wallId);
+      if(!wall)return;
+      const lengthCm=Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y);
+      const wallLengthM=lengthCm/100;
+      const wallHeightM=wallHeightMm/1000;
+      const grossAreaM2=wallLengthM*wallHeightM;
+      const openingWidthCm=opening=>{
+        const position=Math.max(0,Math.min(1,Number(opening.position)||0));
+        const centerCm=position*lengthCm;
+        const halfWidthCm=Math.max(0,Number(opening.widthCm)||0)/2;
+        return Math.max(0,Math.min(lengthCm,centerCm+halfWidthCm)-Math.max(0,centerCm-halfWidthCm));
+      };
+      const doorAreaM2=(data.doors||[]).filter(item=>item.wallId===wallId).reduce((sum,door)=>{
+        const widthM=openingWidthCm(door)/100;
+        const bottomM=Math.max(0,Number(door.bottomOffsetCm)||0)/100;
+        const topM=Math.min(wallHeightM,bottomM+Math.max(0,Number(door.heightCm)||0)/100);
+        return sum+widthM*Math.max(0,topM-bottomM);
+      },0);
+      const windowAreaM2=(data.windows||[]).filter(item=>item.wallId===wallId).reduce((sum,window)=>{
+        const widthM=openingWidthCm(window)/100;
+        const sillCm=window.id===kitchenWindowFeature?.windowId
+          ?Number(kitchenWindowFeature.sillHeightMm)/10:(Number(window.sillHeightCm)||0);
+        const bottomM=Math.max(0,sillCm)/100;
+        const topM=Math.min(wallHeightM,bottomM+Math.max(0,Number(window.heightCm)||0)/100);
+        return sum+widthM*Math.max(0,topM-bottomM);
+      },0);
+      const netAreaM2=Math.max(0,grossAreaM2-doorAreaM2-windowAreaM2);
+      const roomIds=[...new Set(wallRoomMap.get(wallId)||[])].filter(id=>roomById.has(id));
+      selectedRoomIds=roomIds;
+      for(const [roomId,material] of roomFloorMaterials){
+        material.opacity=roomIds.includes(roomId)?0.22:0.001;
+      }
+      if(areaRows){
+        areaRows.querySelectorAll("tr[data-room-id]").forEach(row=>{
+          row.classList.toggle("is-selected",roomIds.includes(row.dataset.roomId));
+        });
+      }
+      const roomNames=roomIds.map(id=>roomById.get(id).name||"Комната");
+      areaSelectionTitle.textContent="Стена · "+(roomNames.length?roomNames.join(" / "):"без привязки к комнате");
+      areaSelectionValue.textContent=formatArea(netAreaM2)+" м² без проёмов";
+      if(areaSelectionDetail){
+        areaSelectionDetail.textContent=
+          "Полная площадь: "+formatArea(grossAreaM2)+" м² · двери: "+formatArea(doorAreaM2)+
+          " м² · окна: "+formatArea(windowAreaM2)+" м² · размер: "+
+          formatCentimetres(lengthCm)+" × "+formatCentimetres(wallHeightM*100)+" см.";
       }
       openAreaPanel();
     }
@@ -1313,12 +1364,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const areaPointer=new THREE.Vector2();
     let areaPointerDown=null;
     canvas.addEventListener("pointerdown",event=>{
-      if(isDesignMode||kitchenModeActive||!areaPickingEnabled)return;
+      if(isDesignMode||kitchenModeActive)return;
       if(event.button!==0||!event.isPrimary)return;
       areaPointerDown={pointerId:event.pointerId,x:event.clientX,y:event.clientY,pointerType:event.pointerType};
     });
     canvas.addEventListener("pointerup",event=>{
-      if(isDesignMode||kitchenModeActive||!areaPickingEnabled){areaPointerDown=null;return;}
+      if(isDesignMode||kitchenModeActive){areaPointerDown=null;return;}
       const start=areaPointerDown;
       areaPointerDown=null;
       if(!start||start.pointerId!==event.pointerId)return;
@@ -1334,7 +1385,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const wallPickingEnabled=wallGroup.visible&&(!wallOpacityInput||Number(wallOpacityInput.value)>0);
       if(wallPickingEnabled){
         for(const hit of areaRaycaster.intersectObjects(wallGroup.children,false)){
-          hits.push({distance:hit.distance,type:"wall",roomIds:hit.object.userData.roomIds||[]});
+          hits.push({distance:hit.distance,type:"wall",wallId:hit.object.userData.wallId,roomIds:hit.object.userData.roomIds||[]});
         }
       }
       if(floorGroup.visible){
@@ -1345,7 +1396,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       hits.sort((a,b)=>a.distance-b.distance);
       const hit=hits[0];
       if(!hit)return;
-      if(hit.type==="wall")selectRoomAreas("wall",hit.roomIds);
+      if(hit.type==="wall")selectWallArea(hit.wallId);
       else selectRoomAreas("floor",[hit.roomId]);
     });
     canvas.addEventListener("pointercancel",()=>{areaPointerDown=null;});
