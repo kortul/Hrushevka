@@ -1116,5 +1116,33 @@
       "checkedAt": "2026-12-24",
       "sourceManual": "https://gscs-b2c.lge.com/open/downloadFile?fileId=IzgrelltOy7puynl1MQYoQ"
     }
-  ]
+  ],
+  "features": {
+    "kitchenWindowSillRadiatorNiche": {
+      "status": "verified",
+      "measuredOn": "2026-12-24",
+      "source": "Замеры пользователя на объекте и фотографии IMG_4801.jpeg, IMG_4802.jpeg, IMG_4803.jpeg",
+      "wallId": "A2FFC832-0A3B-46E2-AF88-7D0169679C19",
+      "windowId": "0609150D-9F30-4989-A3FA-A6041B27129D",
+      "sill": {
+        "projectionBeyondInteriorWallFaceMm": 60,
+        "windowSetbackFromInteriorWallFaceMm": 250,
+        "overallDepthApproxMm": 320,
+        "sideOverhangMm": 80,
+        "fasciaDropMm": 40
+      },
+      "wallGapBelowSillMm": 30,
+      "radiatorNiche": {
+        "depthMm": 150,
+        "leftOffsetFromWallCornerMm": 540,
+        "rightOffsetFromWallCornerMm": 400
+      },
+      "radiatorDimensionsStatus": "needs_check",
+      "notes": [
+        "Пользователь указал общий вылет подоконника примерно 320 мм; 250 мм заглубления окна плюс 60 мм выступа дают 310 мм. Визуальная модель использует приблизительные 320 мм; расхождение 10 мм сохранено как округление.",
+        "Высота подоконника в 3D привязана к существующему OpenPlan3D sillHeightCm=90; этот вертикальный уровень не был отдельно перемерен 24.12.2026.",
+        "Габариты самого радиатора не замерены и отдельный размерный объект радиатора не создаётся."
+      ]
+    }
+  }
 }
