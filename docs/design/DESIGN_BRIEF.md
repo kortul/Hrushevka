@@ -43,7 +43,7 @@ The existing coordinate bounds are approximately X = -6.10…+2.00 m and Z = -2.
 
 Create a **whole-apartment** scene, not a single-room hero image:
 - floor, walls, ceilings, openings and door swings;
-- kitchen modules, fronts, countertop, sink, gas stove, refrigerator and clear work zones;
+- kitchen modules, fronts, countertop, sink, gas stove, refrigerator and clear work zones. The existing refrigerator is LG GA-B379SEQL, with manufacturer envelope W 0.595 × D 0.643 × H 1.737 m; adjustable leveling feet are present, but their numeric range is not published;
 - bathroom and toilet fixtures;
 - bedroom and living-room furniture, wardrobes and storage;
 - radiators, visible pipe routes, ventilation grilles, risers and service enclosures where known;
