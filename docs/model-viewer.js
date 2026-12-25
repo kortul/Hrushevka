@@ -793,6 +793,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     let designLoaded=false;
     let designPreviewActive=false;
     let designDoorLeaf=null;
+    let designCameraFocus=null;
+    let designCameraDirection=null;
+    let designCameraDistance=null;
+    let designCameraRoomBounds=null;
     let designDoorTargetX=0;
     let designDoorOpenOffset=0;
     let designDoorOpen=false;
@@ -907,6 +911,150 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(44,18,24),handleMaterial,handleX,slidingDoorHeight/2+132,handleZ,true);
         addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(44,18,24),handleMaterial,handleX,slidingDoorHeight/2-132,handleZ,true);
 
+        // Design-only living-room furniture layout based on the user's hand sketch.
+        // Dimensions are provisional estimates for spatial planning, not measured furniture.
+        const livingRoomPoints=roomPointsById.get(livingRoom.id)||[];
+        if(livingRoomPoints.length<3)throw new Error("Не удалось определить границы гостиной для дизайн-расстановки.");
+        const roomMinX=Math.min(...livingRoomPoints.map(point=>point.x))*10;
+        const roomMaxX=Math.max(...livingRoomPoints.map(point=>point.x))*10;
+        const roomMinZ=Math.min(...livingRoomPoints.map(point=>point.y))*10;
+        const roomMaxZ=Math.max(...livingRoomPoints.map(point=>point.y))*10;
+        const roomWidthMm=roomMaxX-roomMinX;
+        const roomDepthMm=roomMaxZ-roomMinZ;
+        const roomCenterX=(roomMinX+roomMaxX)/2;
+        const roomCenterZ=(roomMinZ+roomMaxZ)/2;
+        designCameraFocus=new THREE.Vector3(roomCenterX,900,roomCenterZ);
+        designCameraDirection=new THREE.Vector3(1.05,1.8,0.8).normalize();
+        designCameraDistance=Math.max(9000,Math.max(roomWidthMm,roomDepthMm)*2.15);
+        designCameraRoomBounds={width:roomWidthMm,depth:roomDepthMm};
+
+        const designLivingFurniture=new THREE.Group();
+        designLivingFurniture.name="design-only-living-room-furniture-layout";
+        designLivingFurniture.userData.designOnly=true;
+        scene.add(designLivingFurniture);
+        const designFurnitureMat={
+          sofa:new THREE.MeshStandardMaterial({color:0xb9afa1,roughness:0.94}),
+          sofaLight:new THREE.MeshStandardMaterial({color:0xd0c7ba,roughness:0.96}),
+          chairOne:new THREE.MeshStandardMaterial({color:0x89988d,roughness:0.94}),
+          chairTwo:new THREE.MeshStandardMaterial({color:0x9b8778,roughness:0.94}),
+          wood:new THREE.MeshStandardMaterial({color:0x806348,roughness:0.76}),
+          woodLight:new THREE.MeshStandardMaterial({color:0xae8b66,roughness:0.72}),
+          rug:new THREE.MeshStandardMaterial({color:0x777f73,roughness:1}),
+          rugEdge:new THREE.MeshStandardMaterial({color:0xaaa18f,roughness:1}),
+          metal:new THREE.MeshStandardMaterial({color:0x30383a,metalness:0.48,roughness:0.42}),
+          screen:new THREE.MeshStandardMaterial({color:0x101719,metalness:0.18,roughness:0.2}),
+          cabinet:new THREE.MeshStandardMaterial({color:0x6c5542,roughness:0.8}),
+          decor:new THREE.MeshStandardMaterial({color:0xc2b59f,roughness:0.88})
+        };
+        const addDesignBox=(parent,size,material,position)=>{
+          const mesh=new THREE.Mesh(new THREE.BoxGeometry(size.x,size.y,size.z),material);
+          mesh.position.set(position.x,position.y,position.z);
+          mesh.castShadow=false;mesh.receiveShadow=false;
+          parent.add(mesh);
+          return mesh;
+        };
+        const addDesignCylinder=(parent,geometry,material,position,scale)=>{
+          const mesh=new THREE.Mesh(geometry,material);
+          mesh.position.set(position.x,position.y,position.z);
+          if(scale)mesh.scale.set(scale.x,scale.y,scale.z);
+          mesh.castShadow=false;mesh.receiveShadow=false;
+          parent.add(mesh);
+          return mesh;
+        };
+
+        // Large rug anchors the seating group.
+        const rugBorder=new THREE.Mesh(new THREE.PlaneGeometry(2920,2580),designFurnitureMat.rugEdge);
+        rugBorder.rotation.x=-Math.PI/2;
+        rugBorder.position.set(roomCenterX-30,-26,roomCenterZ+40);
+        designLivingFurniture.add(rugBorder);
+        const rug=new THREE.Mesh(new THREE.PlaneGeometry(2800,2460),designFurnitureMat.rug);
+        rug.rotation.x=-Math.PI/2;
+        rug.position.set(roomCenterX-30,-22,roomCenterZ+40);
+        designLivingFurniture.add(rug);
+
+        // Sofa against the left wall, facing the media wall.
+        const sofa=new THREE.Group();
+        sofa.name="design-sofa-2300x950";
+        sofa.position.set(roomMinX+520,0,roomCenterZ+260);
+        designLivingFurniture.add(sofa);
+        addDesignBox(sofa,{x:940,y:150,z:2320},designFurnitureMat.wood,{x:0,y:85,z:0});
+        addDesignBox(sofa,{x:920,y:300,z:2260},designFurnitureMat.sofa,{x:0,y:285,z:0});
+        addDesignBox(sofa,{x:260,y:720,z:2180},designFurnitureMat.sofa,{x:-340,y:660,z:0});
+        addDesignBox(sofa,{x:920,y:510,z:190},designFurnitureMat.sofa,{x:0,y:360,z:-1030});
+        addDesignBox(sofa,{x:920,y:510,z:190},designFurnitureMat.sofa,{x:0,y:360,z:1030});
+        for(let seat=0;seat<3;seat++){
+          const seatZ=(seat-1)*710;
+          addDesignBox(sofa,{x:720,y:145,z:680},designFurnitureMat.sofaLight,{x:105,y:455,z:seatZ});
+        }
+        for(const pillowZ of [-650,520]){
+          const pillow=addDesignBox(sofa,{x:210,y:310,z:390},designFurnitureMat.sofaLight,{x:-185,y:790,z:pillowZ});
+          pillow.rotation.z=-0.08;
+        }
+
+        // Two angled lounge chairs opposite the sofa, aimed toward the coffee table.
+        const addLoungeChair=(name,x,z,rotation,material)=>{
+          const chair=new THREE.Group();
+          chair.name=name;
+          chair.position.set(x,0,z);
+          chair.rotation.y=rotation;
+          designLivingFurniture.add(chair);
+          addDesignBox(chair,{x:840,y:145,z:840},designFurnitureMat.wood,{x:0,y:78,z:0});
+          addDesignBox(chair,{x:800,y:265,z:780},material,{x:0,y:285,z:35});
+          addDesignBox(chair,{x:790,y:690,z:205},material,{x:0,y:670,z:-300});
+          addDesignBox(chair,{x:150,y:470,z:610},material,{x:-345,y:340,z:45});
+          addDesignBox(chair,{x:150,y:470,z:610},material,{x:345,y:340,z:45});
+          addDesignBox(chair,{x:720,y:120,z:690},designFurnitureMat.sofaLight,{x:0,y:475,z:75});
+        };
+        addLoungeChair("design-lounge-chair-left-900x900",roomMinX+1450,roomMinZ+1400,0.42,designFurnitureMat.chairOne);
+        addLoungeChair("design-lounge-chair-right-900x900",roomMinX+2670,roomMinZ+1400,-0.42,designFurnitureMat.chairTwo);
+
+        // Oval coffee table in the centre of the seating group.
+        const coffeeTableX=roomCenterX+100;
+        const coffeeTableZ=roomCenterZ+20;
+        addDesignCylinder(designLivingFurniture,new THREE.CylinderGeometry(250,320,350,32),designFurnitureMat.wood,
+          {x:coffeeTableX,y:190,z:coffeeTableZ},{x:0.72,y:1,z:0.82});
+        addDesignCylinder(designLivingFurniture,new THREE.CylinderGeometry(1,1,70,56),designFurnitureMat.woodLight,
+          {x:coffeeTableX,y:405,z:coffeeTableZ},{x:590,y:1,z:380});
+
+        // TV and low media console on the right wall, stopping short of the corridor opening.
+        const mediaConsoleX=roomMaxX-270;
+        const mediaConsoleZ=roomMinZ+1780;
+        const mediaConsole=new THREE.Group();
+        mediaConsole.name="design-media-console-1800x420";
+        mediaConsole.position.set(mediaConsoleX,0,mediaConsoleZ);
+        designLivingFurniture.add(mediaConsole);
+        addDesignBox(mediaConsole,{x:440,y:470,z:1650},designFurnitureMat.wood,{x:0,y:245,z:0});
+        addDesignBox(mediaConsole,{x:455,y:58,z:1690},designFurnitureMat.woodLight,{x:0,y:500,z:0});
+        for(const drawerZ of [-520,0,520]){
+          addDesignBox(mediaConsole,{x:22,y:300,z:485},designFurnitureMat.cabinet,{x:-231,y:275,z:drawerZ});
+          addDesignBox(mediaConsole,{x:28,y:18,z:78},designFurnitureMat.metal,{x:-248,y:300,z:drawerZ});
+        }
+        addDesignBox(designLivingFurniture,{x:68,y:820,z:1450},designFurnitureMat.screen,
+          {x:roomMaxX-85,y:1460,z:mediaConsoleZ});
+
+        // A compact cabinet in the upper-right corner, matching the small block in the sketch.
+        const sideCabinet=new THREE.Group();
+        sideCabinet.name="design-side-cabinet-700x400";
+        sideCabinet.position.set(roomMaxX-285,0,roomMinZ+700);
+        designLivingFurniture.add(sideCabinet);
+        addDesignBox(sideCabinet,{x:410,y:1180,z:700},designFurnitureMat.cabinet,{x:0,y:590,z:0});
+        addDesignBox(sideCabinet,{x:430,y:42,z:720},designFurnitureMat.woodLight,{x:0,y:1185,z:0});
+        for(const shelfY of [350,690,1030]){
+          addDesignBox(sideCabinet,{x:414,y:28,z:675},designFurnitureMat.woodLight,{x:0,y:shelfY,z:0});
+        }
+
+        // Low sideboard against the bottom wall, with a small tabletop object as in the sketch.
+        const sideboard=new THREE.Group();
+        sideboard.name="design-sideboard-1500x380";
+        sideboard.position.set(roomCenterX-120,0,roomMaxZ-245);
+        designLivingFurniture.add(sideboard);
+        addDesignBox(sideboard,{x:1520,y:570,z:390},designFurnitureMat.wood,{x:0,y:285,z:0});
+        addDesignBox(sideboard,{x:1540,y:48,z:410},designFurnitureMat.woodLight,{x:0,y:575,z:0});
+        for(const panelX of [-480,0,480]){
+          addDesignBox(sideboard,{x:18,y:430,z:370},designFurnitureMat.cabinet,{x:panelX,y:300,z:-204});
+        }
+        addDesignBox(sideboard,{x:220,y:280,z:220},designFurnitureMat.decor,{x:420,y:735,z:0});
+
         designPreviewActive=true;
         document.body.dataset.viewMode="design-preview";
         if(designNotice)designNotice.hidden=true;
@@ -977,16 +1125,30 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     }
     function resetCameraForMode(){
       targetDist=null;targetOrthoZoom=null;
+      const focusLivingDesign=isDesignMode&&designPreviewActive&&designCameraFocus&&designCameraRoomBounds;
       if(activeView==="3d"){
-        target.set(center.x,1100,center.z);
+        if(focusLivingDesign)target.copy(designCameraFocus);
+        else target.set(center.x,1100,center.z);
         camera3D.up.set(0,1,0);
-        camera3D.position.copy(target).addScaledVector(defaultDirection,defaultDistance);
+        const direction=focusLivingDesign&&designCameraDirection?designCameraDirection:defaultDirection;
+        const distance=focusLivingDesign&&designCameraDistance?designCameraDistance:defaultDistance;
+        camera3D.position.copy(target).addScaledVector(direction,distance);
       }else{
         updateOrthographicFrustum();
-        target.set(center.x,0,center.z);
-        camera2D.up.set(0,0,-1);
-        camera2D.zoom=1;
-        camera2D.position.set(center.x,Math.max(width,depth)*2.8,center.z+0.001);
+        if(focusLivingDesign){
+          target.set(designCameraFocus.x,0,designCameraFocus.z);
+          camera2D.up.set(0,0,-1);
+          const aspect=Math.max(0.1,viewport.clientWidth/Math.max(1,viewport.clientHeight));
+          const fullPlanHeight=Math.max(depth,width/aspect)*1.16;
+          const roomPlanHeight=Math.max(designCameraRoomBounds.depth,designCameraRoomBounds.width/aspect)*1.2;
+          camera2D.zoom=THREE.MathUtils.clamp(fullPlanHeight/roomPlanHeight,1,8);
+          camera2D.position.set(target.x,Math.max(width,depth)*2.8,target.z+0.001);
+        }else{
+          target.set(center.x,0,center.z);
+          camera2D.up.set(0,0,-1);
+          camera2D.zoom=1;
+          camera2D.position.set(center.x,Math.max(width,depth)*2.8,center.z+0.001);
+        }
         camera2D.lookAt(target);
         camera2D.updateProjectionMatrix();
       }
