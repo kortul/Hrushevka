@@ -846,7 +846,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const livingAlongWall=livingDeltaX*tangentX+livingDeltaZ*tangentZ;
         const slideSign=Math.sign(livingAlongWall)||-1;
         const wallThicknessMm=Math.max(0,Number(transitionWall.thicknessCm)||10)*10;
-        const slidingDoorWidth=Math.max(wallLength+80,Number(transitionDoor.widthCm)*10+80);
+        const recordedOpening=data.features?.verifiedWallMeasurements?.find(item=>item.id==="corridor-living-divider-width");
+        const designOpeningWidthMm=Math.max(1,Number(recordedOpening?.valueMm)||1540);
+        // The user-confirmed 154 cm dimension overrides the older 147.5 cm source segment length in Design mode.
+        const slidingDoorWidth=designOpeningWidthMm;
         const slidingDoorHeight=2100;
         const travel=slidingDoorWidth+80;
         designDoorOpenOffset=slideSign*travel;
