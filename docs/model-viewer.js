@@ -832,15 +832,17 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           if(mesh.userData.wallId===transitionWallId||mesh.userData.doorId===transitionDoorId)mesh.visible=false;
         }
 
+        // Match the apartment wall meshes and the GLB coordinate contract: plan X -> scene X, plan Y -> scene +Z.
+        // Mirroring Z here puts the sliding door at the opposite end of the apartment (the loggia).
         const sourceDx=(transitionWall.end.x-transitionWall.start.x)*10;
-        const sourceDz=-(transitionWall.end.y-transitionWall.start.y)*10;
+        const sourceDz=(transitionWall.end.y-transitionWall.start.y)*10;
         const wallLength=Math.hypot(sourceDx,sourceDz);
         const wallAngle=-Math.atan2(sourceDz,sourceDx);
         const tangentX=Math.cos(wallAngle),tangentZ=-Math.sin(wallAngle);
         const wallCenterX=(transitionWall.start.x+transitionWall.end.x)*5;
-        const wallCenterZ=-(transitionWall.start.y+transitionWall.end.y)*5;
+        const wallCenterZ=(transitionWall.start.y+transitionWall.end.y)*5;
         const livingDeltaX=livingRoom.center.x*10-wallCenterX;
-        const livingDeltaZ=-livingRoom.center.y*10-wallCenterZ;
+        const livingDeltaZ=livingRoom.center.y*10-wallCenterZ;
         const wallNormalX=Math.sin(wallAngle),wallNormalZ=Math.cos(wallAngle);
         const livingSideSign=Math.sign(livingDeltaX*wallNormalX+livingDeltaZ*wallNormalZ)||-1;
         const livingAlongWall=livingDeltaX*tangentX+livingDeltaZ*tangentZ;
