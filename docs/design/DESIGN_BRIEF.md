@@ -107,7 +107,7 @@ The Design-tab procedural preview includes a preliminary furniture composition b
 - Oval coffee table between the seating: approx. **120 × 75 cm**, height about 42 cm.
 - Area rug under the seating group: approx. **280 × 250 cm**.
 - Low TV / media console on the right wall: approx. **180 × 42 cm**; TV is wall-mounted above it.
-- Compact cabinet in the upper-right corner: approx. **70 × 40 × 120 cm**.
+- Compact cabinet in the upper-right corner: approx. **70 × 30 × 118 cm**.
 - Low sideboard along the bottom wall: approx. **150 × 39 × 57 cm**.
 
 The composition keeps the corridor-to-living-room opening on the right/lower side of the room and the loggia access on the far wall clear. Initial Design-tab camera framing is focused on the living room so the furniture layout is visible on first open. Both the 3D view and Plan 2D framing focus on this room in the procedural preview.
