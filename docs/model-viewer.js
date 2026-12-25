@@ -791,6 +791,12 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
     let designScene=null;
     let designLoaded=false;
+    let designPreviewActive=false;
+    let designDoorLeaf=null;
+    let designDoorTargetX=0;
+    let designDoorOpenOffset=0;
+    let designDoorOpen=false;
+    let designDoorHitMeshes=[];
     if(isDesignMode){
       try{
         const {GLTFLoader}=await import("./vendor/GLTFLoader.js");
@@ -808,6 +814,101 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         console.info("Hrushevka design scene is not available yet:",designError);
         document.body.dataset.viewMode="design-empty";
         if(designNotice)designNotice.hidden=false;
+      }
+      if(!designLoaded){
+        // No Astra GLB is committed yet: use the measured apartment as the Design preview base.
+        // Only this proposed doorway is changed here; the As-built model-data and view remain untouched.
+        const transitionWallId="626BE8D5-9403-4ACF-8DD6-3393E9F8583E";
+        const transitionDoorId="24EBB996-F2C6-4C07-922C-49513D2CD1AD";
+        const transitionWall=data.walls.find(wall=>wall.id===transitionWallId);
+        const transitionDoor=data.doors.find(door=>door.id===transitionDoorId);
+        const livingRoom=(data.rooms||[]).find(room=>room.name==="Гостиная");
+        if(!transitionWall||!transitionDoor||!livingRoom)throw new Error("Не найдена геометрия входа из коридора в гостиную для дизайн-проёма.");
+        asBuiltGroup.visible=true;
+        for(const mesh of wallGroup.children){
+          if(mesh.userData.wallId===transitionWallId)mesh.visible=false;
+        }
+        for(const mesh of doorGroup.children){
+          if(mesh.userData.wallId===transitionWallId||mesh.userData.doorId===transitionDoorId)mesh.visible=false;
+        }
+
+        const sourceDx=(transitionWall.end.x-transitionWall.start.x)*10;
+        const sourceDz=-(transitionWall.end.y-transitionWall.start.y)*10;
+        const wallLength=Math.hypot(sourceDx,sourceDz);
+        const wallAngle=-Math.atan2(sourceDz,sourceDx);
+        const tangentX=Math.cos(wallAngle),tangentZ=-Math.sin(wallAngle);
+        const wallCenterX=(transitionWall.start.x+transitionWall.end.x)*5;
+        const wallCenterZ=-(transitionWall.start.y+transitionWall.end.y)*5;
+        const livingDeltaX=livingRoom.center.x*10-wallCenterX;
+        const livingDeltaZ=-livingRoom.center.y*10-wallCenterZ;
+        const wallNormalX=Math.sin(wallAngle),wallNormalZ=Math.cos(wallAngle);
+        const livingSideSign=Math.sign(livingDeltaX*wallNormalX+livingDeltaZ*wallNormalZ)||-1;
+        const livingAlongWall=livingDeltaX*tangentX+livingDeltaZ*tangentZ;
+        const slideSign=Math.sign(livingAlongWall)||-1;
+        const wallThicknessMm=Math.max(0,Number(transitionWall.thicknessCm)||10)*10;
+        const slidingDoorWidth=Math.max(wallLength+80,Number(transitionDoor.widthCm)*10+80);
+        const slidingDoorHeight=2100;
+        const travel=slidingDoorWidth+80;
+        designDoorOpenOffset=slideSign*travel;
+
+        const designDoorGroup=new THREE.Group();
+        designDoorGroup.name="design-corridor-living-sliding-door";
+        designDoorGroup.userData.designOnly=true;
+        designDoorGroup.position.set(
+          wallCenterX+wallNormalX*livingSideSign*(wallThicknessMm/2+85),
+          0,
+          wallCenterZ+wallNormalZ*livingSideSign*(wallThicknessMm/2+85)
+        );
+        designDoorGroup.rotation.y=wallAngle;
+        scene.add(designDoorGroup);
+
+        const frameMaterial=new THREE.MeshStandardMaterial({color:0x343a38,metalness:0.72,roughness:0.32});
+        const railMaterial=new THREE.MeshStandardMaterial({color:0x6a716c,metalness:0.82,roughness:0.28});
+        const glassMaterial=new THREE.MeshPhysicalMaterial({color:0xc2d4d2,metalness:0.02,roughness:0.22,transparent:true,opacity:0.44,transmission:0.12,side:THREE.DoubleSide,depthWrite:false});
+        const handleMaterial=new THREE.MeshStandardMaterial({color:0x9b8060,metalness:0.78,roughness:0.25});
+        const addDoorMesh=(parent,geometry,material,x,y,z,hitTest=false)=>{
+          const mesh=new THREE.Mesh(geometry,material);
+          mesh.position.set(x,y,z);
+          mesh.castShadow=false;mesh.receiveShadow=false;
+          parent.add(mesh);
+          if(hitTest)designDoorHitMeshes.push(mesh);
+          return mesh;
+        };
+
+        const trackMin=Math.min(-slidingDoorWidth/2,designDoorOpenOffset-slidingDoorWidth/2)-100;
+        const trackMax=Math.max(slidingDoorWidth/2,designDoorOpenOffset+slidingDoorWidth/2)+100;
+        const trackLength=trackMax-trackMin;
+        const trackCenter=(trackMax+trackMin)/2;
+        addDoorMesh(designDoorGroup,new THREE.BoxGeometry(trackLength,42,72),railMaterial,trackCenter,slidingDoorHeight+92,0);
+        for(const bracketX of [trackMin+90,trackCenter,trackMax-90]){
+          addDoorMesh(designDoorGroup,new THREE.BoxGeometry(46,92,48),frameMaterial,bracketX,slidingDoorHeight+35,0);
+        }
+
+        designDoorLeaf=new THREE.Group();
+        designDoorLeaf.name="interactive-sliding-door-leaf";
+        designDoorLeaf.userData.designOnly=true;
+        designDoorGroup.add(designDoorLeaf);
+        addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(slidingDoorWidth-64,slidingDoorHeight-64,16),glassMaterial,0,slidingDoorHeight/2,0,true);
+        const frameDepth=54,frameWidth=34;
+        for(const edgeX of [-slidingDoorWidth/2+frameWidth/2,slidingDoorWidth/2-frameWidth/2]){
+          addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(frameWidth,slidingDoorHeight,frameDepth),frameMaterial,edgeX,slidingDoorHeight/2,0,true);
+        }
+        for(const edgeY of [frameWidth/2,slidingDoorHeight-frameWidth/2]){
+          addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(slidingDoorWidth,frameWidth,frameDepth),frameMaterial,0,edgeY,0,true);
+        }
+        // Recessed pull handle on the living-room face of the glass panel.
+        const handleX=slidingDoorWidth/2-88,handleZ=-33;
+        addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(24,240,18),handleMaterial,handleX,slidingDoorHeight/2,handleZ,true);
+        addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(44,18,24),handleMaterial,handleX,slidingDoorHeight/2+132,handleZ,true);
+        addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(44,18,24),handleMaterial,handleX,slidingDoorHeight/2-132,handleZ,true);
+
+        designPreviewActive=true;
+        document.body.dataset.viewMode="design-preview";
+        if(designNotice)designNotice.hidden=true;
+        const changeNote=document.getElementById("designChangeNote");
+        if(changeNote)changeNote.hidden=false;
+        const doorStatus=document.getElementById("designDoorStatus");
+        if(doorStatus)doorStatus.textContent="Закрыта · нажмите на дверь, чтобы открыть";
       }
     }
 
@@ -1480,6 +1581,36 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     areaToggleMobile?.addEventListener("click",toggleAreaPanel);
     document.querySelector(".viewer-area-close")?.addEventListener("click",()=>setAreaPanelOpen(false));
     window.addEventListener("keydown",event=>{if(event.key==="Escape"){setAreaPanelOpen(false);closeDoorInfo();}});
+    const designDoorRaycaster=new THREE.Raycaster();
+    const designDoorPointer=new THREE.Vector2();
+    let designDoorPointerDown=null;
+    if(designPreviewActive&&designDoorHitMeshes.length){
+      canvas.addEventListener("pointerdown",event=>{
+        if(event.button!==0||!event.isPrimary)return;
+        designDoorPointerDown={pointerId:event.pointerId,x:event.clientX,y:event.clientY,pointerType:event.pointerType};
+      });
+      canvas.addEventListener("pointerup",event=>{
+        const start=designDoorPointerDown;
+        designDoorPointerDown=null;
+        if(!start||start.pointerId!==event.pointerId)return;
+        const movement=Math.hypot(event.clientX-start.x,event.clientY-start.y);
+        if(movement>(start.pointerType==="touch"?14:7))return;
+        const rect=canvas.getBoundingClientRect();
+        if(!rect.width||!rect.height)return;
+        designDoorPointer.x=((event.clientX-rect.left)/rect.width)*2-1;
+        designDoorPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
+        designDoorRaycaster.setFromCamera(designDoorPointer,camera);
+        if(!designDoorRaycaster.intersectObjects(designDoorHitMeshes,false).length)return;
+        designDoorOpen=!designDoorOpen;
+        designDoorTargetX=designDoorOpen?designDoorOpenOffset:0;
+        const doorStatus=document.getElementById("designDoorStatus");
+        if(doorStatus)doorStatus.textContent=designDoorOpen?"Открывается · нажмите, чтобы закрыть":"Закрывается · нажмите, чтобы открыть";
+        window.setTimeout(()=>{
+          if(doorStatus)doorStatus.textContent=designDoorOpen?"Открыта · нажмите на дверь, чтобы закрыть":"Закрыта · нажмите на дверь, чтобы открыть";
+        },700);
+      });
+      canvas.addEventListener("pointercancel",()=>{designDoorPointerDown=null;});
+    }
     const areaRaycaster=new THREE.Raycaster();
     const areaPointer=new THREE.Vector2();
     let areaPointerDown=null;
@@ -1578,6 +1709,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       requestAnimationFrame(animate);
       const deltaSeconds=Math.min(0.05,Math.max(0,(frameTime-previousFrameTime)/1000));
       previousFrameTime=frameTime;
+      if(designPreviewActive&&designDoorLeaf){
+        const blend=1-Math.exp(-8*deltaSeconds);
+        designDoorLeaf.position.x+=(designDoorTargetX-designDoorLeaf.position.x)*blend;
+        if(Math.abs(designDoorTargetX-designDoorLeaf.position.x)<1)designDoorLeaf.position.x=designDoorTargetX;
+      }
       const doorsSettled=kitchenOptionLayers.updateDoors(deltaSeconds);
       if(kitchenDoorsOpen&&doorsSettled&&!lastDoorCollisionText){
         inspectKitchenDoorCollisions();
