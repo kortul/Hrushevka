@@ -506,3 +506,19 @@ body[data-kitchen-mode="true"] #modelAreaPanel{display:none!important}
 }
 .viewer-area-panel .model-area-table tbody tr.is-selected td,
 .viewer-area-panel .model-area-table tbody tr.is-selected td:first-child{color:#b5fff5}
+
+
+/* Door inspection notice opened by tapping a door in the as-built model. */
+.door-info-panel{z-index:20}
+.door-info-body{display:flex;flex-direction:column;gap:10px;padding:13px 14px 15px}
+.door-info-room{color:#e5eee7;font-size:12px;font-weight:750}
+.door-info-status{align-self:flex-start;padding:4px 7px;border:1px solid #987344;border-radius:5px;background:#60451d35;color:#e5bd7c;font-size:9px;font-weight:750}
+.door-info-body p{margin:0;color:#b9c8bd;font-size:10px;line-height:1.55}
+.door-info-body p b{color:#e4ede6}
+.door-info-body a{align-self:flex-start;color:#a8cbb1;font-size:10px;font-weight:750;text-decoration:none}
+.door-info-body a:hover{text-decoration:underline}
+@media(max-width:700px){.door-info-panel{right:8px;bottom:76px;width:calc(100vw - 16px);max-height:48vh}.door-info-body{gap:8px;padding:10px 11px 12px}.door-info-body p{font-size:10px}}
+:root[data-theme="light"] .door-info-room,:root[data-theme="light"] .door-info-body p b{color:#294333}
+:root[data-theme="light"] .door-info-status{border-color:#c3a16b;background:#f8eedb;color:#77551d}
+:root[data-theme="light"] .door-info-body p{color:#53665a}
+:root[data-theme="light"] .door-info-body a{color:#3f7a4e}
