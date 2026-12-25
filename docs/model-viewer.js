@@ -20,17 +20,15 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const response=await fetch("./model-data.json",{cache:"no-cache"});
     if(!response.ok)throw new Error("model-data.json: "+response.status);
     const data=await response.json();
-    // Current working assumption: every wall in the apartment is 235 cm high.
-    const wallHeightMm=2350;
+    // 235 cm is the default room height; rooms can override it with measured values.
     data.metadata=data.metadata||{};
+    const wallHeightMm=Number(data.metadata.wallHeightMm)||2350;
     data.metadata.wallHeightMm=wallHeightMm;
-    for(const wall of data.walls||[]){
-      wall.sourceHeightCm=235;
-      wall.startHeightCm=235;
-      wall.endHeightCm=235;
-    }
-    const {createKitchenOptionLayers,deriveKitchenWindowFeature}=await import("./kitchen-options.js?v=20261224-kitchen-window-niche-4");
+    const {createKitchenOptionLayers,deriveKitchenWindowFeature,deriveBedroomWindowFeature}=await import("./kitchen-options.js?v=20261225-room-specific-ceilings-bedroom-window-niche-1");
     const kitchenWindowFeature=deriveKitchenWindowFeature(data);
+    const bedroomWindowFeature=deriveBedroomWindowFeature(data);
+    const windowNicheFeatures=[kitchenWindowFeature,bedroomWindowFeature].filter(Boolean);
+    const windowNicheFeatureByWindowId=new Map(windowNicheFeatures.map(feature=>[feature.windowId,feature]));
     const kitchenRoomData=(data.rooms||[]).find(room=>room.name==="Кухня");
     const bathroomRoomData=(data.rooms||[]).find(room=>room.name==="Ванна");
     const kitchenBathroomRoomIds=new Set([kitchenRoomData?.id,bathroomRoomData?.id].filter(Boolean));
@@ -121,8 +119,17 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         wallRoomMap.get(wallId).push(room.id);
       }
     }
+    const roomCeilingHeightMmById=new Map((data.rooms||[]).map(room=>[
+      room.id,Math.max(1,Number(room.ceilingHeightCm)||wallHeightMm/10)*10
+    ]));
+    const getRoomCeilingHeightMm=roomId=>roomCeilingHeightMmById.get(roomId)||wallHeightMm;
+    const getWallHeightMm=wallId=>{
+      const adjacentRoomIds=wallRoomMap.get(wallId)||[];
+      return adjacentRoomIds.length?Math.max(...adjacentRoomIds.map(getRoomCeilingHeightMm)):wallHeightMm;
+    };
     const measurementWallHeightM=wallHeightMm/1000;
-    function getWallOpeningAreas(wallId,wallLengthCm){
+    function getWallOpeningAreas(wallId,wallLengthCm,roomHeightMm=wallHeightMm){
+      const roomHeightM=roomHeightMm/1000;
       const widthWithinWall=(opening)=>{
         const centerCm=Math.max(0,Math.min(1,Number(opening.position)||0))*wallLengthCm;
         const halfWidthCm=Math.max(0,Number(opening.widthCm)||0)/2;
@@ -131,15 +138,15 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const doorM2=(data.doors||[]).filter(item=>item.wallId===wallId).reduce((sum,door)=>{
         const widthM=widthWithinWall(door)/100;
         const bottomM=Math.max(0,Number(door.bottomOffsetCm)||0)/100;
-        const topM=Math.min(measurementWallHeightM,bottomM+Math.max(0,Number(door.heightCm)||0)/100);
+        const topM=Math.min(roomHeightM,bottomM+Math.max(0,Number(door.heightCm)||0)/100);
         return sum+widthM*Math.max(0,topM-bottomM);
       },0);
       const windowM2=(data.windows||[]).filter(item=>item.wallId===wallId).reduce((sum,window)=>{
         const widthM=widthWithinWall(window)/100;
-        const sillCm=window.id===kitchenWindowFeature?.windowId
-          ?Number(kitchenWindowFeature.sillHeightMm)/10:(Number(window.sillHeightCm)||0);
+        const nicheFeature=windowNicheFeatureByWindowId.get(window.id);
+        const sillCm=nicheFeature?Number(nicheFeature.sillHeightMm)/10:(Number(window.sillHeightCm)||0);
         const bottomM=Math.max(0,sillCm)/100;
-        const topM=Math.min(measurementWallHeightM,bottomM+Math.max(0,Number(window.heightCm)||0)/100);
+        const topM=Math.min(roomHeightM,bottomM+Math.max(0,Number(window.heightCm)||0)/100);
         return sum+widthM*Math.max(0,topM-bottomM);
       },0);
       return {doorM2,windowM2};
@@ -152,8 +159,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const wall=wallById.get(wallId);
         if(!wall)continue;
         const wallLengthCm=Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y);
-        grossWallM2+=(wallLengthCm/100)*measurementWallHeightM;
-        const openings=getWallOpeningAreas(wallId,wallLengthCm);
+        const roomHeightMm=getRoomCeilingHeightMm(room.id);
+        grossWallM2+=(wallLengthCm/100)*(roomHeightMm/1000);
+        const openings=getWallOpeningAreas(wallId,wallLengthCm,roomHeightMm);
         doorDeductionM2+=openings.doorM2;
         windowDeductionM2+=openings.windowM2;
       }
@@ -182,7 +190,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const dx=(wall.end.x-wall.start.x)*10,dz=(wall.end.y-wall.start.y)*10;
       const len=Math.hypot(dx,dz);if(len<1)continue;
       const ux=dx/len,uz=dz/len,angle=-Math.atan2(dz,dx),thick=wall.thicknessCm*10;
-      const height=wallHeightMm;
+      const height=getWallHeightMm(wall.id);
       const openings=[];
       for(const d of data.doors.filter(x=>x.wallId===wall.id)){
         const c=d.position*len,w=d.widthCm*10;
@@ -193,19 +201,20 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
       for(const w of data.windows.filter(x=>x.wallId===wall.id)){
         const c=w.position*len,ww=w.widthCm*10;
-        const sill=w.id===kitchenWindowFeature?.windowId?kitchenWindowFeature.sillHeightMm:w.sillHeightCm*10;
+        const nicheFeature=windowNicheFeatureByWindowId.get(w.id);
+        const sill=nicheFeature?nicheFeature.sillHeightMm:w.sillHeightCm*10;
         openings.push({u0:Math.max(0,c-ww/2),u1:Math.min(len,c+ww/2),y0:sill,y1:Math.min(height,sill+w.heightCm*10),kind:"window",windowId:w.id});
       }
-      if(kitchenWindowFeature){
-        const parallel=Math.abs(ux*kitchenWindowFeature.tangent.x+uz*kitchenWindowFeature.tangent.z)>0.999;
-        const lineDistance=Math.abs((x1-kitchenWindowFeature.linePoint.x)*kitchenWindowFeature.interiorNormal.x+
-          (z1-kitchenWindowFeature.linePoint.z)*kitchenWindowFeature.interiorNormal.z);
+      for(const nicheFeature of windowNicheFeatures){
+        const parallel=Math.abs(ux*nicheFeature.tangent.x+uz*nicheFeature.tangent.z)>0.999;
+        const lineDistance=Math.abs((x1-nicheFeature.linePoint.x)*nicheFeature.interiorNormal.x+
+          (z1-nicheFeature.linePoint.z)*nicheFeature.interiorNormal.z);
         if(parallel&&lineDistance<15){
-          const a=(kitchenWindowFeature.nicheStart.x-x1)*ux+(kitchenWindowFeature.nicheStart.z-z1)*uz;
-          const b=(kitchenWindowFeature.nicheEnd.x-x1)*ux+(kitchenWindowFeature.nicheEnd.z-z1)*uz;
+          const a=(nicheFeature.nicheStart.x-x1)*ux+(nicheFeature.nicheStart.z-z1)*uz;
+          const b=(nicheFeature.nicheEnd.x-x1)*ux+(nicheFeature.nicheEnd.z-z1)*uz;
           const u0=Math.max(0,Math.min(a,b)),u1=Math.min(len,Math.max(a,b));
-          if(u1-u0>1&&kitchenWindowFeature.nicheTopY>0){
-            openings.push({u0,u1,y0:0,y1:Math.min(height,kitchenWindowFeature.nicheTopY),kind:"radiator-niche"});
+          if(u1-u0>1&&nicheFeature.nicheTopY>0){
+            openings.push({u0,u1,y0:0,y1:Math.min(height,nicheFeature.nicheTopY),kind:"radiator-niche"});
           }
         }
       }
@@ -240,8 +249,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           }
           wallBox(doorGroup,px,pz,o.y0+leafH/2,leafW,leafH,28,angle,doorMaterial);
         }else{
-          const moveX=o.windowId===kitchenWindowFeature?.windowId?kitchenWindowFeature.windowOffset.x:0;
-          const moveZ=o.windowId===kitchenWindowFeature?.windowId?kitchenWindowFeature.windowOffset.z:0;
+          const nicheFeature=windowNicheFeatureByWindowId.get(o.windowId);
+          const moveX=nicheFeature?nicheFeature.windowOffset.x:0;
+          const moveZ=nicheFeature?nicheFeature.windowOffset.z:0;
           const frameX=px+moveX,frameZ=pz+moveZ;
           const wh=o.y1-o.y0,frame=34;
           wallBox(windowGroup,frameX,frameZ,(o.y0+o.y1)/2,Math.max(ow-46,40),Math.max(wh-46,40),18,angle,glassMaterial);
@@ -586,10 +596,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
             refStart,refEnd,y,
             "О "+formatCentimetres(endCm-startCm)+"×"+formatCentimetres(Number(window.heightCm)||0)+" см",
             windowColor,900);
-          const sillHeightMm=window.id===kitchenWindowFeature?.windowId
-            ?kitchenWindowFeature.sillHeightMm:Number(window.sillHeightCm)*10;
+          const nicheFeature=windowNicheFeatureByWindowId.get(window.id);
+          const sillHeightMm=nicheFeature?nicheFeature.sillHeightMm:Number(window.sillHeightCm)*10;
           if(is3D&&sillHeightMm>0){
-            const sillStatusColor=window.id===kitchenWindowFeature?.windowId?verifiedDimensionColor:pendingDimensionColor;
+            const sillStatusColor=nicheFeature?verifiedDimensionColor:pendingDimensionColor;
             const sillLabel=makeDimensionLabel("П "+formatCentimetres(sillHeightMm/10)+" см",sillStatusColor,600);
             if(sillLabel){
               sillLabel.position.set((refStart.x+refEnd.x)/2,y+170,(refStart.z+refEnd.z)/2);
@@ -1383,13 +1393,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         wall,lengthCm:Math.hypot(wall.end.x-wall.start.x,wall.end.y-wall.start.y)
       }));
       const totalLengthCm=wallMembers.reduce((sum,member)=>sum+member.lengthCm,0);
-      const wallHeightM=measurementWallHeightM;
-      const grossAreaM2=(totalLengthCm/100)*wallHeightM;
-      const openingAreas=wallMembers.reduce((sum,member)=>{
-        const openings=getWallOpeningAreas(member.wall.id,member.lengthCm);
-        sum.doorM2+=openings.doorM2;sum.windowM2+=openings.windowM2;return sum;
-      },{doorM2:0,windowM2:0});
-      const netAreaM2=Math.max(0,grossAreaM2-openingAreas.doorM2-openingAreas.windowM2);
       const hitX=intersectionPoint.x/10,hitY=intersectionPoint.z/10;
       const normalX=-baseDy/baseLength,normalY=baseDx/baseLength;
       const signedOffset=(hitX-selectedWall.start.x)*normalX+(hitY-selectedWall.start.y)*normalY;
@@ -1405,6 +1408,14 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       if(sideRoomIds.length>1)return;
       const roomId=sideRoomIds[0]||null;
       const room=roomId?roomById.get(roomId):null;
+      const roomHeightMm=roomId?getRoomCeilingHeightMm(roomId):getWallHeightMm(selectedWall.id);
+      const wallHeightM=roomHeightMm/1000;
+      const grossAreaM2=(totalLengthCm/100)*wallHeightM;
+      const openingAreas=wallMembers.reduce((sum,member)=>{
+        const openings=getWallOpeningAreas(member.wall.id,member.lengthCm,roomHeightMm);
+        sum.doorM2+=openings.doorM2;sum.windowM2+=openings.windowM2;return sum;
+      },{doorM2:0,windowM2:0});
+      const netAreaM2=Math.max(0,grossAreaM2-openingAreas.doorM2-openingAreas.windowM2);
       const wallIds=[...included].sort();
       const selectionKey=wallIds.join("|")+"::"+(roomId||"outside");
       if(selectedWallSelection?.key===selectionKey)return;
