@@ -1541,8 +1541,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       const netAreaM2=Math.max(0,grossAreaM2-openingAreas.doorM2-openingAreas.windowM2);
       const wallIds=[...included].sort();
       const selectionKey=wallIds.join("|")+"::"+(roomId||"outside");
-      if(selectedWallSelection?.key===selectionKey)return;
-      selectedWallSelection={key:selectionKey,wallIds,roomId,netAreaM2,totalLengthCm};
+      // Keep the full continuous run for area calculations, but track the exact clicked segment for visual feedback.
+      if(selectedWallSelection?.key===selectionKey&&selectedWallSelection?.highlightWallId===selectedWall.id)return;
+      selectedWallSelection={key:selectionKey,wallIds,roomId,netAreaM2,totalLengthCm,highlightWallId:selectedWall.id};
       selectedRoomIds=roomId?[roomId]:[];
       for(const [id,material] of roomFloorMaterials)material.opacity=id===roomId?0.22:0.001;
       if(areaRows){
@@ -1555,7 +1556,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       });
       const outlineMaterial=new THREE.LineBasicMaterial({color:0x35f4e2,transparent:true,opacity:0.98,depthTest:false});
       for(const mesh of wallGroup.children){
-        if(!included.has(mesh.userData.wallId))continue;
+        if(mesh.userData.wallId!==selectedWall.id)continue;
         const overlay=new THREE.Mesh(mesh.geometry.clone(),highlightMaterial);
         overlay.position.copy(mesh.position);overlay.quaternion.copy(mesh.quaternion);overlay.scale.copy(mesh.scale);
         overlay.renderOrder=4;wallSelectionHighlightGroup.add(overlay);
