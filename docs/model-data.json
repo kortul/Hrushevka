@@ -549,7 +549,9 @@
       "label": "Гостиная",
       "measurementStatus": "verified",
       "measuredOn": "2026-12-24",
-      "measurementLabel": "Гостиная"
+      "measurementLabel": "Гостиная",
+      "paintInspectionStatus": "needs_check",
+      "paintInspectionLabel": "Свинцовая краска — проверить"
     },
     {
       "id": "B87E49C3-8AA4-4FC1-A50F-82D43D60BF34",
@@ -564,7 +566,9 @@
       "label": "Спальня",
       "measurementStatus": "verified",
       "measuredOn": "2026-12-24",
-      "measurementLabel": "Спальня"
+      "measurementLabel": "Спальня",
+      "paintInspectionStatus": "needs_check",
+      "paintInspectionLabel": "Свинцовая краска — проверить"
     },
     {
       "id": "0218d0vu",
@@ -579,7 +583,9 @@
       "label": "Кухня",
       "measurementStatus": "verified",
       "measuredOn": "2026-12-24",
-      "measurementLabel": "Кухня"
+      "measurementLabel": "Кухня",
+      "paintInspectionStatus": "needs_check",
+      "paintInspectionLabel": "Свинцовая краска — проверить"
     },
     {
       "id": "w6he68qr",
@@ -594,7 +600,9 @@
       "label": "Ванна",
       "measurementStatus": "verified",
       "measuredOn": "2026-12-24",
-      "measurementLabel": "Ванна"
+      "measurementLabel": "Ванна",
+      "paintInspectionStatus": "needs_check",
+      "paintInspectionLabel": "Свинцовая краска — проверить"
     },
     {
       "id": "tzz9cs5h",
@@ -609,7 +617,9 @@
       "label": "Туалет",
       "measurementStatus": "verified",
       "measuredOn": "2026-12-24",
-      "measurementLabel": "Туалет"
+      "measurementLabel": "Туалет",
+      "paintInspectionStatus": "needs_check",
+      "paintInspectionLabel": "Свинцовая краска — проверить"
     },
     {
       "id": "z363l5by",
@@ -624,7 +634,9 @@
       "label": "Кладовка",
       "measurementStatus": "verified",
       "measuredOn": "2026-12-24",
-      "measurementLabel": "Кладовка"
+      "measurementLabel": "Кладовка",
+      "paintInspectionStatus": "needs_check",
+      "paintInspectionLabel": "Свинцовая краска — проверить"
     },
     {
       "id": "jsmm3p9p",
@@ -639,7 +651,9 @@
       "label": "Входная",
       "measurementStatus": "verified",
       "measuredOn": "2026-12-24",
-      "measurementLabel": "Входная"
+      "measurementLabel": "Входная",
+      "paintInspectionStatus": "needs_check",
+      "paintInspectionLabel": "Свинцовая краска — проверить"
     },
     {
       "id": "hjzmf6ko",
@@ -649,7 +663,9 @@
       "heightCm": 210,
       "type": "single",
       "swingDirection": "left",
-      "flipSide": false
+      "flipSide": false,
+      "paintInspectionStatus": "needs_check",
+      "paintInspectionLabel": "Свинцовая краска — проверить"
     }
   ],
   "windows": [
@@ -1419,6 +1435,30 @@
         "geometryStatus": "needs_check",
         "geometryNote": "Сопоставление с координатами пока не выполнено: соответствующий сегмент общей стены в текущей геометрии имеет длину 147.5 см, и ранее зафиксированная ширина коридора — 147–148 см. Значение 154 см сохранено как отдельный замер; геометрию узлов пока не смещать без уточнения привязки."
       }
-    ]
+    ],
+    "doorPaintInspection": {
+      "status": "needs_check",
+      "title": "Свинцовая краска — проверить",
+      "label": "Свинцовая краска",
+      "appliesToDoorIds": [
+        "24EBB996-F2C6-4C07-922C-49513D2CD1AD",
+        "B87E49C3-8AA4-4FC1-A50F-82D43D60BF34",
+        "0218d0vu",
+        "w6he68qr",
+        "tzz9cs5h",
+        "z363l5by",
+        "jsmm3p9p",
+        "hjzmf6ko"
+      ],
+      "markedOn": "2026-12-25",
+      "source": "Пользователь попросил показывать предупреждение о возможной свинцовой краске при нажатии на дверь; анализ покрытия не предоставлен.",
+      "confirmationStatus": "Не подтверждено тестом или лабораторным анализом.",
+      "notes": [
+        "Это предупреждающая отметка для дверей, а не подтверждение содержания свинца.",
+        "До проверки не шлифовать, не нагревать и не снимать старое покрытие всухую.",
+        "Проверить покрытие подходящим тестом или лабораторным анализом; при подтверждении свинца получить рекомендации специалиста по безопасной обработке."
+      ],
+      "knowledgePath": "../Renovation_DB/knowledge/doors/lead-paint-inspection.md"
+    }
   }
 }
