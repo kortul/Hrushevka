@@ -1046,7 +1046,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         // Low sideboard against the bottom wall, with a small tabletop object as in the sketch.
         const sideboard=new THREE.Group();
         sideboard.name="design-sideboard-1500x380";
-        sideboard.position.set(roomCenterX-120,0,roomMaxZ-245);
+        sideboard.position.set(roomCenterX-120,0,roomMaxZ-275);
         designLivingFurniture.add(sideboard);
         addDesignBox(sideboard,{x:1520,y:570,z:390},designFurnitureMat.wood,{x:0,y:285,z:0});
         addDesignBox(sideboard,{x:1540,y:48,z:410},designFurnitureMat.woodLight,{x:0,y:575,z:0});
