@@ -2,13 +2,13 @@
 // All dimensions are millimetres. Product dimensions are used where published;
 // unconfirmed module splits remain schematic.
 // Resolve the verified kitchen window/sill/radiator-niche measurements against the OpenPlan3D wall.
-export function deriveKitchenWindowFeature(modelData={}){
-  const config=modelData.features?.kitchenWindowSillRadiatorNiche;
+export function deriveWindowSillRadiatorNicheFeature(modelData={},configKey="kitchenWindowSillRadiatorNiche",roomName="Кухня"){
+  const config=modelData.features?.[configKey];
   if(!config||config.status!=="verified")return null;
   const wallById=new Map((modelData.walls||[]).map(w=>[w.id,w]));
   const wall=wallById.get(config.wallId);
   const window=(modelData.windows||[]).find(item=>item.id===config.windowId&&item.wallId===config.wallId);
-  const room=(modelData.rooms||[]).find(item=>item.name==="Кухня");
+  const room=(modelData.rooms||[]).find(item=>item.name===roomName);
   if(!wall||!window||!room)return null;
 
   const sx=wall.start.x*10,sz=wall.start.y*10;
@@ -45,8 +45,14 @@ export function deriveKitchenWindowFeature(modelData={}){
   const leftCornerS=Math.min(...projections),rightCornerS=Math.max(...projections);
   const leftOffset=Number(config.radiatorNiche?.leftOffsetFromWallCornerMm)||0;
   const rightOffset=Number(config.radiatorNiche?.rightOffsetFromWallCornerMm)||0;
-  const nicheStartS=leftCornerS+leftOffset;
-  const nicheEndS=rightCornerS-rightOffset;
+  const alignedNicheWidthMm=Number(config.radiatorNiche?.widthMm)||0;
+  const alignedWindowCenterS=Number(window.position)*wallLength;
+  const nicheStartS=config.radiatorNiche?.centerOnWindow===true&&alignedNicheWidthMm>0
+    ?Math.max(leftCornerS,alignedWindowCenterS-alignedNicheWidthMm/2)
+    :leftCornerS+leftOffset;
+  const nicheEndS=config.radiatorNiche?.centerOnWindow===true&&alignedNicheWidthMm>0
+    ?Math.min(rightCornerS,alignedWindowCenterS+alignedNicheWidthMm/2)
+    :rightCornerS-rightOffset;
   if(nicheEndS-nicheStartS<100)return null;
   const pointAt=s=>({x:sx+tx*s,z:sz+tz*s});
 
@@ -103,6 +109,14 @@ export function deriveKitchenWindowFeature(modelData={}){
     nicheDepthMm,nicheTopY,nicheWidthMm:nicheEndS-nicheStartS,
     nicheRoomFace,nicheCavityCenter
   };
+}
+
+export function deriveKitchenWindowFeature(modelData={}){
+  return deriveWindowSillRadiatorNicheFeature(modelData,"kitchenWindowSillRadiatorNiche","Кухня");
+}
+
+export function deriveBedroomWindowFeature(modelData={}){
+  return deriveWindowSillRadiatorNicheFeature(modelData,"bedroomWindowSillRadiatorNiche","Спальня");
 }
 
 export function createKitchenOptionLayers(THREE,modelData={}){
