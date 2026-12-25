@@ -91,3 +91,8 @@ The GLB is for visual review and coordination. AI-generated geometry and renders
 - Scope: preview only; the `docs/model-data.json` as-built geometry is not changed. The procedural fallback is shown only in `?mode=design` while `scene.glb` is absent.
 
 **Structural/approval hold:** the source wall is 100 mm thick. Do not infer that it is safe to demolish from thickness or the visual model. Before any real demolition, verify its construction and load-bearing/diaphragm role on site with a qualified structural professional, and obtain any required permissions. Sliding-door fixing/track support must also be checked against the actual ceiling construction.
+
+
+### Viewer implementation correction — 2026-12-25
+
+The procedural fallback now places the proposed sliding door in the same scene coordinates as the rendered apartment walls: `scene X = plan X × 10`, `scene Z = plan Y × 10` (millimetres). Do not mirror the wall's Z coordinate; the previous negative-Z transform placed the door at the loggia side instead of the corridor/living-room partition. The door is positioned from the exact wall segment ID above, offset toward the living-room side, and its opening travel follows the wall line toward the living room.
