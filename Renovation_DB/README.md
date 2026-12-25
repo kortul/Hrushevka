@@ -22,7 +22,8 @@
 - [knowledge/walls/concrete-painting.md](knowledge/walls/concrete-painting.md) — технология подготовки и покраски бетонных стен.
 - [knowledge/appliances/refrigerator-lg-ga-b379seql.md](knowledge/appliances/refrigerator-lg-ga-b379seql.md) — заводские размеры холодильника LG GA-B379SEQL и замечание по регулируемым ножкам.
 - [knowledge/kitchen/door-swing-review.md](knowledge/kitchen/door-swing-review.md) — петли, траектории, вынос и проверка пересечений фасадов пяти вариантов кухни и холодильника.
-- [knowledge/kitchen/cabinet-kitchen.md](knowledge/kitchen/cabinet-kitchen.md) — предварительная схема кухни: корпуса Неврида, панели EGGER и обработка БАЗИС-КРОЙ.
+- [knowledge/kitchen/cabinet-kitchen.md](knowledge/kitchen/cabinet-kitchen.md) — схема кухни: каркасы Неврида, фасады EGGER через БАЗИС и отдельная обработка БАЗИС-КРОЙ.
+- [knowledge/doors/lead-paint-inspection.md](knowledge/doors/lead-paint-inspection.md) — предупреждение о возможной свинцовой краске на дверях и порядок проверки; наличие свинца не подтверждено.
 - [knowledge/finance/lemana-credit.md](knowledge/finance/lemana-credit.md) — кредитные программы и Яндекс Сплит в Лемана ПРО: категории покупок, пороги, сроки и ограничения.
 - [data/knowledge.json](data/knowledge.json) — машиночитаемые знания со статусами проверки.
 - [templates/room-measurements.csv](templates/room-measurements.csv) — шаблон обмеров.
