@@ -1023,10 +1023,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         mediaConsole.name="design-media-console-1800x420";
         mediaConsole.position.set(mediaConsoleX,0,mediaConsoleZ);
         designLivingFurniture.add(mediaConsole);
-        addDesignBox(mediaConsole,{x:440,y:470,z:1650},designFurnitureMat.wood,{x:0,y:245,z:0});
-        addDesignBox(mediaConsole,{x:455,y:58,z:1690},designFurnitureMat.woodLight,{x:0,y:500,z:0});
-        for(const drawerZ of [-520,0,520]){
-          addDesignBox(mediaConsole,{x:22,y:300,z:485},designFurnitureMat.cabinet,{x:-231,y:275,z:drawerZ});
+        addDesignBox(mediaConsole,{x:440,y:470,z:1800},designFurnitureMat.wood,{x:0,y:245,z:0});
+        addDesignBox(mediaConsole,{x:455,y:58,z:1840},designFurnitureMat.woodLight,{x:0,y:500,z:0});
+        for(const drawerZ of [-580,0,580]){
+          addDesignBox(mediaConsole,{x:22,y:300,z:540},designFurnitureMat.cabinet,{x:-231,y:275,z:drawerZ});
           addDesignBox(mediaConsole,{x:28,y:18,z:78},designFurnitureMat.metal,{x:-248,y:300,z:drawerZ});
         }
         addDesignBox(designLivingFurniture,{x:68,y:820,z:1450},designFurnitureMat.screen,
@@ -1034,13 +1034,13 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
 
         // A compact cabinet in the upper-right corner, matching the small block in the sketch.
         const sideCabinet=new THREE.Group();
-        sideCabinet.name="design-side-cabinet-700x400";
-        sideCabinet.position.set(roomMaxX-285,0,roomMinZ+700);
+        sideCabinet.name="design-side-cabinet-700x300";
+        sideCabinet.position.set(roomMaxX-190,0,roomMinZ+700);
         designLivingFurniture.add(sideCabinet);
-        addDesignBox(sideCabinet,{x:410,y:1180,z:700},designFurnitureMat.cabinet,{x:0,y:590,z:0});
-        addDesignBox(sideCabinet,{x:430,y:42,z:720},designFurnitureMat.woodLight,{x:0,y:1185,z:0});
+        addDesignBox(sideCabinet,{x:280,y:1180,z:700},designFurnitureMat.cabinet,{x:0,y:590,z:0});
+        addDesignBox(sideCabinet,{x:300,y:42,z:720},designFurnitureMat.woodLight,{x:0,y:1185,z:0});
         for(const shelfY of [350,690,1030]){
-          addDesignBox(sideCabinet,{x:414,y:28,z:675},designFurnitureMat.woodLight,{x:0,y:shelfY,z:0});
+          addDesignBox(sideCabinet,{x:284,y:28,z:675},designFurnitureMat.woodLight,{x:0,y:shelfY,z:0});
         }
 
         // Low sideboard against the bottom wall, with a small tabletop object as in the sketch.
@@ -1051,7 +1051,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         addDesignBox(sideboard,{x:1520,y:570,z:390},designFurnitureMat.wood,{x:0,y:285,z:0});
         addDesignBox(sideboard,{x:1540,y:48,z:410},designFurnitureMat.woodLight,{x:0,y:575,z:0});
         for(const panelX of [-480,0,480]){
-          addDesignBox(sideboard,{x:18,y:430,z:370},designFurnitureMat.cabinet,{x:panelX,y:300,z:-204});
+          addDesignBox(sideboard,{x:470,y:430,z:18},designFurnitureMat.cabinet,{x:panelX,y:300,z:-204});
         }
         addDesignBox(sideboard,{x:220,y:280,z:220},designFurnitureMat.decor,{x:420,y:735,z:0});
 
