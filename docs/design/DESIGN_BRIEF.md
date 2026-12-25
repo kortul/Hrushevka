@@ -96,3 +96,20 @@ The GLB is for visual review and coordination. AI-generated geometry and renders
 ### Viewer implementation correction — 2026-12-25
 
 The procedural fallback now places the proposed sliding door in the same scene coordinates as the rendered apartment walls: `scene X = plan X × 10`, `scene Z = plan Y × 10` (millimetres). Do not mirror the wall's Z coordinate; the previous negative-Z transform placed the door at the loggia side instead of the corridor/living-room partition. The door is positioned from the exact wall segment ID above, offset toward the living-room side, and its opening travel follows the wall line toward the living room.
+
+
+## Living-room furniture layout from user sketch — 2026-12-25
+
+The Design-tab procedural preview includes a preliminary furniture composition based on the user's hand-drawn plan. This is a **design estimate**, not measured existing furniture or a purchase specification.
+
+- Sofa against the left long wall, facing the media / TV wall: approx. **230 × 95 cm**, overall height about 95 cm.
+- Two angled lounge chairs opposite the sofa: approx. **90 × 90 cm** each.
+- Oval coffee table between the seating: approx. **120 × 75 cm**, height about 42 cm.
+- Area rug under the seating group: approx. **280 × 250 cm**.
+- Low TV / media console on the right wall: approx. **180 × 42 cm**; TV is wall-mounted above it.
+- Compact cabinet in the upper-right corner: approx. **70 × 40 × 120 cm**.
+- Low sideboard along the bottom wall: approx. **150 × 39 × 57 cm**.
+
+The composition keeps the corridor-to-living-room opening on the right/lower side of the room and the loggia access on the far wall clear. Initial Design-tab camera framing is focused on the living room so the furniture layout is visible on first open. Both the 3D view and Plan 2D framing focus on this room in the procedural preview.
+
+All furniture dimensions and placements are estimates; revise after choosing actual products and checking clearances on site. Nothing in docs/model-data.json or the As-built view is changed.
