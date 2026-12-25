@@ -83,9 +83,10 @@ The GLB is for visual review and coordination. AI-generated geometry and renders
 
 **Proposal:** remove the short existing partition segment containing the swing door between corridor and living room, and replace the doorway treatment with a ceiling-track sliding glass door mounted on the living-room side of the former wall line.
 
-- Source wall: `626BE8D5-9403-4ACF-8DD6-3393E9F8583E`, measured segment length 1475 mm, thickness 100 mm.
+- Source wall: `626BE8D5-9403-4ACF-8DD6-3393E9F8583E`, original OpenPlan3D segment 1475 mm long, thickness 100 mm.
+- User-confirmed design passage width: **1540 mm (154 cm)**. This explicit dimension overrides the older source segment length in the Design proposal; do not revert the design opening to 1475 mm.
 - Existing swing door to suppress in Design mode: `24EBB996-F2C6-4C07-922C-49513D2CD1AD`, nominal opening 800 × 2000 mm.
-- Proposed sliding leaf: approximately 1555 × 2100 mm, with a slim dark metal frame and translucent/frosted glass; ceiling-mounted track extends along the living-room side so the panel can slide clear of the opening.
+- Proposed sliding leaf: **1540 × 2100 mm**, with a slim dark metal frame and translucent/frosted glass; ceiling-mounted track extends along the living-room side so the panel can slide clear of the 1540 mm passage.
 - Interaction in the website preview: tap/click the leaf to animate open/closed. The open position parks the leaf along the living-room side of the opening.
 - Scope: preview only; the `docs/model-data.json` as-built geometry is not changed. The procedural fallback is shown only in `?mode=design` while `scene.glb` is absent.
 
