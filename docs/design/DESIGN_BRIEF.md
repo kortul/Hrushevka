@@ -78,3 +78,15 @@ Provide:
 5. A short change log explaining layout decisions and any assumptions.
 
 The GLB is for visual review and coordination. AI-generated geometry and renders are not construction drawings, installation details, structural assessments or permission to move gas/water/electrical services.
+
+## Design change log — corridor to living room (2026-12-25)
+
+**Proposal:** remove the short existing partition segment containing the swing door between corridor and living room, and replace the doorway treatment with a ceiling-track sliding glass door mounted on the living-room side of the former wall line.
+
+- Source wall: `626BE8D5-9403-4ACF-8DD6-3393E9F8583E`, measured segment length 1475 mm, thickness 100 mm.
+- Existing swing door to suppress in Design mode: `24EBB996-F2C6-4C07-922C-49513D2CD1AD`, nominal opening 800 × 2000 mm.
+- Proposed sliding leaf: approximately 1555 × 2100 mm, with a slim dark metal frame and translucent/frosted glass; ceiling-mounted track extends along the living-room side so the panel can slide clear of the opening.
+- Interaction in the website preview: tap/click the leaf to animate open/closed. The open position parks the leaf along the living-room side of the opening.
+- Scope: preview only; the `docs/model-data.json` as-built geometry is not changed. The procedural fallback is shown only in `?mode=design` while `scene.glb` is absent.
+
+**Structural/approval hold:** the source wall is 100 mm thick. Do not infer that it is safe to demolish from thickness or the visual model. Before any real demolition, verify its construction and load-bearing/diaphragm role on site with a qualified structural professional, and obtain any required permissions. Sliding-door fixing/track support must also be checked against the actual ceiling construction.
