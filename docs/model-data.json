@@ -5,8 +5,8 @@
     "sourceUpdatedAt": "2026-12-21T19:33:22.337Z",
     "orientation": "North is up on plan. The source Y-axis is mirrored so north-side windows stay at the top. +X east.",
     "wallHeightMm": 2350,
-    "wallHeightStatus": "temporary uniform working height: 235 cm across all 30 walls per user request; needs on-site verification room by room",
-    "note": "Schematic model for visualization, not a construction drawing. All wall heights are temporarily normalized to 2350 mm for the current working model; confirm individually on site before material takeoffs or construction.",
+    "wallHeightStatus": "default 235 cm for rooms without a measured override; living room ceiling confirmed at 250 cm on 2026-12-25",
+    "note": "Schematic visualization model, not a construction drawing. Default room height is 235 cm; the living room is set to 250 cm from the user's measurement dated 2026-12-25. Other room heights still need on-site verification before material takeoffs or construction.",
     "sourceFloorId": "0268k7u5",
     "sourceFloorName": "Ground Floor",
     "sourceWallHeightsCm": {
@@ -803,7 +803,11 @@
         "x": -509,
         "y": 74
       },
-      "labelOffset": null
+      "labelOffset": null,
+      "ceilingHeightCm": 250,
+      "ceilingHeightStatus": "verified",
+      "ceilingHeightMeasuredOn": "2026-12-25",
+      "ceilingHeightSource": "Пользователь подтвердил высоту потолка гостиной."
     },
     {
       "id": "room-5-1797881411156",
@@ -1360,6 +1364,60 @@
         "status": "verified",
         "measuredOn": "2026-12-24",
         "reference": "От потолка до точки привязки выключателя у входной двери."
+      }
+    ],
+    "verifiedRoomCeilingHeights": [
+      {
+        "roomId": "room-6-1797881411156",
+        "roomName": "Гостиная",
+        "heightCm": 250,
+        "status": "verified",
+        "measuredOn": "2026-12-25",
+        "source": "Пользователь подтвердил высоту потолка гостиной."
+      }
+    ],
+    "bedroomWindowSillRadiatorNiche": {
+      "status": "verified",
+      "measuredOn": "2026-12-25",
+      "source": "Пользователь подтвердил, что ниша в спальне точно такая же, как кухонная. Геометрия размеров перенесена из kitchenWindowSillRadiatorNiche; ниша центрируется под окном спальни.",
+      "sameAsFeature": "kitchenWindowSillRadiatorNiche",
+      "wallId": "07195E80-DAF8-400D-89BD-773644B711DC",
+      "windowId": "8E8E22E8-D2FC-4A0F-B22A-162D89096382",
+      "sill": {
+        "projectionBeyondInteriorWallFaceMm": 60,
+        "windowSetbackFromInteriorWallFaceMm": 250,
+        "overallDepthApproxMm": 310,
+        "userReportedOverallDepthRoundedMm": 320,
+        "sideOverhangMm": 80,
+        "fasciaDropMm": 40,
+        "lowerEdgeHeightFromFloorMm": 750,
+        "visualBoardThicknessMm": 18,
+        "visualBoardThicknessStatus": "estimate"
+      },
+      "wallGapBelowSillMm": 30,
+      "radiatorNiche": {
+        "depthMm": 150,
+        "widthMm": 1565.4,
+        "centerOnWindow": true
+      },
+      "radiatorDimensionsStatus": "needs_check",
+      "notes": [
+        "Параметры подоконника и ниши повторяют кухонные: глубина ниши 150 мм, та же высота подоконника, заглубление окна, фасция и боковые свесы.",
+        "Ширина ниши 1565.4 мм — перенесена из геометрии кухонной ниши; положение центрировано по окну спальни.",
+        "Габариты радиатора не замерены; отдельный размерный объект радиатора не создаётся."
+      ]
+    },
+    "verifiedWallMeasurements": [
+      {
+        "id": "corridor-living-divider-width",
+        "label": "154 см",
+        "valueMm": 1540,
+        "status": "verified",
+        "measuredOn": "2026-12-25",
+        "wallId": "626BE8D5-9403-4ACF-8DD6-3393E9F8583E",
+        "reference": "Ширина стены/участка между коридором и гостиной, сообщённая пользователем.",
+        "geometryStatus": "needs_check",
+        "geometryNote": "Сопоставление с координатами пока не выполнено: соответствующий сегмент общей стены в текущей геометрии имеет длину 147.5 см, и ранее зафиксированная ширина коридора — 147–148 см. Значение 154 см сохранено как отдельный замер; геометрию узлов пока не смещать без уточнения привязки."
       }
     ]
   }
