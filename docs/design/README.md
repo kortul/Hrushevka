@@ -30,3 +30,8 @@ Do not overwrite `../model-data.json` or the archived OpenPlan3D plan when prepa
 ## Coordinate correction — corridor / living room slider
 
 The procedural preview places the sliding door at the actual rendered corridor/living-room wall using the same coordinate system as the wall meshes and `scene.glb`: scene X follows plan X and scene Z follows plan Y (no Z mirroring). The panel is offset to the living-room side; opening travel runs along the wall line toward the living room. A negative-Z mirror would put it at the loggia.
+
+
+## Living-room layout preview — 2026-12-25
+
+The procedural Design preview also contains the furniture layout from the user's sketch: a 230 × 95 cm sofa along the left wall; two approx. 90 × 90 cm lounge chairs; a 120 × 75 cm oval coffee table; a 280 × 250 cm rug; a 180 × 42 cm TV console; a compact upper-right cabinet; and a 150 × 39 cm low sideboard. These sizes are estimates for layout only. The first 3D and Plan 2D views frame the living room; keep the passage to the corridor and loggia access unobstructed. The As-built model-data is untouched.
