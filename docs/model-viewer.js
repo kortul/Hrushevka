@@ -112,6 +112,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     const gridMajorMaterial=new THREE.LineBasicMaterial({color:0x62766a,transparent:true,opacity:0.82,depthTest:true});
 
     const wallById=new Map(data.walls.map(w=>[w.id,w]));
+    const doorById=new Map((data.doors||[]).map(door=>[door.id,door]));
     const wallRoomMap=new Map();
     for(const room of data.rooms||[]){
       for(const wallId of room.walls||[]){
@@ -197,7 +198,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const bottomOffsetMm=Math.max(0,Number(d.bottomOffsetCm)||0)*10;
         const doorHeightMm=Math.max(0,Number(d.heightCm)||0)*10;
         const y0=Math.min(height,bottomOffsetMm);
-        openings.push({u0:Math.max(0,c-w/2),u1:Math.min(len,c+w/2),y0,y1:Math.min(height,y0+doorHeightMm),kind:"door",bottomOffsetMm});
+        openings.push({u0:Math.max(0,c-w/2),u1:Math.min(len,c+w/2),y0,y1:Math.min(height,y0+doorHeightMm),kind:"door",bottomOffsetMm,doorId:d.id,doorLabel:d.label||"Дверь"});
       }
       for(const w of data.windows.filter(x=>x.wallId===wall.id)){
         const c=w.position*len,ww=w.widthCm*10;
@@ -242,12 +243,17 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         if(o.kind==="radiator-niche")continue;
         const mid=(o.u0+o.u1)/2,px=x1+ux*mid,pz=z1+uz*mid,ow=o.u1-o.u0;
         if(o.kind==="door"){
+          const openingDoorChildStart=doorGroup.children.length;
           const openingHeight=o.y1-o.y0;
           const leafW=Math.max(ow-55,90),leafH=Math.max(openingHeight-35,100);
           if(o.bottomOffsetMm>0){
             wallBox(doorGroup,px,pz,o.bottomOffsetMm/2,ow,o.bottomOffsetMm,thick+20,angle,skirtingMaterial);
           }
           wallBox(doorGroup,px,pz,o.y0+leafH/2,leafW,leafH,28,angle,doorMaterial);
+          for(const mesh of doorGroup.children.slice(openingDoorChildStart)){
+            mesh.userData.doorId=o.doorId;
+            mesh.userData.doorLabel=o.doorLabel;
+          }
         }else{
           const nicheFeature=windowNicheFeatureByWindowId.get(o.windowId);
           const moveX=nicheFeature?nicheFeature.windowOffset.x:0;
@@ -1299,6 +1305,19 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     function toggleAreaPanel(){
       setAreaPanelOpen(Boolean(areaPanel?.hidden));
     }
+    const doorInfoPanel=document.getElementById("doorInfoPanel");
+    const doorInfoRoom=document.getElementById("doorInfoRoom");
+    function closeDoorInfo(){if(doorInfoPanel)doorInfoPanel.hidden=true;}
+    function showDoorInfo(doorId){
+      const door=doorById.get(doorId);
+      const inspection=data.features?.doorPaintInspection;
+      if(!doorInfoPanel||!inspection)return;
+      setAreaPanelOpen(false);
+      const roomLabel=door?.label||door?.measurementLabel||"Дверь без подписи в плане";
+      if(doorInfoRoom)doorInfoRoom.textContent=roomLabel+(door?.widthCm&&door?.heightCm?" · "+door.widthCm+" × "+door.heightCm+" см":"");
+      doorInfoPanel.hidden=false;
+    }
+    document.querySelector(".door-info-close")?.addEventListener("click",closeDoorInfo);
     const formatArea=value=>Number(value).toFixed(2).replace(".",",");
     const roomById=new Map((data.rooms||[]).map(room=>[room.id,room]));
     let selectedRoomIds=[];
@@ -1460,7 +1479,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
     areaToggle?.addEventListener("click",toggleAreaPanel);
     areaToggleMobile?.addEventListener("click",toggleAreaPanel);
     document.querySelector(".viewer-area-close")?.addEventListener("click",()=>setAreaPanelOpen(false));
-    window.addEventListener("keydown",event=>{if(event.key==="Escape")setAreaPanelOpen(false);});
+    window.addEventListener("keydown",event=>{if(event.key==="Escape"){setAreaPanelOpen(false);closeDoorInfo();}});
     const areaRaycaster=new THREE.Raycaster();
     const areaPointer=new THREE.Vector2();
     let areaPointerDown=null;
@@ -1493,7 +1512,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       for(const blockerGroup of [doorGroup,windowGroup]){
         if(!blockerGroup.visible)continue;
         for(const hit of areaRaycaster.intersectObjects(blockerGroup.children,false)){
-          hits.push({distance:hit.distance,type:"blocker"});
+          hits.push({distance:hit.distance,type:blockerGroup===doorGroup?"door":"blocker",doorId:hit.object.userData.doorId});
         }
       }
       if(floorGroup.visible){
@@ -1503,8 +1522,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
       }
       hits.sort((a,b)=>a.distance-b.distance);
       const hit=hits[0];
-      if(!hit){clearAreaSelection();return;}
-      if(hit.type==="blocker")return;
+      if(!hit){clearAreaSelection();closeDoorInfo();return;}
+      if(hit.type==="door"){showDoorInfo(hit.doorId);return;}
+      if(hit.type==="blocker"){closeDoorInfo();return;}
+      closeDoorInfo();
       if(hit.type==="wall")selectWallArea(hit.wallId,hit.point);
       else selectRoomAreas("floor",[hit.roomId]);
     });
