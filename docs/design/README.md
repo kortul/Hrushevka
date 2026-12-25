@@ -25,3 +25,8 @@ Do not overwrite `../model-data.json` or the archived OpenPlan3D plan when prepa
 - Set the proposed passage and sliding leaf to **1540 mm (154 cm)** wide × 2100 mm high, following the user's confirmed design dimension (not the older 1475 mm source segment length). Show a frosted-glass sliding panel on a ceiling-mounted rail, on the living-room side of the former wall line.
 - Tap/click the panel to animate between closed and open positions. The open leaf parks along the living-room side of the opening.
 - This is a visual layout proposal only. The wall is 100 mm thick; thickness alone does not establish whether demolition is structurally permissible. Obtain an on-site structural assessment and required approvals before removing any real wall.
+
+
+## Coordinate correction — corridor / living room slider
+
+The procedural preview places the sliding door at the actual rendered corridor/living-room wall using the same coordinate system as the wall meshes and `scene.glb`: scene X follows plan X and scene Z follows plan Y (no Z mirroring). The panel is offset to the living-room side; opening travel runs along the wall line toward the living room. A negative-Z mirror would put it at the loggia.
