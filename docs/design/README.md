@@ -21,7 +21,7 @@ Do not overwrite `../model-data.json` or the archived OpenPlan3D plan when prepa
 
 ## Current design change — corridor / living room (2026-12-25)
 
-- Hide the measured 1475 mm partition segment and its 800 mm swing door in Design mode only.
-- Show a single approximately 1555 mm wide × 2100 mm high frosted-glass sliding panel on a ceiling-mounted rail, on the living-room side of the former wall line.
+- Hide the old partition segment and its 800 mm swing door in Design mode only.
+- Set the proposed passage and sliding leaf to **1540 mm (154 cm)** wide × 2100 mm high, following the user's confirmed design dimension (not the older 1475 mm source segment length). Show a frosted-glass sliding panel on a ceiling-mounted rail, on the living-room side of the former wall line.
 - Tap/click the panel to animate between closed and open positions. The open leaf parks along the living-room side of the opening.
 - This is a visual layout proposal only. The wall is 100 mm thick; thickness alone does not establish whether demolition is structurally permissible. Obtain an on-site structural assessment and required approvals before removing any real wall.
