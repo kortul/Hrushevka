@@ -34,7 +34,7 @@
 
 ## Кухня: предварительная схема комплектации
 
-Рекомендация Оли: рассмотреть готовые кухонные корпуса у [Невриды](https://www.nevrida.ru/kuhonnie-karkasi/), а отдельные декоративные детали заказать из [ЛДСП EGGER в БАЗИС](https://basisrf.ru/catalog/ldsp-egger/). Важное уточнение: услуга изготовления деталей вынесена на отдельную площадку [БАЗИС-КРОЙ](https://basis-kroy.ru/), где заявлены раскрой, кромление, присадка и фрезерование.
+Рекомендация Оли: кухонные каркасы — [Неврида](https://www.nevrida.ru/kuhonnie-karkasi/), фасады — [БАЗИС EGGER / фасадные полотна](https://basisrf.ru/catalog/fasadnye-polotna/); для обработки деталей отдельно проверить [БАЗИС-КРОЙ](https://basis-kroy.ru/).
 
 Это пока не утверждённая закупочная схема. Нужны точные обмеры кухни, список модулей с артикулами, перечень того, что именно подразумевается под «панелями», единая карта деталей и согласование толщины, кромки, отверстий и фурнитуры. В карточках отдельных модулей Невриды встречается ЛДСП 16 мм и ABS 0,5 мм — характеристики проверять по каждой позиции отдельно. Электрическую нагрузку кухни считать с учётом газовой плиты и предварительного лимита около 3 кВт.
 
@@ -145,6 +145,7 @@
 - [Паспорт квартиры](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/PROJECT.md)
 - [Правила использования ИИ](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/AI_WORKFLOW.md)
 - [Инструкция по кухне](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/kitchen/cabinet-kitchen.md)
+- [Проверка старого красочного покрытия дверей на свинец](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/doors/lead-paint-inspection.md)
 - [Полная инструкция по покраске бетона](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/knowledge/walls/concrete-painting.md)
 - [База знаний JSON](https://github.com/kortul/Hrushevka/blob/main/Renovation_DB/data/knowledge.json)
 - [Шаблоны обмеров, материалов, смет и предложений](https://github.com/kortul/Hrushevka/tree/main/Renovation_DB/templates)
@@ -160,6 +161,7 @@
 ## Источники по кухне
 
 - [Неврида — кухонные каркасы](https://www.nevrida.ru/kuhonnie-karkasi/)
+- [БАЗИС — фасадные полотна EGGER](https://basisrf.ru/catalog/fasadnye-polotna/)
 - [Неврида — пример нижнего модуля](https://www.nevrida.ru/kuhonnie-karkasi/kuhonnie-moduli/shs-90)
 - [БАЗИС — ЛДСП EGGER](https://basisrf.ru/catalog/ldsp-egger/)
 - [БАЗИС-КРОЙ — изготовление деталей по размерам](https://basis-kroy.ru/)
