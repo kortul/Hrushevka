@@ -1009,8 +1009,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           addDesignBox(chair,{x:150,y:470,z:610},material,{x:345,y:340,z:45});
           addDesignBox(chair,{x:720,y:120,z:690},designFurnitureMat.sofaLight,{x:0,y:475,z:75});
         };
-        const chairFarX=roomMinX+1300;
-        const chairNearX=roomMinX+2400;
+        const chairFarX=roomMinX+1500;
+        const chairNearX=roomMinX+2700;
         const chairZ=roomMaxZ-900;
         const chairRotationToTable=(x,z)=>Math.atan2(coffeeTableX-x,coffeeTableZ-z);
         addLoungeChair("design-lounge-chair-far-facing-coffee-table-900x900",chairFarX,chairZ,
