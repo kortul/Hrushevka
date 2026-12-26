@@ -98,18 +98,18 @@ The GLB is for visual review and coordination. AI-generated geometry and renders
 The procedural fallback now places the proposed sliding door in the same scene coordinates as the rendered apartment walls: `scene X = plan X × 10`, `scene Z = plan Y × 10` (millimetres). Do not mirror the wall's Z coordinate; the previous negative-Z transform placed the door at the loggia side instead of the corridor/living-room partition. The door is positioned from the exact wall segment ID above, offset toward the living-room side, and its opening travel follows the wall line toward the living room.
 
 
-## Living-room furniture layout from user sketch — 2026-12-25
+## Living-room furniture layout from user sketch — revised 2026-12-26
 
-The Design-tab procedural preview includes a preliminary furniture composition based on the user's hand-drawn plan. This is a **design estimate**, not measured existing furniture or a purchase specification.
+The Design-tab procedural preview follows the orientation and furniture zones in the user's hand sketch. The drawing is interpreted in the opposite orientation to the apartment's north-up reference, so the initial Design 3D and Plan 2D views are rotated 180° for visual correspondence.
 
-- Sofa against the **same right-hand wall as the sliding door**, with its back facing the wall and seats facing into the room: approx. **230 × 95 cm**, overall height about 95 cm. Keep an approx. **250 mm setback from the room-side wall face to the sofa back** so the sliding panel can move behind the sofa without hitting it.
-- Two angled lounge chairs on the opposite side, facing the sofa: approx. **90 × 90 cm** each.
-- Oval coffee table between the seating: approx. **120 × 75 cm**, height about 42 cm.
-- Area rug under the seating group: approx. **280 × 250 cm**.
-- Low TV / media console on the opposite left wall: approx. **180 × 42 cm**; TV is wall-mounted above it.
-- Compact cabinet in the upper-right corner: approx. **70 × 30 × 118 cm**.
-- Low sideboard along the bottom wall: approx. **150 × 39 × 57 cm**.
+- Sliding door and sofa are on the **left side of the shown plan**. The sofa is approx. **230 × 95 cm**, with its back toward the slider wall. Keep a **250 mm setback from the room-side wall face to the sofa back** so the panel can pass behind it.
+- Two angled lounge chairs, approx. **90 × 90 cm** each, sit in the far/top part of the room, facing toward the central seating zone.
+- Oval coffee table: approx. **120 × 75 cm**, centred in the seating group.
+- Area rug: approx. **280 × 250 cm**.
+- A work desk is placed directly below the measured living-room window, centred on its 150 cm opening: approx. **140 × 65 × 75 cm**.
+- Two full-height wardrobes sit in the two corners of the same window wall: approx. **50 × 60 × 220 cm** and **70 × 60 × 220 cm**.
+- The previous speculative TV console / sideboard arrangement is removed; it was not present in the user's sketch.
 
-The composition keeps the corridor-to-living-room opening on the right/lower side of the room and the loggia access on the far wall clear. Initial Design-tab camera framing is focused on the living room so the furniture layout is visible on first open. Both the 3D view and Plan 2D framing focus on this room in the procedural preview.
+The room's measured window wall is resolved from window record `C5602074-A71F-4152-9D70-0EBA35C9DD0B` on wall `91A50BA8-2BEF-44D9-839C-667ECBD8B060`. The desk is centred from that window record rather than a guessed room edge. The corridor opening and loggia access remain clear.
 
-All furniture dimensions and placements are estimates; revise after choosing actual products and checking clearances on site. Nothing in docs/model-data.json or the As-built view is changed.
+All furniture dimensions and placements are `estimate`; revise after choosing actual products and checking clearances on site. Nothing in `docs/model-data.json` or the As-built view is changed.
