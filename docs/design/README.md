@@ -35,3 +35,9 @@ The procedural preview places the sliding door at the actual rendered corridor/l
 ## Living-room layout preview — revised 2026-12-26
 
 The Design preview follows the user's latest corrections: the sofa is aligned lengthwise with the sliding-door wall, with its back facing the wall and a 250–300 mm estimated clearance for the sliding panel; the oval/rounded coffee table is centred on the sofa; both lounge chairs are individually aimed at the table and shifted closer. A low sideboard with a flat-screen TV remains opposite the sofa. The 50 × 60 × 220 cm unit nearest the desk is open shelving turned toward the desktop; the 70 × 60 × 220 cm wardrobe is pushed into the end corner opposite the corridor/living-room entrance. The 140 × 65 cm desk remains centred below the actual living-room window. The initial Design 3D and Plan 2D views remain rotated 180° to match the sketch orientation. The viewer now loads dimension-fitted GLB assets for the sofa, two armchairs, coffee table, desk, office chair, open bookshelf and wardrobe; a procedural fallback remains if the asset host is unavailable. The actual GLB proportions are adapted to the requested estimated furniture envelopes, not treated as verified product dimensions. The As-built model-data is untouched.
+
+
+## Design preview presentation cleanup — 2026-12-26
+
+The procedural living-room preview now uses neutral opaque plaster colours instead of structural red/blue coding, hides as-built furniture and engineering markers, removes the measurement grid, and adds a warm staggered oak floor finish. The sliding-door frame and track are slimmer. The Pages workflow downloads and validates the seven used CC BY 4.0 GLB models into the published artifact; the viewer loads these same-origin files first and falls back to the original public host only for local/raw previews. The published page no longer needs to request furniture directly from a third-party host during normal viewing.
+
