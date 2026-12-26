@@ -965,17 +965,19 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         // Large rug anchors the seating group.
         const rugBorder=new THREE.Mesh(new THREE.PlaneGeometry(2920,2580),designFurnitureMat.rugEdge);
         rugBorder.rotation.x=-Math.PI/2;
-        rugBorder.position.set(roomCenterX-30,-26,roomCenterZ+40);
+        rugBorder.position.set(roomCenterX-330,-26,roomCenterZ+40);
         designLivingFurniture.add(rugBorder);
         const rug=new THREE.Mesh(new THREE.PlaneGeometry(2800,2460),designFurnitureMat.rug);
         rug.rotation.x=-Math.PI/2;
-        rug.position.set(roomCenterX-30,-22,roomCenterZ+40);
+        rug.position.set(roomCenterX-330,-22,roomCenterZ+40);
         designLivingFurniture.add(rug);
 
-        // Sofa against the left wall, facing the media wall.
+        // Sofa along the same right-hand wall as the sliding door; its back faces the wall.
+        // Keep 250 mm from the room-side wall face to the sofa back so the slider can travel behind it.
         const sofa=new THREE.Group();
-        sofa.name="design-sofa-2300x950";
-        sofa.position.set(roomMinX+520,0,roomCenterZ+260);
+        sofa.name="design-sofa-2300x950-slider-clearance";
+        sofa.position.set(roomMaxX-770,0,roomCenterZ+260);
+        sofa.rotation.y=Math.PI;
         designLivingFurniture.add(sofa);
         addDesignBox(sofa,{x:940,y:150,z:2320},designFurnitureMat.wood,{x:0,y:85,z:0});
         addDesignBox(sofa,{x:920,y:300,z:2260},designFurnitureMat.sofa,{x:0,y:285,z:0});
@@ -1005,8 +1007,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           addDesignBox(chair,{x:150,y:470,z:610},material,{x:345,y:340,z:45});
           addDesignBox(chair,{x:720,y:120,z:690},designFurnitureMat.sofaLight,{x:0,y:475,z:75});
         };
-        addLoungeChair("design-lounge-chair-left-900x900",roomMinX+1450,roomMinZ+1400,0.42,designFurnitureMat.chairOne);
-        addLoungeChair("design-lounge-chair-right-900x900",roomMinX+2670,roomMinZ+1400,-0.42,designFurnitureMat.chairTwo);
+        addLoungeChair("design-lounge-chair-far-900x900",roomMinX+1450,roomCenterZ-1050,Math.PI/2-0.18,designFurnitureMat.chairOne);
+        addLoungeChair("design-lounge-chair-near-900x900",roomMinX+1450,roomCenterZ+1050,Math.PI/2+0.18,designFurnitureMat.chairTwo);
 
         // Oval coffee table in the centre of the seating group.
         const coffeeTableX=roomCenterX+100;
@@ -1017,8 +1019,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           {x:coffeeTableX,y:405,z:coffeeTableZ},{x:590,y:1,z:380});
 
         // TV and low media console on the right wall, stopping short of the corridor opening.
-        const mediaConsoleX=roomMaxX-270;
-        const mediaConsoleZ=roomMinZ+1780;
+        const mediaConsoleX=roomMinX+270;
+        const mediaConsoleZ=roomCenterZ;
         const mediaConsole=new THREE.Group();
         mediaConsole.name="design-media-console-1800x420";
         mediaConsole.position.set(mediaConsoleX,0,mediaConsoleZ);
@@ -1030,7 +1032,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           addDesignBox(mediaConsole,{x:28,y:18,z:78},designFurnitureMat.metal,{x:-248,y:300,z:drawerZ});
         }
         addDesignBox(designLivingFurniture,{x:68,y:820,z:1450},designFurnitureMat.screen,
-          {x:roomMaxX-85,y:1460,z:mediaConsoleZ});
+          {x:roomMinX+545,y:1460,z:mediaConsoleZ});
 
         // A compact cabinet in the upper-right corner, matching the small block in the sketch.
         const sideCabinet=new THREE.Group();
