@@ -1026,6 +1026,11 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         coffeeTable.name="design-oval-coffee-table-centred-on-sofa";
         coffeeTable.position.set(coffeeTableX,0,coffeeTableZ);
         designLivingFurniture.add(coffeeTable);
+        // Keep an oval procedural table visible if the external GLB cannot be fetched.
+        addDesignCylinder(coffeeTable,new THREE.CylinderGeometry(250,320,350,48),designFurnitureMat.wood,
+          {x:0,y:190,z:0},{x:0.72,y:1,z:0.82});
+        addDesignCylinder(coffeeTable,new THREE.CylinderGeometry(1,1,70,56),designFurnitureMat.woodLight,
+          {x:0,y:405,z:0},{x:590,y:1,z:380});
 
         // Desk directly below the measured living-room window, with wardrobes in both window-wall corners.
         const livingRoomWindow=(data.windows||[]).find(item=>(livingRoom.walls||[]).includes(item.wallId));
@@ -1255,17 +1260,18 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
           [shelf,"https://models.vinish.dev/furniture/bookshelf.glb",{x:500,y:2200,z:600}],
           [wardrobe,"https://models.vinish.dev/furniture/wardrobe.glb",{x:700,y:2200,z:600}]
         ];
-        const furnitureAssetResults=await Promise.allSettled(
+        Promise.allSettled(
           furnitureAssets.map(([group,url,size])=>replaceWithFurnitureAsset(group,url,size))
-        );
-        const loadedFurnitureAssets=furnitureAssetResults.filter(result=>result.status==="fulfilled").length;
-        if(loadedFurnitureAssets!==furnitureAssets.length){
-          console.warn(
-            "Hrushevka design: loaded "+loadedFurnitureAssets+"/"+furnitureAssets.length+
-            " real furniture models; procedural blockouts remain for unavailable assets.",
-            furnitureAssetResults.filter(result=>result.status==="rejected").map(result=>result.reason)
-          );
-        }
+        ).then(furnitureAssetResults=>{
+          const loadedFurnitureAssets=furnitureAssetResults.filter(result=>result.status==="fulfilled").length;
+          if(loadedFurnitureAssets!==furnitureAssets.length){
+            console.warn(
+              "Hrushevka design: loaded "+loadedFurnitureAssets+"/"+furnitureAssets.length+
+              " real furniture models; procedural blockouts remain for unavailable assets.",
+              furnitureAssetResults.filter(result=>result.status==="rejected").map(result=>result.reason)
+            );
+          }
+        });
         designPreviewActive=true;
         document.body.dataset.viewMode="design-preview";
         if(designNotice)designNotice.hidden=true;
