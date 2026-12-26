@@ -1213,8 +1213,19 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         // The local procedural meshes remain in place as a graceful fallback if the remote host is unavailable.
         const furnitureAssetLoader=new GLTFLoader();
         furnitureAssetLoader.setCrossOrigin("anonymous");
-        const replaceWithFurnitureAsset=async(group,url,targetMm)=>{
-          const gltf=await furnitureAssetLoader.loadAsync(url);
+        const replaceWithFurnitureAsset=async(group,urls,targetMm)=>{
+          const candidates=Array.isArray(urls)?urls:[urls];
+          let gltf=null;
+          let lastLoadError=null;
+          for(const url of candidates){
+            try{
+              gltf=await furnitureAssetLoader.loadAsync(url);
+              break;
+            }catch(loadError){
+              lastLoadError=loadError;
+            }
+          }
+          if(!gltf)throw lastLoadError||new Error("Не удалось загрузить модель мебели.");
           const model=gltf.scene;
           model.position.set(0,0,0);
           model.updateMatrixWorld(true);
@@ -1251,24 +1262,29 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
           group.add(model,...keptChildren);
           return url;
         };
+        const furnitureAssetUrl=filename=>[
+          "./design/assets/"+filename,
+          "https://models.vinish.dev/furniture/"+filename
+        ];
         const furnitureAssets=[
-          [sofa,"https://models.vinish.dev/furniture/sofa.glb",{x:2300,y:950,z:960}],
-          [loungeChairFar,"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
-          [loungeChairNear,"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
-          [coffeeTable,"https://models.vinish.dev/furniture/coffee-table.glb",{x:1200,y:470,z:750}],
-          [desk,"https://models.vinish.dev/furniture/office-desk.glb",{x:1400,y:750,z:650}],
-          [deskChair,"https://models.vinish.dev/furniture/office-chair.glb",{x:600,y:1150,z:740}],
-          [shelf,"https://models.vinish.dev/furniture/bookshelf.glb",{x:500,y:2200,z:600}],
-          [wardrobe,"https://models.vinish.dev/furniture/wardrobe.glb",{x:700,y:2200,z:600}]
+          [sofa,furnitureAssetUrl("sofa.glb"),{x:2300,y:950,z:960}],
+          [loungeChairFar,furnitureAssetUrl("armchair.glb"),{x:900,y:910,z:900}],
+          [loungeChairNear,furnitureAssetUrl("armchair.glb"),{x:900,y:910,z:900}],
+          [coffeeTable,furnitureAssetUrl("coffee-table.glb"),{x:1200,y:470,z:750}],
+          [desk,furnitureAssetUrl("office-desk.glb"),{x:1400,y:750,z:650}],
+          [deskChair,furnitureAssetUrl("office-chair.glb"),{x:600,y:1150,z:740}],
+          [shelf,furnitureAssetUrl("bookshelf.glb"),{x:500,y:2200,z:600}],
+          [wardrobe,furnitureAssetUrl("wardrobe.glb"),{x:700,y:2200,z:600}]
         ];
         Promise.allSettled(
           furnitureAssets.map(([group,url,size])=>replaceWithFurnitureAsset(group,url,size))
         ).then(furnitureAssetResults=>{
           const loadedFurnitureAssets=furnitureAssetResults.filter(result=>result.status==="fulfilled").length;
+          document.body.dataset.furnitureModels=loadedFurnitureAssets+"/"+furnitureAssets.length;
           if(loadedFurnitureAssets!==furnitureAssets.length){
             console.warn(
               "Hrushevka design: loaded "+loadedFurnitureAssets+"/"+furnitureAssets.length+
-              " real furniture models; procedural blockouts remain for unavailable assets.",
+              " detailed furniture models; procedural fallback remains for unavailable assets.",
               furnitureAssetResults.filter(result=>result.status==="rejected").map(result=>result.reason)
             );
           }
