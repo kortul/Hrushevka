@@ -993,9 +993,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           pillow.rotation.z=-0.08;
         }
 
-        // The chairs are individually rotated so their seat fronts point directly at the coffee table.
-        const coffeeTableX=roomCenterX+100;
-        const coffeeTableZ=roomCenterZ+20;
+        // Align the coffee table with the midpoint of the sofa, in front of its seating edge.
+        const coffeeTableX=sofa.position.x-1050;
+        const coffeeTableZ=sofa.position.z;
         const addLoungeChair=(name,x,z,rotation,material)=>{
           const chair=new THREE.Group();
           chair.name=name;
@@ -1009,9 +1009,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           addDesignBox(chair,{x:150,y:470,z:610},material,{x:345,y:340,z:45});
           addDesignBox(chair,{x:720,y:120,z:690},designFurnitureMat.sofaLight,{x:0,y:475,z:75});
         };
-        const chairFarX=roomMinX+1500;
-        const chairNearX=roomMinX+2700;
-        const chairZ=roomMaxZ-900;
+        const chairFarX=roomMinX+1250;
+        const chairNearX=roomMinX+2150;
+        const chairZ=roomMaxZ-1200;
         const chairRotationToTable=(x,z)=>Math.atan2(coffeeTableX-x,coffeeTableZ-z);
         addLoungeChair("design-lounge-chair-far-facing-coffee-table-900x900",chairFarX,chairZ,
           chairRotationToTable(chairFarX,chairZ),designFurnitureMat.chairOne);
@@ -1104,9 +1104,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const oppositeDx=(oppositeEntryWall.end.x-oppositeEntryWall.start.x)*10;
         const oppositeDz=(oppositeEntryWall.end.y-oppositeEntryWall.start.y)*10;
         const oppositeLengthSq=oppositeDx*oppositeDx+oppositeDz*oppositeDz;
-        const oppositeT=Math.max(0,Math.min(1,
-          ((entryCenter.x-oppositeStart.x)*oppositeDx+(entryCenter.z-oppositeStart.z)*oppositeDz)/oppositeLengthSq
-        ));
+        // Push the wardrobe into the nearer end corner, keeping a 100 mm fitting gap.
+        const wardrobeWidth=700,wardrobeDepth=600;
+        const oppositeWallLength=Math.sqrt(oppositeLengthSq);
+        const cornerOffsetMm=wardrobeWidth/2+100;
+        const oppositeT=Math.max(0,Math.min(1,cornerOffsetMm/oppositeWallLength));
         const oppositePoint={x:oppositeStart.x+oppositeDx*oppositeT,z:oppositeStart.z+oppositeDz*oppositeT};
         const oppositeWallAngle=-Math.atan2(oppositeDz,oppositeDx);
         const oppositeNormal={x:Math.sin(oppositeWallAngle),z:Math.cos(oppositeWallAngle)};
@@ -1115,7 +1117,6 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const oppositeInwardSign=Math.sign(
           (roomCenterX-oppositeMidX)*oppositeNormal.x+(roomCenterZ-oppositeMidZ)*oppositeNormal.z
         )||1;
-        const wardrobeWidth=700,wardrobeDepth=600;
         const wardrobe=new THREE.Group();
         wardrobe.name="design-wardrobe-opposite-living-room-entry-700x600x2200";
         wardrobe.position.set(
@@ -1139,6 +1140,52 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         }
         addDesignBox(wardrobe,{x:wardrobeWidth-80,y:90,z:wardrobeDepth+40},designFurnitureMat.wood,
           {x:0,y:45,z:0});
+
+        // Low sideboard and flat-screen TV directly opposite the sofa, centred on its length.
+        const sideboardProjectionT=Math.max(0,Math.min(1,
+          ((sofa.position.x-oppositeStart.x)*oppositeDx+(sofa.position.z-oppositeStart.z)*oppositeDz)/oppositeLengthSq
+        ));
+        const sideboardPoint={
+          x:oppositeStart.x+oppositeDx*sideboardProjectionT,
+          z:oppositeStart.z+oppositeDz*sideboardProjectionT
+        };
+        const sideboardWidth=1800,sideboardDepth=420,sideboardHeight=480;
+        const sideboard=new THREE.Group();
+        sideboard.name="design-tv-sideboard-opposite-sofa-1800x420x480";
+        sideboard.position.set(
+          sideboardPoint.x+oppositeNormal.x*oppositeInwardSign*(Number(oppositeEntryWall.thicknessCm)*5+50+sideboardDepth/2),
+          0,
+          sideboardPoint.z+oppositeNormal.z*oppositeInwardSign*(Number(oppositeEntryWall.thicknessCm)*5+50+sideboardDepth/2)
+        );
+        sideboard.rotation.y=oppositeWallAngle+(oppositeInwardSign<0?Math.PI:0);
+        designLivingFurniture.add(sideboard);
+        addDesignBox(sideboard,{x:sideboardWidth,y:sideboardHeight,z:sideboardDepth},designFurnitureMat.cabinet,
+          {x:0,y:sideboardHeight/2,z:0});
+        addDesignBox(sideboard,{x:sideboardWidth+30,y:38,z:sideboardDepth+24},designFurnitureMat.woodLight,
+          {x:0,y:sideboardHeight+19,z:0});
+        for(const drawerX of [-590,0,590]){
+          addDesignBox(sideboard,{x:560,y:190,z:22},designFurnitureMat.woodLight,
+            {x:drawerX,y:345,z:sideboardDepth/2+12});
+          addDesignBox(sideboard,{x:110,y:14,z:18},designFurnitureMat.metal,
+            {x:drawerX,y:345,z:sideboardDepth/2+27});
+        }
+        for(const legX of [-sideboardWidth/2+90,sideboardWidth/2-90]){
+          addDesignBox(sideboard,{x:70,y:85,z:sideboardDepth-70},designFurnitureMat.metal,
+            {x:legX,y:42,z:0});
+        }
+
+        // A slim flat-screen TV faces the sofa, with the screen on the room-facing side.
+        const tv=new THREE.Group();
+        tv.name="design-flat-screen-tv-facing-sofa";
+        sideboard.add(tv);
+        addDesignBox(tv,{x:1360,y:790,z:48},designFurnitureMat.metal,
+          {x:0,y:1050,z:sideboardDepth/2+42});
+        addDesignBox(tv,{x:1300,y:730,z:16},designFurnitureMat.screen,
+          {x:0,y:1050,z:sideboardDepth/2+75});
+        addDesignBox(tv,{x:90,y:210,z:42},designFurnitureMat.metal,
+          {x:0,y:590,z:sideboardDepth/2+78});
+        addDesignBox(tv,{x:360,y:24,z:180},designFurnitureMat.metal,
+          {x:0,y:500,z:sideboardDepth/2+78});
 
         // A compact task chair is tucked in front of the desk without entering the lounge seating group.
         const deskChair=new THREE.Group();
