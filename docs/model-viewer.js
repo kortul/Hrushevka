@@ -1025,6 +1025,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         const coffeeTable=new THREE.Group();
         coffeeTable.name="design-oval-coffee-table-centred-on-sofa";
         coffeeTable.position.set(coffeeTableX,0,coffeeTableZ);
+        coffeeTable.rotation.y=-Math.PI/2; // Keep the table long axis parallel with the sofa.
         designLivingFurniture.add(coffeeTable);
         // Keep an oval procedural table visible if the external GLB cannot be fetched.
         addDesignCylinder(coffeeTable,new THREE.CylinderGeometry(250,320,350,48),designFurnitureMat.wood,
@@ -1203,7 +1204,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         const deskChair=new THREE.Group();
         deskChair.name="design-window-desk-chair";
         deskChair.position.set(windowCenterX+windowInwardX*1030,0,windowCenterZ+windowInwardZ*1030);
-        deskChair.rotation.y=windowWallAngle;
+        deskChair.rotation.y=windowWallAngle+Math.PI; // Face the desk from the room side.
         designLivingFurniture.add(deskChair);
         addDesignCylinder(deskChair,new THREE.CylinderGeometry(250,260,90,28),designFurnitureMat.chairTwo,{x:0,y:470,z:0});
         addDesignBox(deskChair,{x:90,y:430,z:90},designFurnitureMat.metal,{x:0,y:240,z:0});
