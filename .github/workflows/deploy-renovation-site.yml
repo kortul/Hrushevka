@@ -35,6 +35,21 @@ jobs:
           node --input-type=module --check < docs/kitchen-options.js
           node --input-type=module --check < docs/model-viewer.js
 
+      - name: Download self-hosted living-room furniture models
+        run: |
+          set -euo pipefail
+          mkdir -p docs/design/assets
+          base="https://models.vinish.dev/furniture"
+          for model in sofa armchair coffee-table office-desk office-chair bookshelf wardrobe; do
+            file="docs/design/assets/${model}.glb"
+            curl --fail --location --silent --show-error --retry 3 --retry-all-errors \
+              --connect-timeout 20 --max-time 90 "${base}/${model}.glb" --output "${file}"
+            test "$(head -c 4 "${file}")" = "glTF"
+            test "$(wc -c < "${file}")" -gt 10000
+          done
+          echo "Downloaded and validated 7 GLB furniture files:"
+          du -h docs/design/assets/*.glb
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 

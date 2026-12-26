@@ -830,6 +830,39 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         const livingRoom=(data.rooms||[]).find(room=>room.name==="Гостиная");
         if(!transitionWall||!transitionDoor||!livingRoom)throw new Error("Не найдена геометрия входа из коридора в гостиную для дизайн-проёма.");
         asBuiltGroup.visible=true;
+        // Design mode is an interior presentation, not an engineering inspection view.
+        if(wallOpacityInput){
+          wallOpacityInput.value="100";
+          setWallOpacity(100);
+        }
+        for(const material of wallMaterials){
+          material.color.setHex(0xe7e2d9);
+          material.roughness=0.94;
+          material.opacity=1;
+          material.transparent=false;
+          material.depthWrite=true;
+          material.needsUpdate=true;
+        }
+        glassMaterial.color.setHex(0xb8c9c6);
+        glassMaterial.opacity=0.28;
+        glassMaterial.transmission=0.24;
+        glassMaterial.depthWrite=false;
+        frameMaterial.color.setHex(0xe8e3d9);
+        frameMaterial.metalness=0.14;
+        frameMaterial.roughness=0.66;
+        doorMaterial.color.setHex(0x9a785b);
+        skirtingMaterial.color.setHex(0xe4ded3);
+        floorMat.color.setHex(0x8e795f);
+        floorMat.roughness=0.98;
+        gridGroup.visible=false;
+        markerGroup.visible=false;
+        furnitureGroup.visible=false;
+        roomGroup.visible=false;
+        roomFloorGroup.visible=false;
+        kitchenFocusFloorGroup.visible=false;
+        dimension3DGroup.visible=false;
+        dimension2DGroup.visible=false;
+        wallSelectionHighlightGroup.visible=false;
         for(const mesh of wallGroup.children){
           if(mesh.userData.wallId===transitionWallId)mesh.visible=false;
         }
@@ -872,9 +905,9 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         designDoorGroup.rotation.y=wallAngle;
         scene.add(designDoorGroup);
 
-        const frameMaterial=new THREE.MeshStandardMaterial({color:0x343a38,metalness:0.72,roughness:0.32});
-        const railMaterial=new THREE.MeshStandardMaterial({color:0x6a716c,metalness:0.82,roughness:0.28});
-        const glassMaterial=new THREE.MeshPhysicalMaterial({color:0xc2d4d2,metalness:0.02,roughness:0.22,transparent:true,opacity:0.44,transmission:0.12,side:THREE.DoubleSide,depthWrite:false});
+        const frameMaterial=new THREE.MeshStandardMaterial({color:0x454b48,metalness:0.62,roughness:0.38});
+        const railMaterial=new THREE.MeshStandardMaterial({color:0x777a72,metalness:0.72,roughness:0.34});
+        const glassMaterial=new THREE.MeshPhysicalMaterial({color:0xd9e4e0,metalness:0.01,roughness:0.16,transparent:true,opacity:0.24,transmission:0.28,side:THREE.DoubleSide,depthWrite:false});
         const handleMaterial=new THREE.MeshStandardMaterial({color:0x9b8060,metalness:0.78,roughness:0.25});
         const addDoorMesh=(parent,geometry,material,x,y,z,hitTest=false)=>{
           const mesh=new THREE.Mesh(geometry,material);
@@ -889,9 +922,9 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         const trackMax=Math.max(slidingDoorWidth/2,designDoorOpenOffset+slidingDoorWidth/2)+100;
         const trackLength=trackMax-trackMin;
         const trackCenter=(trackMax+trackMin)/2;
-        addDoorMesh(designDoorGroup,new THREE.BoxGeometry(trackLength,42,72),railMaterial,trackCenter,slidingDoorHeight+92,0);
+        addDoorMesh(designDoorGroup,new THREE.BoxGeometry(trackLength,26,38),railMaterial,trackCenter,slidingDoorHeight+82,0);
         for(const bracketX of [trackMin+90,trackCenter,trackMax-90]){
-          addDoorMesh(designDoorGroup,new THREE.BoxGeometry(46,92,48),frameMaterial,bracketX,slidingDoorHeight+35,0);
+          addDoorMesh(designDoorGroup,new THREE.BoxGeometry(30,62,32),frameMaterial,bracketX,slidingDoorHeight+27,0);
         }
 
         designDoorLeaf=new THREE.Group();
@@ -899,7 +932,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         designDoorLeaf.userData.designOnly=true;
         designDoorGroup.add(designDoorLeaf);
         addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(slidingDoorWidth-64,slidingDoorHeight-64,16),glassMaterial,0,slidingDoorHeight/2,0,true);
-        const frameDepth=54,frameWidth=34;
+        const frameDepth=34,frameWidth=22;
         for(const edgeX of [-slidingDoorWidth/2+frameWidth/2,slidingDoorWidth/2-frameWidth/2]){
           addDoorMesh(designDoorLeaf,new THREE.BoxGeometry(frameWidth,slidingDoorHeight,frameDepth),frameMaterial,edgeX,slidingDoorHeight/2,0,true);
         }
@@ -922,6 +955,39 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         const roomMaxZ=Math.max(...livingRoomPoints.map(point=>point.y))*10;
         const roomWidthMm=roomMaxX-roomMinX;
         const roomDepthMm=roomMaxZ-roomMinZ;
+        // Staggered oak boards replace the measurement grid in the living-room presentation.
+        const designFloorGroup=new THREE.Group();
+        designFloorGroup.name="design-living-room-oak-floor";
+        designFloorGroup.userData.designOnly=true;
+        scene.add(designFloorGroup);
+        const oakPalette=[0xc4a47f,0xb9956e,0xd0b18a,0xb18d67,0xc9a982].map(color=>
+          new THREE.MeshStandardMaterial({color,roughness:0.9,metalness:0})
+        );
+        const plankWidth=190,plankLength=1180,plankGap=4,plankThickness=12;
+        let plankRow=0;
+        for(let x=roomMinX+plankGap/2;x<roomMaxX-plankGap/2;x+=plankWidth,plankRow++){
+          const actualWidth=Math.min(plankWidth-plankGap,roomMaxX-plankGap/2-x);
+          if(actualWidth<40)continue;
+          let z=roomMinZ-(plankRow%2)*(plankLength/2);
+          let plankIndex=0;
+          while(z<roomMaxZ){
+            const startZ=Math.max(roomMinZ,z);
+            const endZ=Math.min(roomMaxZ,z+plankLength);
+            const actualLength=endZ-startZ-plankGap;
+            if(actualLength>80){
+              const plank=new THREE.Mesh(
+                new THREE.BoxGeometry(actualWidth,plankThickness,actualLength),
+                oakPalette[(plankRow+plankIndex)%oakPalette.length]
+              );
+              plank.position.set(x+actualWidth/2,-34,(startZ+endZ)/2);
+              plank.receiveShadow=true;
+              plank.castShadow=false;
+              designFloorGroup.add(plank);
+            }
+            z+=plankLength;
+            plankIndex++;
+          }
+        }
         const roomCenterX=(roomMinX+roomMaxX)/2;
         const roomCenterZ=(roomMinZ+roomMaxZ)/2;
         designCameraFocus=new THREE.Vector3(roomCenterX,900,roomCenterZ);
@@ -1213,8 +1279,19 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         // The local procedural meshes remain in place as a graceful fallback if the remote host is unavailable.
         const furnitureAssetLoader=new GLTFLoader();
         furnitureAssetLoader.setCrossOrigin("anonymous");
-        const replaceWithFurnitureAsset=async(group,url,targetMm)=>{
-          const gltf=await furnitureAssetLoader.loadAsync(url);
+        const replaceWithFurnitureAsset=async(group,urls,targetMm)=>{
+          const candidates=Array.isArray(urls)?urls:[urls];
+          let gltf=null;
+          let lastLoadError=null;
+          for(const url of candidates){
+            try{
+              gltf=await furnitureAssetLoader.loadAsync(url);
+              break;
+            }catch(loadError){
+              lastLoadError=loadError;
+            }
+          }
+          if(!gltf)throw lastLoadError||new Error("Не удалось загрузить модель мебели.");
           const model=gltf.scene;
           model.position.set(0,0,0);
           model.updateMatrixWorld(true);
@@ -1251,24 +1328,29 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
           group.add(model,...keptChildren);
           return url;
         };
+        const furnitureAssetUrl=filename=>[
+          "./design/assets/"+filename,
+          "https://models.vinish.dev/furniture/"+filename
+        ];
         const furnitureAssets=[
-          [sofa,"https://models.vinish.dev/furniture/sofa.glb",{x:2300,y:950,z:960}],
-          [loungeChairFar,"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
-          [loungeChairNear,"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
-          [coffeeTable,"https://models.vinish.dev/furniture/coffee-table.glb",{x:1200,y:470,z:750}],
-          [desk,"https://models.vinish.dev/furniture/office-desk.glb",{x:1400,y:750,z:650}],
-          [deskChair,"https://models.vinish.dev/furniture/office-chair.glb",{x:600,y:1150,z:740}],
-          [shelf,"https://models.vinish.dev/furniture/bookshelf.glb",{x:500,y:2200,z:600}],
-          [wardrobe,"https://models.vinish.dev/furniture/wardrobe.glb",{x:700,y:2200,z:600}]
+          [sofa,furnitureAssetUrl("sofa.glb"),{x:2300,y:950,z:960}],
+          [loungeChairFar,furnitureAssetUrl("armchair.glb"),{x:900,y:910,z:900}],
+          [loungeChairNear,furnitureAssetUrl("armchair.glb"),{x:900,y:910,z:900}],
+          [coffeeTable,furnitureAssetUrl("coffee-table.glb"),{x:1200,y:470,z:750}],
+          [desk,furnitureAssetUrl("office-desk.glb"),{x:1400,y:750,z:650}],
+          [deskChair,furnitureAssetUrl("office-chair.glb"),{x:600,y:1150,z:740}],
+          [shelf,furnitureAssetUrl("bookshelf.glb"),{x:500,y:2200,z:600}],
+          [wardrobe,furnitureAssetUrl("wardrobe.glb"),{x:700,y:2200,z:600}]
         ];
         Promise.allSettled(
           furnitureAssets.map(([group,url,size])=>replaceWithFurnitureAsset(group,url,size))
         ).then(furnitureAssetResults=>{
           const loadedFurnitureAssets=furnitureAssetResults.filter(result=>result.status==="fulfilled").length;
+          document.body.dataset.furnitureModels=loadedFurnitureAssets+"/"+furnitureAssets.length;
           if(loadedFurnitureAssets!==furnitureAssets.length){
             console.warn(
               "Hrushevka design: loaded "+loadedFurnitureAssets+"/"+furnitureAssets.length+
-              " real furniture models; procedural blockouts remain for unavailable assets.",
+              " detailed furniture models; procedural fallback remains for unavailable assets.",
               furnitureAssetResults.filter(result=>result.status==="rejected").map(result=>result.reason)
             );
           }
