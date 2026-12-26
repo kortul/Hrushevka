@@ -1010,14 +1010,15 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
           addDesignBox(chair,{x:150,y:470,z:610},material,{x:-345,y:340,z:45});
           addDesignBox(chair,{x:150,y:470,z:610},material,{x:345,y:340,z:45});
           addDesignBox(chair,{x:720,y:120,z:690},designFurnitureMat.sofaLight,{x:0,y:475,z:75});
+          return chair;
         };
         const chairFarX=roomMinX+1250;
         const chairNearX=roomMinX+2150;
         const chairZ=roomMaxZ-1550;
         const chairRotationToTable=(x,z)=>Math.atan2(coffeeTableX-x,coffeeTableZ-z);
-        addLoungeChair("design-lounge-chair-far-facing-coffee-table-900x900",chairFarX,chairZ,
+        const loungeChairFar=addLoungeChair("design-lounge-chair-far-facing-coffee-table-900x900",chairFarX,chairZ,
           chairRotationToTable(chairFarX,chairZ),designFurnitureMat.chairOne);
-        addLoungeChair("design-lounge-chair-near-facing-coffee-table-900x900",chairNearX,chairZ,
+        const loungeChairNear=addLoungeChair("design-lounge-chair-near-facing-coffee-table-900x900",chairNearX,chairZ,
           chairRotationToTable(chairNearX,chairZ),designFurnitureMat.chairTwo);
 
         // A separate group lets the detailed rounded coffee-table GLB replace the blockout without moving it.
@@ -1246,8 +1247,8 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         };
         const furnitureAssets=[
           [sofa,"https://models.vinish.dev/furniture/sofa.glb",{x:2300,y:950,z:960}],
-          [chairs[0],"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
-          [chairs[1],"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
+          [loungeChairFar,"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
+          [loungeChairNear,"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
           [coffeeTable,"https://models.vinish.dev/furniture/coffee-table.glb",{x:1200,y:470,z:750}],
           [desk,"https://models.vinish.dev/furniture/office-desk.glb",{x:1400,y:750,z:650}],
           [deskChair,"https://models.vinish.dev/furniture/office-chair.glb",{x:600,y:1150,z:740}],
