@@ -103,13 +103,14 @@ The procedural fallback now places the proposed sliding door in the same scene c
 The Design-tab procedural preview follows the orientation and furniture zones in the user's hand sketch. The drawing is interpreted in the opposite orientation to the apartment's north-up reference, so the initial Design 3D and Plan 2D views are rotated 180° for visual correspondence.
 
 - Sliding door and sofa are on the **left side of the shown plan**. The sofa is approx. **230 × 95 cm**, with its back toward the slider wall. Keep a **250 mm setback from the room-side wall face to the sofa back** so the panel can pass behind it.
-- Two angled lounge chairs, approx. **90 × 90 cm** each, sit in the far/top part of the room, facing toward the central seating zone.
+- Two angled lounge chairs, approx. **90 × 90 cm** each, sit in the far/top part of the room and are individually turned toward the coffee table.
 - Oval coffee table: approx. **120 × 75 cm**, centred in the seating group.
 - Area rug: approx. **280 × 250 cm**.
 - A work desk is placed directly below the measured living-room window, centred on its 150 cm opening: approx. **140 × 65 × 75 cm**.
-- Two full-height wardrobes sit in the two corners of the same window wall: approx. **50 × 60 × 220 cm** and **70 × 60 × 220 cm**.
+- The **50 × 60 × 220 cm** unit nearest the computer desk is an open shelving unit, turned so its shelves face the desktop.
+- The second **70 × 60 × 220 cm** wardrobe is placed on the wall opposite the corridor/living-room entrance, facing into the room; it is no longer at the window.
 - The previous speculative TV console / sideboard arrangement is removed; it was not present in the user's sketch.
 
-The room's measured window wall is resolved from window record `C5602074-A71F-4152-9D70-0EBA35C9DD0B` on wall `91A50BA8-2BEF-44D9-839C-667ECBD8B060`. The desk is centred from that window record rather than a guessed room edge. The corridor opening and loggia access remain clear.
+The room's measured window wall is resolved from window record `C5602074-A71F-4152-9D70-0EBA35C9DD0B` on wall `91A50BA8-2BEF-44D9-839C-667ECBD8B060`. The desk is centred from that window record rather than a guessed room edge. The corridor opening and loggia access remain clear. The sofa is pulled farther away from the corridor opening while preserving clearance for the sliding panel.
 
 All furniture dimensions and placements are `estimate`; revise after choosing actual products and checking clearances on site. Nothing in `docs/model-data.json` or the As-built view is changed.
