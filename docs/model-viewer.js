@@ -1,4 +1,5 @@
 import { OrbitControls } from "./vendor/OrbitControls.js";
+import { GLTFLoader } from "./vendor/GLTFLoader.js";
 
 // Three.js is bundled locally to avoid third-party CDN/network failures.
 
@@ -924,7 +925,7 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const roomCenterX=(roomMinX+roomMaxX)/2;
         const roomCenterZ=(roomMinZ+roomMaxZ)/2;
         designCameraFocus=new THREE.Vector3(roomCenterX,900,roomCenterZ);
-        designCameraDirection=new THREE.Vector3(-1.05,1.8,-0.8).normalize();
+        designCameraDirection=new THREE.Vector3(-1.25,1.6,0.9).normalize();
         designCameraDistance=Math.max(9000,Math.max(roomWidthMm,roomDepthMm)*2.15);
         designCameraRoomBounds={width:roomWidthMm,depth:roomDepthMm};
 
@@ -963,21 +964,22 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         };
 
         // Large rug anchors the seating group.
-        const rugBorder=new THREE.Mesh(new THREE.PlaneGeometry(2920,2580),designFurnitureMat.rugEdge);
+        const rugBorder=new THREE.Mesh(new THREE.PlaneGeometry(2580,2920),designFurnitureMat.rugEdge);
         rugBorder.rotation.x=-Math.PI/2;
         rugBorder.position.set(roomCenterX,-26,roomCenterZ);
         designLivingFurniture.add(rugBorder);
-        const rug=new THREE.Mesh(new THREE.PlaneGeometry(2800,2460),designFurnitureMat.rug);
+        const rug=new THREE.Mesh(new THREE.PlaneGeometry(2460,2800),designFurnitureMat.rug);
         rug.rotation.x=-Math.PI/2;
         rug.position.set(roomCenterX,-22,roomCenterZ);
         designLivingFurniture.add(rug);
 
-        // Keep the sofa on the same side of the seating area, but pull it away from the corridor opening.
-        // Its 300 mm nominal offset from the wall still preserves the sliding-panel clearance.
+        // Keep the sofa clear of the corridor opening and preserve an estimated 250 mm
+        // between the room-side wall face and the sofa back for the sliding-panel travel.
         const sofa=new THREE.Group();
         sofa.name="design-sofa-2300x950-clear-of-entry";
-        sofa.position.set(roomMaxX-770,0,roomCenterZ-550);
-        sofa.rotation.y=Math.PI;
+        sofa.position.set(roomMaxX-780,0,roomCenterZ-550);
+        // The long side follows the slider wall; the sofa back faces the wall and the seat faces the TV.
+        sofa.rotation.y=-Math.PI/2;
         designLivingFurniture.add(sofa);
         addDesignBox(sofa,{x:940,y:150,z:2320},designFurnitureMat.wood,{x:0,y:85,z:0});
         addDesignBox(sofa,{x:920,y:300,z:2260},designFurnitureMat.sofa,{x:0,y:285,z:0});
@@ -1008,21 +1010,28 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           addDesignBox(chair,{x:150,y:470,z:610},material,{x:-345,y:340,z:45});
           addDesignBox(chair,{x:150,y:470,z:610},material,{x:345,y:340,z:45});
           addDesignBox(chair,{x:720,y:120,z:690},designFurnitureMat.sofaLight,{x:0,y:475,z:75});
+          return chair;
         };
         const chairFarX=roomMinX+1250;
         const chairNearX=roomMinX+2150;
-        const chairZ=roomMaxZ-1200;
+        const chairZ=roomMaxZ-1550;
         const chairRotationToTable=(x,z)=>Math.atan2(coffeeTableX-x,coffeeTableZ-z);
-        addLoungeChair("design-lounge-chair-far-facing-coffee-table-900x900",chairFarX,chairZ,
+        const loungeChairFar=addLoungeChair("design-lounge-chair-far-facing-coffee-table-900x900",chairFarX,chairZ,
           chairRotationToTable(chairFarX,chairZ),designFurnitureMat.chairOne);
-        addLoungeChair("design-lounge-chair-near-facing-coffee-table-900x900",chairNearX,chairZ,
+        const loungeChairNear=addLoungeChair("design-lounge-chair-near-facing-coffee-table-900x900",chairNearX,chairZ,
           chairRotationToTable(chairNearX,chairZ),designFurnitureMat.chairTwo);
 
-        // Oval coffee table in the centre of the seating group.
-        addDesignCylinder(designLivingFurniture,new THREE.CylinderGeometry(250,320,350,32),designFurnitureMat.wood,
-          {x:coffeeTableX,y:190,z:coffeeTableZ},{x:0.72,y:1,z:0.82});
-        addDesignCylinder(designLivingFurniture,new THREE.CylinderGeometry(1,1,70,56),designFurnitureMat.woodLight,
-          {x:coffeeTableX,y:405,z:coffeeTableZ},{x:590,y:1,z:380});
+        // A separate group lets the detailed rounded coffee-table GLB replace the blockout without moving it.
+        const coffeeTable=new THREE.Group();
+        coffeeTable.name="design-oval-coffee-table-centred-on-sofa";
+        coffeeTable.position.set(coffeeTableX,0,coffeeTableZ);
+        coffeeTable.rotation.y=-Math.PI/2; // Keep the table long axis parallel with the sofa.
+        designLivingFurniture.add(coffeeTable);
+        // Keep an oval procedural table visible if the external GLB cannot be fetched.
+        addDesignCylinder(coffeeTable,new THREE.CylinderGeometry(250,320,350,48),designFurnitureMat.wood,
+          {x:0,y:190,z:0},{x:0.72,y:1,z:0.82});
+        addDesignCylinder(coffeeTable,new THREE.CylinderGeometry(1,1,70,56),designFurnitureMat.woodLight,
+          {x:0,y:405,z:0},{x:590,y:1,z:380});
 
         // Desk directly below the measured living-room window, with wardrobes in both window-wall corners.
         const livingRoomWindow=(data.windows||[]).find(item=>(livingRoom.walls||[]).includes(item.wallId));
@@ -1046,6 +1055,10 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         desk.position.set(windowCenterX+windowInwardX*(deskDepth/2+80),0,windowCenterZ+windowInwardZ*(deskDepth/2+80));
         desk.rotation.y=windowWallAngle;
         designLivingFurniture.add(desk);
+        const deskAccessories=new THREE.Group();
+        deskAccessories.name="design-desk-monitor-and-keyboard";
+        deskAccessories.userData.keepOnFurnitureAsset=true;
+        desk.add(deskAccessories);
         addDesignBox(desk,{x:deskWidth,y:48,z:deskDepth},designFurnitureMat.woodLight,{x:0,y:deskHeight-24,z:0});
         for(const legX of [-deskWidth/2+75,deskWidth/2-75]){
           for(const legZ of [-deskDepth/2+75,deskDepth/2-75]){
@@ -1059,9 +1072,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           addDesignBox(desk,{x:300,y:12,z:12},designFurnitureMat.metal,{x:-deskWidth/2+250,y:drawerY,z:310});
         }
         // Screen and keyboard sit at the window side of the desk.
-        addDesignBox(desk,{x:590,y:365,z:34},designFurnitureMat.screen,{x:90,y:deskHeight+205,z:-220});
-        addDesignBox(desk,{x:70,y:175,z:70},designFurnitureMat.metal,{x:90,y:deskHeight+78,z:-220});
-        addDesignBox(desk,{x:450,y:18,z:150},designFurnitureMat.metal,{x:90,y:deskHeight+12,z:155});
+        addDesignBox(deskAccessories,{x:590,y:365,z:34},designFurnitureMat.screen,{x:90,y:deskHeight+205,z:-220});
+        addDesignBox(deskAccessories,{x:70,y:175,z:70},designFurnitureMat.metal,{x:90,y:deskHeight+78,z:-220});
+        addDesignBox(deskAccessories,{x:450,y:18,z:150},designFurnitureMat.metal,{x:90,y:deskHeight+12,z:155});
 
         // Open shelving beside the computer desk: turn its open face toward the worktop.
         // It replaces the wardrobe nearest the desk; dimensions remain provisional.
@@ -1191,11 +1204,75 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         const deskChair=new THREE.Group();
         deskChair.name="design-window-desk-chair";
         deskChair.position.set(windowCenterX+windowInwardX*1030,0,windowCenterZ+windowInwardZ*1030);
-        deskChair.rotation.y=windowWallAngle;
+        deskChair.rotation.y=windowWallAngle+Math.PI; // Face the desk from the room side.
         designLivingFurniture.add(deskChair);
         addDesignCylinder(deskChair,new THREE.CylinderGeometry(250,260,90,28),designFurnitureMat.chairTwo,{x:0,y:470,z:0});
         addDesignBox(deskChair,{x:90,y:430,z:90},designFurnitureMat.metal,{x:0,y:240,z:0});
         addDesignBox(deskChair,{x:560,y:100,z:65},designFurnitureMat.metal,{x:0,y:70,z:0});
+        // Replace the blockout furniture with dimension-matched, textured GLB assets.
+        // The local procedural meshes remain in place as a graceful fallback if the remote host is unavailable.
+        const furnitureAssetLoader=new GLTFLoader();
+        furnitureAssetLoader.setCrossOrigin("anonymous");
+        const replaceWithFurnitureAsset=async(group,url,targetMm)=>{
+          const gltf=await furnitureAssetLoader.loadAsync(url);
+          const model=gltf.scene;
+          model.position.set(0,0,0);
+          model.updateMatrixWorld(true);
+          const sourceBounds=new THREE.Box3().setFromObject(model);
+          const sourceSize=sourceBounds.getSize(new THREE.Vector3());
+          if(sourceSize.x<0.001||sourceSize.y<0.001||sourceSize.z<0.001){
+            throw new Error("Пустая геометрия модели: "+url);
+          }
+          model.scale.set(
+            targetMm.x/sourceSize.x,
+            targetMm.y/sourceSize.y,
+            targetMm.z/sourceSize.z
+          );
+          model.updateMatrixWorld(true);
+          const fittedBounds=new THREE.Box3().setFromObject(model);
+          const fittedCenter=fittedBounds.getCenter(new THREE.Vector3());
+          model.position.set(
+            -fittedCenter.x,
+            -fittedBounds.min.y,
+            -fittedCenter.z
+          );
+          model.traverse(object=>{
+            if(object.isMesh){
+              object.castShadow=true;
+              object.receiveShadow=true;
+              if(object.material){
+                const materials=Array.isArray(object.material)?object.material:[object.material];
+                for(const material of materials)material.needsUpdate=true;
+              }
+            }
+          });
+          const keptChildren=group.children.filter(child=>child.userData.keepOnFurnitureAsset);
+          group.clear();
+          group.add(model,...keptChildren);
+          return url;
+        };
+        const furnitureAssets=[
+          [sofa,"https://models.vinish.dev/furniture/sofa.glb",{x:2300,y:950,z:960}],
+          [loungeChairFar,"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
+          [loungeChairNear,"https://models.vinish.dev/furniture/armchair.glb",{x:900,y:910,z:900}],
+          [coffeeTable,"https://models.vinish.dev/furniture/coffee-table.glb",{x:1200,y:470,z:750}],
+          [desk,"https://models.vinish.dev/furniture/office-desk.glb",{x:1400,y:750,z:650}],
+          [deskChair,"https://models.vinish.dev/furniture/office-chair.glb",{x:600,y:1150,z:740}],
+          [shelf,"https://models.vinish.dev/furniture/bookshelf.glb",{x:500,y:2200,z:600}],
+          [wardrobe,"https://models.vinish.dev/furniture/wardrobe.glb",{x:700,y:2200,z:600}]
+        ];
+        Promise.allSettled(
+          furnitureAssets.map(([group,url,size])=>replaceWithFurnitureAsset(group,url,size))
+        ).then(furnitureAssetResults=>{
+          const loadedFurnitureAssets=furnitureAssetResults.filter(result=>result.status==="fulfilled").length;
+          if(loadedFurnitureAssets!==furnitureAssets.length){
+            console.warn(
+              "Hrushevka design: loaded "+loadedFurnitureAssets+"/"+furnitureAssets.length+
+              " real furniture models; procedural blockouts remain for unavailable assets.",
+              furnitureAssetResults.filter(result=>result.status==="rejected").map(result=>result.reason)
+            );
+          }
+        });
         designPreviewActive=true;
         document.body.dataset.viewMode="design-preview";
         if(designNotice)designNotice.hidden=true;

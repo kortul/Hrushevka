@@ -114,3 +114,10 @@ The Design-tab procedural preview follows the orientation and furniture zones in
 The room's measured window wall is resolved from window record `C5602074-A71F-4152-9D70-0EBA35C9DD0B` on wall `91A50BA8-2BEF-44D9-839C-667ECBD8B060`. The desk is centred from that window record rather than a guessed room edge. The corridor opening and loggia access remain clear. The sofa is pulled farther away from the corridor opening while preserving clearance for the sliding panel.
 
 All furniture dimensions and placements are `estimate`; revise after choosing actual products and checking clearances on site. Nothing in `docs/model-data.json` or the As-built view is changed.
+
+
+## Living-room 3D refinement — real furniture assets and layout correction (2026-12-26)
+
+The Design preview now replaces its main box-built furniture with detailed GLB models while preserving the approved furniture positions and target envelopes: three-seat sofa (approx. 230 × 96 × 95 cm), two lounge chairs (approx. 90 × 90 × 91 cm), coffee table (approx. 120 × 75 × 47 cm), desk (140 × 65 × 75 cm), office chair, open bookshelf (50 × 60 × 220 cm) and wardrobe (70 × 60 × 220 cm). The sofa's long side follows the sliding-door wall; its back faces the wall and its seat faces the TV cabinet. Its current wall clearance is an estimated fit, not a verified installation clearance. Both lounge chairs are shifted 350 mm closer to the coffee table and individually aimed at it. The rug's long axis now follows the seating group, and the initial camera looks toward the sofa/TV composition.
+
+The source assets are by vinish.dev and are licensed CC BY 4.0. The viewer fits each model to the target envelope and keeps the existing procedural furniture as a fallback if remote model loading fails. The asset source, credit text and licence are recorded in `ASSET_CREDITS.md`. This remains a 3D layout preview: furniture dimensions and clearances are `estimate` until exact products and on-site dimensions are checked. The as-built file `docs/model-data.json` is unchanged.
