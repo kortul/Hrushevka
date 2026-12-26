@@ -973,11 +973,11 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         rug.position.set(roomCenterX,-22,roomCenterZ);
         designLivingFurniture.add(rug);
 
-        // Keep the sofa on the same side of the seating area, but pull it away from the corridor opening.
-        // Its 300 mm nominal offset from the wall still preserves the sliding-panel clearance.
+        // Keep the sofa clear of the corridor opening and preserve an estimated 250 mm
+        // between the room-side wall face and the sofa back for the sliding-panel travel.
         const sofa=new THREE.Group();
         sofa.name="design-sofa-2300x950-clear-of-entry";
-        sofa.position.set(roomMaxX-770,0,roomCenterZ-550);
+        sofa.position.set(roomMaxX-780,0,roomCenterZ-550);
         // The long side follows the slider wall; the sofa back faces the wall and the seat faces the TV.
         sofa.rotation.y=-Math.PI/2;
         designLivingFurniture.add(sofa);
