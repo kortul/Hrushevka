@@ -535,3 +535,16 @@ body[data-view-mode="design-preview"] .viewer-compass{display:none}
 body[data-view-mode="design-preview"] .viewer-hint{display:none}
 body[data-view-mode="design-preview"] .viewer-model-buttons #modelDimensionsToggle,body[data-view-mode="design-preview"] .viewer-model-buttons #modelAreaToggle{display:none!important}
 @media(max-width:700px){.design-change-note{top:66px;left:8px;right:8px;width:auto;padding:9px 11px;gap:4px}.design-change-note strong{font-size:13px}.design-change-note small{font-size:8px}}
+
+
+/* Clean interior presentation mode — keep engineering controls out of the Design preview. */
+body[data-view-mode="design-preview"] .viewer-tools,
+body[data-view-mode="design-preview"] .viewer-compass,
+body[data-view-mode="design-preview"] .viewer-model-summary {
+  display: none !important;
+}
+body[data-view-mode="design-preview"] #modelKitchenFocus,
+body[data-view-mode="design-preview"] #modelDimensionsToggle,
+body[data-view-mode="design-preview"] #modelAreaToggle {
+  display: none !important;
+}
