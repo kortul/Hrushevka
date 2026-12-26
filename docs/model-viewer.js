@@ -1007,8 +1007,8 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           addDesignBox(chair,{x:150,y:470,z:610},material,{x:345,y:340,z:45});
           addDesignBox(chair,{x:720,y:120,z:690},designFurnitureMat.sofaLight,{x:0,y:475,z:75});
         };
-        addLoungeChair("design-lounge-chair-far-900x900",roomMinX+1450,roomMaxZ-1400,Math.PI/2-0.18,designFurnitureMat.chairOne);
-        addLoungeChair("design-lounge-chair-near-900x900",roomMinX+2700,roomMaxZ-1400,Math.PI/2+0.18,designFurnitureMat.chairTwo);
+        addLoungeChair("design-lounge-chair-far-900x900",roomMinX+1100,roomMaxZ-950,Math.PI/2-0.18,designFurnitureMat.chairOne);
+        addLoungeChair("design-lounge-chair-near-900x900",roomMinX+2200,roomMaxZ-950,Math.PI/2+0.18,designFurnitureMat.chairTwo);
 
         // Oval coffee table in the centre of the seating group.
         const coffeeTableX=roomCenterX+100;
