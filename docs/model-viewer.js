@@ -972,11 +972,11 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         rug.position.set(roomCenterX,-22,roomCenterZ);
         designLivingFurniture.add(rug);
 
-        // Sofa along the same right-hand wall as the sliding door; its back faces the wall.
-        // Keep 250 mm from the room-side wall face to the sofa back so the slider can travel behind it.
+        // Keep the sofa on the same side of the seating area, but pull it away from the corridor opening.
+        // Its 300 mm nominal offset from the wall still preserves the sliding-panel clearance.
         const sofa=new THREE.Group();
-        sofa.name="design-sofa-2300x950-slider-clearance";
-        sofa.position.set(roomMaxX-770,0,roomCenterZ+260);
+        sofa.name="design-sofa-2300x950-clear-of-entry";
+        sofa.position.set(roomMaxX-770,0,roomCenterZ-550);
         sofa.rotation.y=Math.PI;
         designLivingFurniture.add(sofa);
         addDesignBox(sofa,{x:940,y:150,z:2320},designFurnitureMat.wood,{x:0,y:85,z:0});
@@ -993,7 +993,9 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           pillow.rotation.z=-0.08;
         }
 
-        // Two angled lounge chairs opposite the sofa, aimed toward the coffee table.
+        // The chairs are individually rotated so their seat fronts point directly at the coffee table.
+        const coffeeTableX=roomCenterX+100;
+        const coffeeTableZ=roomCenterZ+20;
         const addLoungeChair=(name,x,z,rotation,material)=>{
           const chair=new THREE.Group();
           chair.name=name;
@@ -1007,12 +1009,16 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
           addDesignBox(chair,{x:150,y:470,z:610},material,{x:345,y:340,z:45});
           addDesignBox(chair,{x:720,y:120,z:690},designFurnitureMat.sofaLight,{x:0,y:475,z:75});
         };
-        addLoungeChair("design-lounge-chair-far-900x900",roomMinX+1100,roomMaxZ-950,Math.PI/2-0.18,designFurnitureMat.chairOne);
-        addLoungeChair("design-lounge-chair-near-900x900",roomMinX+2200,roomMaxZ-950,Math.PI/2+0.18,designFurnitureMat.chairTwo);
+        const chairFarX=roomMinX+1300;
+        const chairNearX=roomMinX+2400;
+        const chairZ=roomMaxZ-900;
+        const chairRotationToTable=(x,z)=>Math.atan2(coffeeTableX-x,coffeeTableZ-z);
+        addLoungeChair("design-lounge-chair-far-facing-coffee-table-900x900",chairFarX,chairZ,
+          chairRotationToTable(chairFarX,chairZ),designFurnitureMat.chairOne);
+        addLoungeChair("design-lounge-chair-near-facing-coffee-table-900x900",chairNearX,chairZ,
+          chairRotationToTable(chairNearX,chairZ),designFurnitureMat.chairTwo);
 
         // Oval coffee table in the centre of the seating group.
-        const coffeeTableX=roomCenterX+100;
-        const coffeeTableZ=roomCenterZ+20;
         addDesignCylinder(designLivingFurniture,new THREE.CylinderGeometry(250,320,350,32),designFurnitureMat.wood,
           {x:coffeeTableX,y:190,z:coffeeTableZ},{x:0.72,y:1,z:0.82});
         addDesignCylinder(designLivingFurniture,new THREE.CylinderGeometry(1,1,70,56),designFurnitureMat.woodLight,
@@ -1057,27 +1063,82 @@ import { OrbitControls } from "./vendor/OrbitControls.js";
         addDesignBox(desk,{x:70,y:175,z:70},designFurnitureMat.metal,{x:90,y:deskHeight+78,z:-220});
         addDesignBox(desk,{x:450,y:18,z:150},designFurnitureMat.metal,{x:90,y:deskHeight+12,z:155});
 
-        const addCornerWardrobe=(name,alongWall,width,depth)=>{
-          const wardrobe=new THREE.Group();
-          wardrobe.name=name;
-          const centerX=windowWall.start.x*10+windowTangentX*alongWall;
-          const centerZ=windowWall.start.y*10+windowTangentZ*alongWall;
-          wardrobe.position.set(centerX+windowInwardX*(depth/2+80),0,centerZ+windowInwardZ*(depth/2+80));
-          wardrobe.rotation.y=windowWallAngle;
-          designLivingFurniture.add(wardrobe);
-          addDesignBox(wardrobe,{x:width,y:2200,z:depth},designFurnitureMat.cabinet,{x:0,y:1100,z:0});
-          addDesignBox(wardrobe,{x:width-36,y:38,z:depth+18},designFurnitureMat.woodLight,{x:0,y:2218,z:0});
-          addDesignBox(wardrobe,{x:width-30,y:2050,z:28},designFurnitureMat.wood,{x:0,y:1100,z:depth/2+16});
-          addDesignBox(wardrobe,{x:18,y:1960,z:18},designFurnitureMat.woodLight,{x:0,y:1100,z:depth/2+34});
-          for(const handleX of [-width*0.16,width*0.16]){
-            addDesignBox(wardrobe,{x:18,y:180,z:26},designFurnitureMat.metal,{x:handleX,y:1120,z:depth/2+52});
-          }
-          addDesignBox(wardrobe,{x:width-80,y:90,z:depth+40},designFurnitureMat.wood,{x:0,y:45,z:0});
+        // Open shelving beside the computer desk: turn its open face toward the worktop.
+        // It replaces the wardrobe nearest the desk; dimensions remain provisional.
+        const shelfWidth=500,shelfDepth=600,shelfHeight=2200;
+        const shelf=new THREE.Group();
+        shelf.name="design-open-shelves-facing-computer-desk-500x600x2200";
+        const shelfAlongWall=260;
+        const shelfWallX=windowWall.start.x*10+windowTangentX*shelfAlongWall;
+        const shelfWallZ=windowWall.start.y*10+windowTangentZ*shelfAlongWall;
+        shelf.position.set(
+          shelfWallX+windowInwardX*(shelfDepth/2+80),
+          0,
+          shelfWallZ+windowInwardZ*(shelfDepth/2+80)
+        );
+        shelf.rotation.y=Math.atan2(desk.position.x-shelf.position.x,desk.position.z-shelf.position.z);
+        designLivingFurniture.add(shelf);
+        for(const sideX of [-shelfWidth/2+15,shelfWidth/2-15]){
+          addDesignBox(shelf,{x:30,y:shelfHeight,z:shelfDepth},designFurnitureMat.cabinet,
+            {x:sideX,y:shelfHeight/2,z:0});
+        }
+        for(const capY of [15,shelfHeight-15]){
+          addDesignBox(shelf,{x:shelfWidth-30,y:30,z:shelfDepth},designFurnitureMat.woodLight,
+            {x:0,y:capY,z:0});
+        }
+        addDesignBox(shelf,{x:shelfWidth-60,y:shelfHeight-60,z:30},designFurnitureMat.cabinet,
+          {x:0,y:shelfHeight/2,z:-shelfDepth/2+15});
+        for(const shelfY of [380,760,1140,1520,1900]){
+          addDesignBox(shelf,{x:shelfWidth-60,y:24,z:shelfDepth-30},designFurnitureMat.woodLight,
+            {x:0,y:shelfY,z:15});
+        }
+
+        // The second full-height wardrobe is directly opposite the corridor/living-room entrance.
+        // Project the entrance centre onto the opposite wall and face the wardrobe into the room.
+        const oppositeEntryWall=wallById.get("0BC5643C-8BD1-4B2C-9884-D82444F0A199");
+        const entryCenter={
+          x:(transitionWall.start.x+(transitionWall.end.x-transitionWall.start.x)*transitionDoor.position)*10,
+          z:(transitionWall.start.y+(transitionWall.end.y-transitionWall.start.y)*transitionDoor.position)*10
         };
-        // The 150 cm window sits off-centre on this 398 cm wall; keep the desk centred on the opening.
-        // Wardrobes occupy the two available end zones of the same wall, outside the window opening.
-        addCornerWardrobe("design-wardrobe-window-left-500x600",260,500,600);
-        addCornerWardrobe("design-wardrobe-window-right-700x600",windowWallLength-350,700,600);
+        const oppositeStart={x:oppositeEntryWall.start.x*10,z:oppositeEntryWall.start.y*10};
+        const oppositeDx=(oppositeEntryWall.end.x-oppositeEntryWall.start.x)*10;
+        const oppositeDz=(oppositeEntryWall.end.y-oppositeEntryWall.start.y)*10;
+        const oppositeLengthSq=oppositeDx*oppositeDx+oppositeDz*oppositeDz;
+        const oppositeT=Math.max(0,Math.min(1,
+          ((entryCenter.x-oppositeStart.x)*oppositeDx+(entryCenter.z-oppositeStart.z)*oppositeDz)/oppositeLengthSq
+        ));
+        const oppositePoint={x:oppositeStart.x+oppositeDx*oppositeT,z:oppositeStart.z+oppositeDz*oppositeT};
+        const oppositeWallAngle=-Math.atan2(oppositeDz,oppositeDx);
+        const oppositeNormal={x:Math.sin(oppositeWallAngle),z:Math.cos(oppositeWallAngle)};
+        const oppositeMidX=(oppositeEntryWall.start.x+oppositeEntryWall.end.x)*5;
+        const oppositeMidZ=(oppositeEntryWall.start.y+oppositeEntryWall.end.y)*5;
+        const oppositeInwardSign=Math.sign(
+          (roomCenterX-oppositeMidX)*oppositeNormal.x+(roomCenterZ-oppositeMidZ)*oppositeNormal.z
+        )||1;
+        const wardrobeWidth=700,wardrobeDepth=600;
+        const wardrobe=new THREE.Group();
+        wardrobe.name="design-wardrobe-opposite-living-room-entry-700x600x2200";
+        wardrobe.position.set(
+          oppositePoint.x+oppositeNormal.x*oppositeInwardSign*(Number(oppositeEntryWall.thicknessCm)*5+80+wardrobeDepth/2),
+          0,
+          oppositePoint.z+oppositeNormal.z*oppositeInwardSign*(Number(oppositeEntryWall.thicknessCm)*5+80+wardrobeDepth/2)
+        );
+        wardrobe.rotation.y=oppositeWallAngle+(oppositeInwardSign<0?Math.PI:0);
+        designLivingFurniture.add(wardrobe);
+        addDesignBox(wardrobe,{x:wardrobeWidth,y:2200,z:wardrobeDepth},designFurnitureMat.cabinet,
+          {x:0,y:1100,z:0});
+        addDesignBox(wardrobe,{x:wardrobeWidth-36,y:38,z:wardrobeDepth+18},designFurnitureMat.woodLight,
+          {x:0,y:2218,z:0});
+        addDesignBox(wardrobe,{x:wardrobeWidth-30,y:2050,z:28},designFurnitureMat.wood,
+          {x:0,y:1100,z:wardrobeDepth/2+16});
+        addDesignBox(wardrobe,{x:18,y:1960,z:18},designFurnitureMat.woodLight,
+          {x:0,y:1100,z:wardrobeDepth/2+34});
+        for(const handleX of [-wardrobeWidth*0.16,wardrobeWidth*0.16]){
+          addDesignBox(wardrobe,{x:18,y:180,z:26},designFurnitureMat.metal,
+            {x:handleX,y:1120,z:wardrobeDepth/2+52});
+        }
+        addDesignBox(wardrobe,{x:wardrobeWidth-80,y:90,z:wardrobeDepth+40},designFurnitureMat.wood,
+          {x:0,y:45,z:0});
 
         // A compact task chair is tucked in front of the desk without entering the lounge seating group.
         const deskChair=new THREE.Group();
