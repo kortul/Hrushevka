@@ -102,11 +102,11 @@ The procedural fallback now places the proposed sliding door in the same scene c
 
 The Design-tab procedural preview includes a preliminary furniture composition based on the user's hand-drawn plan. This is a **design estimate**, not measured existing furniture or a purchase specification.
 
-- Sofa against the left long wall, facing the media / TV wall: approx. **230 × 95 cm**, overall height about 95 cm.
-- Two angled lounge chairs opposite the sofa: approx. **90 × 90 cm** each.
+- Sofa against the **same right-hand wall as the sliding door**, with its back facing the wall and seats facing into the room: approx. **230 × 95 cm**, overall height about 95 cm. Keep an approx. **250 mm setback from the room-side wall face to the sofa back** so the sliding panel can move behind the sofa without hitting it.
+- Two angled lounge chairs on the opposite side, facing the sofa: approx. **90 × 90 cm** each.
 - Oval coffee table between the seating: approx. **120 × 75 cm**, height about 42 cm.
 - Area rug under the seating group: approx. **280 × 250 cm**.
-- Low TV / media console on the right wall: approx. **180 × 42 cm**; TV is wall-mounted above it.
+- Low TV / media console on the opposite left wall: approx. **180 × 42 cm**; TV is wall-mounted above it.
 - Compact cabinet in the upper-right corner: approx. **70 × 30 × 118 cm**.
 - Low sideboard along the bottom wall: approx. **150 × 39 × 57 cm**.
 
