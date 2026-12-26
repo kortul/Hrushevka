@@ -16,9 +16,9 @@ The Design-tab viewer uses the following real GLB furniture models:
 **License:** Creative Commons Attribution 4.0 International (CC BY 4.0)  
 **Required attribution:** “Furniture 3D models by vinish.dev (https://vinish.dev/free-3d-models/), CC BY 4.0.”
 
-The models are loaded as GLB at runtime with the local Three.js r169 GLTF loader. Their original real-metre proportions are fitted to the current estimated design envelopes in the room preview. Materials and included textures are retained. The source models are not manufacturer-specific products, and the fit scaling does not make the furniture dimensions verified.
+The models are loaded with the local Three.js r169 GLTF loader. For GitHub Pages, the deployment workflow downloads the seven GLB files into the published site and validates their glTF binary headers before upload. The viewer loads these same-origin files first; the public asset host is only a fallback for local/raw previews. Original textures and PBR materials are retained.
 
-The viewer keeps the existing procedural blockouts as a fallback when a model request fails (for example, because of network or cross-origin restrictions). The external GLB host must remain reachable and allow cross-origin loading from the published Hrushevka page for the detailed models to appear.
+The assets are game-ready low-poly models, not photorealistic manufacturer product scans. Their original metre dimensions are fitted to the current estimated furniture envelopes in the room preview. The fit scaling does not make the furniture dimensions verified, nor does the source identify a specific retail product.
 
 
 ## Published asset delivery
