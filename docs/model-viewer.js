@@ -25,7 +25,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
     data.metadata=data.metadata||{};
     const wallHeightMm=Number(data.metadata.wallHeightMm)||2350;
     data.metadata.wallHeightMm=wallHeightMm;
-    const {createKitchenOptionLayers,deriveKitchenWindowFeature,deriveBedroomWindowFeature}=await import("./kitchen-options.js?v=20261225-room-specific-ceilings-bedroom-window-niche-1");
+    const {createKitchenOptionLayers,deriveKitchenWindowFeature,deriveBedroomWindowFeature}=await import("./kitchen-options.js?v=20261227-bedroom-sill-1");
     const kitchenWindowFeature=deriveKitchenWindowFeature(data);
     const bedroomWindowFeature=deriveBedroomWindowFeature(data);
     const windowNicheFeatures=[kitchenWindowFeature,bedroomWindowFeature].filter(Boolean);
@@ -1013,8 +1013,8 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
           addDesignBox(chair,{x:720,y:120,z:690},designFurnitureMat.sofaLight,{x:0,y:475,z:75});
           return chair;
         };
-        const chairFarX=roomMinX+1250;
-        const chairNearX=roomMinX+2150;
+        const chairFarX=roomMinX+1000;
+        const chairNearX=roomMinX+2750;
         const chairZ=roomMaxZ-1550;
         const chairRotationToTable=(x,z)=>Math.atan2(coffeeTableX-x,coffeeTableZ-z);
         const loungeChairFar=addLoungeChair("design-lounge-chair-far-facing-coffee-table-900x900",chairFarX,chairZ,
@@ -1190,16 +1190,20 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
 
         // A slim flat-screen TV faces the sofa, with the screen on the room-facing side.
         const tv=new THREE.Group();
-        tv.name="design-flat-screen-tv-facing-sofa";
+        tv.name="design-flat-screen-tv-standing-on-sideboard";
+        tv.position.z=-95;
         sideboard.add(tv);
         addDesignBox(tv,{x:1360,y:790,z:48},designFurnitureMat.metal,
           {x:0,y:1050,z:sideboardDepth/2+42});
         addDesignBox(tv,{x:1300,y:730,z:16},designFurnitureMat.screen,
           {x:0,y:1050,z:sideboardDepth/2+75});
-        addDesignBox(tv,{x:90,y:210,z:42},designFurnitureMat.metal,
-          {x:0,y:590,z:sideboardDepth/2+78});
-        addDesignBox(tv,{x:360,y:24,z:180},designFurnitureMat.metal,
-          {x:0,y:500,z:sideboardDepth/2+78});
+        // Two feet connect the lower frame to base plates resting on the cabinet top.
+        for(const footX of [-480,480]){
+          addDesignBox(tv,{x:28,y:113,z:28},designFurnitureMat.metal,
+            {x:footX,y:598.5,z:sideboardDepth/2-90});
+          addDesignBox(tv,{x:200,y:24,z:140},designFurnitureMat.metal,
+            {x:footX,y:530,z:65});
+        }
 
         // A compact task chair is tucked in front of the desk without entering the lounge seating group.
         const deskChair=new THREE.Group();
