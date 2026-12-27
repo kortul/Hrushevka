@@ -1200,9 +1200,9 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         // Two feet connect the lower frame to base plates resting on the cabinet top.
         for(const footX of [-480,480]){
           addDesignBox(tv,{x:28,y:113,z:28},designFurnitureMat.metal,
-            {x:footX,y:598.5,z:sideboardDepth/2-90});
+            {x:footX,y:598.5,z:240});
           addDesignBox(tv,{x:200,y:24,z:140},designFurnitureMat.metal,
-            {x:footX,y:530,z:65});
+            {x:footX,y:530,z:175});
         }
 
         // A compact task chair is tucked in front of the desk without entering the lounge seating group.
