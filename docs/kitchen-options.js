@@ -129,6 +129,7 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const fridgeFront=mat(0xf1f3ef,0.32);
   const basinDark=mat(0x26343a,0.24,0.35);
   const kitchenWindowFeature=deriveKitchenWindowFeature(modelData);
+  const bedroomWindowFeature=deriveBedroomWindowFeature(modelData);
 
   const wallById=new Map((modelData.walls||[]).map(w=>[w.id,w]));
   const kitchenRoom=(modelData.rooms||[]).find(r=>r.name==="Кухня");
@@ -646,6 +647,63 @@ export function createKitchenOptionLayers(THREE,modelData={}){
     root.add(layers.kitchen_window_sill,layers.kitchen_radiator_niche);
     layers.kitchen_window_sill.visible=false;
     layers.kitchen_radiator_niche.visible=false;
+  }
+
+  // Bedroom window sill duplicates the verified kitchen sill assembly and dimensions.
+  if(bedroomWindowFeature){
+    const feature=bedroomWindowFeature;
+    const angle=-Math.atan2(feature.tangent.z,feature.tangent.x);
+    const orientedBox=(group,width,height,depth,center,y,material)=>{
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(width,height,depth),material);
+      mesh.position.set(center.x,y,center.z);
+      mesh.rotation.y=angle;
+      mesh.castShadow=true;
+      mesh.receiveShadow=true;
+      group.add(mesh);
+      return mesh;
+    };
+    const revealMaterial=mat(0xe4e2d9,0.92);
+    const sillMaterial=mat(0xf0eee7,0.48);
+    const sillGroup=new THREE.Group();
+    sillGroup.name="Спальня · подоконник и оконный откос";
+    const revealCenterAt=s=>{
+      const point=feature.pointAt(s);
+      return {
+        x:point.x+feature.interiorNormal.x*(feature.wallThicknessMm/2-feature.setbackMm/2),
+        z:point.z+feature.interiorNormal.z*(feature.wallThicknessMm/2-feature.setbackMm/2)
+      };
+    };
+    const jambWidth=28;
+    orientedBox(sillGroup,jambWidth,feature.windowHeightMm,feature.setbackMm,
+      revealCenterAt(feature.windowStartS+jambWidth/2),
+      feature.sillHeightMm+feature.windowHeightMm/2,revealMaterial);
+    orientedBox(sillGroup,jambWidth,feature.windowHeightMm,feature.setbackMm,
+      revealCenterAt(feature.windowEndS-jambWidth/2),
+      feature.sillHeightMm+feature.windowHeightMm/2,revealMaterial);
+    orientedBox(sillGroup,feature.windowWidthMm,28,feature.setbackMm,
+      feature.revealCenter,
+      feature.sillHeightMm+feature.windowHeightMm-14,revealMaterial);
+    const sillWidth=feature.sillEndS-feature.sillStartS;
+    const sillThicknessMm=Number(modelData.features?.bedroomWindowSillRadiatorNiche?.sill?.visualBoardThicknessMm)||18;
+    orientedBox(sillGroup,sillWidth,sillThicknessMm,feature.sillDepthMm,
+      feature.sillCenter,feature.sillHeightMm-sillThicknessMm/2,sillMaterial);
+    const frontEdge={
+      x:feature.sillCenter.x+feature.interiorNormal.x*feature.sillDepthMm/2,
+      z:feature.sillCenter.z+feature.interiorNormal.z*feature.sillDepthMm/2
+    };
+    const fasciaCenter={
+      x:frontEdge.x-feature.interiorNormal.x*sillThicknessMm/2,
+      z:frontEdge.z-feature.interiorNormal.z*sillThicknessMm/2
+    };
+    orientedBox(sillGroup,sillWidth,feature.sillDropMm,sillThicknessMm,
+      fasciaCenter,feature.sillHeightMm-feature.sillDropMm/2,sillMaterial);
+    layers.bedroom_window_sill=sillGroup;
+    root.add(sillGroup);
+    sillGroup.visible=true;
+  }else{
+    layers.bedroom_window_sill=new THREE.Group();
+    root.add(layers.bedroom_window_sill);
+    layers.bedroom_window_sill.visible=false;
   }
 
   function setDoorsOpen(open){
