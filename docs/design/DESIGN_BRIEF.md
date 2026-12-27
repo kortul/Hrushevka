@@ -121,3 +121,10 @@ All furniture dimensions and placements are `estimate`; revise after choosing ac
 The Design preview now replaces its main box-built furniture with detailed GLB models while preserving the approved furniture positions and target envelopes: three-seat sofa (approx. 230 × 96 × 95 cm), two lounge chairs (approx. 90 × 90 × 91 cm), coffee table (approx. 120 × 75 × 47 cm), desk (140 × 65 × 75 cm), office chair, open bookshelf (50 × 60 × 220 cm) and wardrobe (70 × 60 × 220 cm). The sofa's long side follows the sliding-door wall; its back faces the wall and its seat faces the TV cabinet. Its current wall clearance is an estimated fit, not a verified installation clearance. Both lounge chairs are shifted 350 mm closer to the coffee table and individually aimed at it. The rug's long axis now follows the seating group, and the initial camera looks toward the sofa/TV composition.
 
 The source assets are by vinish.dev and are licensed CC BY 4.0. The viewer fits each model to the target envelope and keeps the existing procedural furniture as a fallback if remote model loading fails. The asset source, credit text and licence are recorded in `ASSET_CREDITS.md`. This remains a 3D layout preview: furniture dimensions and clearances are `estimate` until exact products and on-site dimensions are checked. The as-built file `docs/model-data.json` is unchanged.
+
+
+## Living-room / bedroom visual fixes — 2026-12-27
+
+- The TV is now seated on the existing sideboard using two visible support feet. The feet rest on the top surface; the display is pulled back over the cabinet so its support footprint remains on the sideboard.
+- The two lounge chairs are moved apart: their centres are now 1750 mm apart (previously 900 mm). Both remain individually aimed toward the coffee table.
+- The bedroom window gets the same sill board, fascia, side overhang, wall setback, reveal and height parameters as the verified kitchen window, using the existing `bedroomWindowSillRadiatorNiche` feature. No apartment as-built measurements are altered.
