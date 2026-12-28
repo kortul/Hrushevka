@@ -29,7 +29,8 @@
     "verifiedInteriorMeasurementsUpdatedAt": "2026-12-24",
     "verifiedEntranceElectricalMeasurementsUpdatedAt": "2026-12-24",
     "asBuiltFurnitureUpdatedAt": "2026-12-28",
-    "loggiaMeasurementsUpdatedAt": "2026-12-28"
+    "loggiaMeasurementsUpdatedAt": "2026-12-28",
+    "bathroomMeasurementsUpdatedAt": "2026-12-28"
   },
   "bounds": {
     "minX": -708,
@@ -751,7 +752,8 @@
         "x": 95.4149646944192,
         "y": 90.05968797267872
       },
-      "labelOffset": null
+      "labelOffset": null,
+      "ceilingHeightCm": 256
     },
     {
       "id": "room-4-1797881411156",
@@ -1518,6 +1520,17 @@
         "status": "verified",
         "measuredOn": "2026-12-25",
         "source": "Пользователь подтвердил высоту потолка гостиной."
+      },
+      {
+        "roomId": "room-3-1797881411156",
+        "roomName": "Ванна",
+        "heightCm": 256,
+        "status": "verified",
+        "measuredOn": "2026-12-28",
+        "source": "Замер пользователя на объекте.",
+        "notes": [
+          "Высота потолка в ванной — 256 см."
+        ]
       }
     ],
     "bedroomWindowSillRadiatorNiche": {
@@ -1587,6 +1600,35 @@
         "Проверить покрытие подходящим тестом или лабораторным анализом; при подтверждении свинца получить рекомендации специалиста по безопасной обработке."
       ],
       "knowledgePath": "../Renovation_DB/knowledge/doors/lead-paint-inspection.md"
+    },
+    "bathroomCeilingMeasurements": {
+      "status": "partially_verified",
+      "measuredOn": "2026-12-28",
+      "source": "Замеры пользователя на объекте.",
+      "roomId": "room-3-1797881411156",
+      "ceilingHeightCm": 256,
+      "tileTop": {
+        "distanceBelowCeilingCm": 56,
+        "estimatedHeightAboveFloorCm": 200,
+        "status": "reported"
+      },
+      "ceilingBeamAlongWallOppositeEntrance": {
+        "wallReference": "стена напротив входа",
+        "projectionFromWallCm": 10,
+        "status": "partially_reported"
+      },
+      "unresolvedStatement": {
+        "reportedText": "«на 34 см ниже стенка»",
+        "reportedValueCm": 34,
+        "status": "needs_clarification",
+        "note": "Неясно, означает ли 34 см опускание потолочной балки от потолка, перепад уровня самой стены или другой размер. Не использовать для 3D-геометрии до уточнения."
+      },
+      "geometryStatus": "measurements_recorded_beam_geometry_pending",
+      "notes": [
+        "Верхний край плитки предварительно интерпретирован как расположенный на 56 см ниже потолка (примерная отметка 200 см от пола).",
+        "Для балки подтверждён только выступ 10 см вдоль стены напротив входа; вертикальный размер 34 см пока не привязан однозначно.",
+        "3D-геометрия балки и границы плитки пока не создавались."
+      ]
     }
   }
 }
