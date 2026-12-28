@@ -27,7 +27,8 @@
     "workingGeometryUpdatedAt": "2026-12-24",
     "applianceDataUpdatedAt": "2026-12-24",
     "verifiedInteriorMeasurementsUpdatedAt": "2026-12-24",
-    "verifiedEntranceElectricalMeasurementsUpdatedAt": "2026-12-24"
+    "verifiedEntranceElectricalMeasurementsUpdatedAt": "2026-12-24",
+    "asBuiltFurnitureUpdatedAt": "2026-12-28"
   },
   "bounds": {
     "minX": -708,
@@ -921,6 +922,119 @@
       "depthCm": 40,
       "heightCm": null,
       "dimensionsNote": "OpenPlan3D catalog defaults: 60×65×85 cm; explicit source depth override: 40 cm."
+    },
+    {
+      "id": "wardrobe-living-room-three-section",
+      "catalogId": "wardrobe",
+      "name": "Трёхсекционный шкаф",
+      "position": {
+        "x": -509,
+        "y": 269
+      },
+      "rotation": 0,
+      "widthCm": 350,
+      "depthCm": 50,
+      "heightCm": 222,
+      "sectionWidthsCm": [
+        100,
+        150,
+        100
+      ],
+      "infoCard": {
+        "title": "Трёхсекционный шкаф",
+        "roomName": "Гостиная",
+        "location": "По центру стены длиной 3,98 м без дверных и оконных проёмов.",
+        "status": "needs_check",
+        "source": "Параметры переданы пользователем 28.12.2026.",
+        "details": [
+          "Секции: 100 + 150 + 100 см."
+        ],
+        "note": "Глубина в сообщении указана как «0,5 см»; для 3D принято 50 см (0,5 м). Глубину и положение проверить на объекте."
+      }
+    },
+    {
+      "id": "sofa-living-room",
+      "catalogId": "sofa",
+      "name": "Диван",
+      "position": {
+        "x": -652,
+        "y": 74
+      },
+      "rotation": 270,
+      "widthCm": 200,
+      "depthCm": 90,
+      "heightCm": 85,
+      "seatHeightCm": 42,
+      "backDepthCm": 25,
+      "infoCard": {
+        "title": "Диван",
+        "roomName": "Гостиная",
+        "location": "Вдоль левой глухой стены гостиной; положение в модели предварительное.",
+        "status": "needs_check",
+        "source": "Габариты переданы пользователем 28.12.2026.",
+        "details": [
+          "Высота спинки от пола: 85 см.",
+          "Глубина спинки: 25 см.",
+          "Высота сиденья в 3D: 42 см — визуальное допущение."
+        ],
+        "note": "Расположение и высоту сиденья проверить на объекте."
+      }
+    },
+    {
+      "id": "armchair-living-room-1",
+      "catalogId": "armchair",
+      "name": "Кресло 1",
+      "position": {
+        "x": -485,
+        "y": -5
+      },
+      "rotation": 90,
+      "widthCm": 90,
+      "depthCm": 90,
+      "heightCm": 85,
+      "seatHeightCm": 42,
+      "backDepthCm": 25,
+      "infoCard": {
+        "title": "Кресло 1",
+        "roomName": "Гостиная",
+        "location": "Напротив дивана; положение в модели предварительное.",
+        "status": "needs_check",
+        "source": "Размеры заданы пользователем 28.12.2026.",
+        "details": [
+          "Высота спинки от пола: 85 см.",
+          "Глубина спинки: 25 см.",
+          "Высота сиденья в 3D: 42 см — визуальное допущение."
+        ],
+        "note": "Кресло повторяет габариты дивана, кроме ширины 90 см. Расположение и высоту сиденья проверить на объекте."
+      }
+    },
+    {
+      "id": "armchair-living-room-2",
+      "catalogId": "armchair",
+      "name": "Кресло 2",
+      "position": {
+        "x": -485,
+        "y": 153
+      },
+      "rotation": 90,
+      "widthCm": 90,
+      "depthCm": 90,
+      "heightCm": 85,
+      "seatHeightCm": 42,
+      "backDepthCm": 25,
+      "infoCard": {
+        "title": "Кресло 2",
+        "roomName": "Гостиная",
+        "location": "Напротив дивана; положение в модели предварительное.",
+        "status": "needs_check",
+        "source": "Размеры заданы пользователем 28.12.2026.",
+        "details": [
+          "Высота спинки от пола: 85 см.",
+          "Глубина спинки: 25 см.",
+          "Высота сиденья в 3D: 42 см — визуальное допущение."
+        ],
+        "note": "Кресло повторяет габариты дивана, кроме ширины 90 см. Расположение и высоту сиденья проверить на объекте."
+      }
     }
   ],
   "symbols": [
