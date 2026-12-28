@@ -98,7 +98,9 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
       bathtub:new THREE.MeshStandardMaterial({color:0xd8ded9,roughness:0.34}),
       sink_b:new THREE.MeshStandardMaterial({color:0x9daea5,roughness:0.62}),
       toilet:new THREE.MeshStandardMaterial({color:0xe2e6df,roughness:0.32}),
-      washer_dryer:new THREE.MeshStandardMaterial({color:0xd9dedb,roughness:0.68})
+      washer_dryer:new THREE.MeshStandardMaterial({color:0xd9dedb,roughness:0.68}),
+      wardrobe:new THREE.MeshStandardMaterial({color:0x958b7a,roughness:0.82}),
+      armchair:new THREE.MeshStandardMaterial({color:0x647e79,roughness:0.95})
     };
     scene.add(new THREE.HemisphereLight(0xe9f4ed,0x27342d,2.0));
     const key=new THREE.DirectionalLight(0xfff0d9,2.1);key.position.set(-4500,9000,5200);scene.add(key);
@@ -750,10 +752,51 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
       if(item.id==="2D7D8D55-549F-4D87-A4E1-54365200FE77")continue;
       const w=item.widthCm*10,d=item.depthCm*10,h=item.heightCm*10;
       const group=new THREE.Group(),mat=furnitureMaterials[item.catalogId]||furnitureMaterials.sink_b;
-      const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);body.position.y=h/2;group.add(body);
-      if(item.catalogId==="sofa"){
-        const back=new THREE.Mesh(new THREE.BoxGeometry(w,Math.min(460,h),Math.min(190,d)),mat);
-        back.position.set(0,h*0.67,-d/2+95);group.add(back);
+      if(item.catalogId!=="sofa"&&item.catalogId!=="armchair"){
+        const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);body.position.y=h/2;group.add(body);
+      }
+      if(item.catalogId==="sofa"||item.catalogId==="armchair"){
+        const seatHeight=Math.min(h,Math.max(300,(Number(item.seatHeightCm)||42)*10));
+        const backDepth=Math.min(d,Math.max(0,(Number(item.backDepthCm)||25)*10));
+        const seatDepth=Math.max(100,d-backDepth);
+        const seatCenterZ=backDepth/2;
+        const baseHeight=Math.max(180,seatHeight-100);
+        const base=new THREE.Mesh(new THREE.BoxGeometry(w,baseHeight,seatDepth),mat);
+        base.position.set(0,baseHeight/2,seatCenterZ);
+        group.add(base);
+        const cushionMaterial=new THREE.MeshStandardMaterial({color:0x81958a,roughness:0.98});
+        const cushion=new THREE.Mesh(new THREE.BoxGeometry(Math.max(100,w-100),100,Math.max(100,seatDepth-30)),cushionMaterial);
+        cushion.position.set(0,seatHeight-50,seatCenterZ+10);
+        group.add(cushion);
+        const back=new THREE.Mesh(new THREE.BoxGeometry(w,Math.max(100,h-seatHeight),backDepth),mat);
+        back.position.set(0,seatHeight+(h-seatHeight)/2,-d/2+backDepth/2);
+        group.add(back);
+        const backPad=new THREE.Mesh(new THREE.BoxGeometry(Math.max(100,w-80),Math.max(100,h-seatHeight-50),32),cushionMaterial);
+        backPad.position.set(0,seatHeight+(h-seatHeight)/2,-d/2+backDepth-18);
+        group.add(backPad);
+        const armWidth=Math.min(90,Math.max(0,(w-400)/2));
+        if(armWidth>0){
+          for(const side of [-1,1]){
+            const arm=new THREE.Mesh(new THREE.BoxGeometry(armWidth,190,seatDepth),mat);
+            arm.position.set(side*(w/2-armWidth/2),seatHeight-95,seatCenterZ);
+            group.add(arm);
+          }
+        }
+      }
+      if(item.catalogId==="wardrobe"){
+        const frontMaterial=new THREE.MeshStandardMaterial({color:0xc4b9a5,roughness:0.86});
+        const handleMaterial=new THREE.MeshStandardMaterial({color:0x444944,metalness:0.42,roughness:0.46});
+        const sections=(Array.isArray(item.sectionWidthsCm)&&item.sectionWidthsCm.length?item.sectionWidthsCm:[item.widthCm]).map(value=>Math.max(1,Number(value)||0)*10);
+        let sectionOffset=-w/2;
+        for(const sectionWidth of sections){
+          const panel=new THREE.Mesh(new THREE.BoxGeometry(Math.max(40,sectionWidth-10),Math.max(40,h-60),16),frontMaterial);
+          panel.position.set(sectionOffset+sectionWidth/2,h/2,d/2+8);
+          group.add(panel);
+          const handle=new THREE.Mesh(new THREE.BoxGeometry(13,180,12),handleMaterial);
+          handle.position.set(sectionOffset+sectionWidth-58,h/2,d/2+23);
+          group.add(handle);
+          sectionOffset+=sectionWidth;
+        }
       }
       if(item.catalogId==="bathtub"){
         const inner=new THREE.Mesh(new THREE.BoxGeometry(Math.max(w-100,100),25,Math.max(d-100,100)),new THREE.MeshStandardMaterial({color:0x90adad,roughness:0.22}));
@@ -783,7 +826,9 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
       }
       group.position.set(item.position.x*10,0,item.position.y*10);
       group.rotation.y=-item.rotation*Math.PI/180;
+      group.name=item.name||item.catalogId||"furniture";
       group.userData.roomIds=roomIdsAtPoint(item.position.x,item.position.y);
+      if(item.infoCard)group.userData.furnitureId=item.id;
       furnitureGroup.add(group);
     }
 
@@ -1825,6 +1870,45 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
       doorInfoPanel.hidden=false;
     }
     document.querySelector(".door-info-close")?.addEventListener("click",closeDoorInfo);
+    const furnitureInfoPanel=document.getElementById("furnitureInfoPanel");
+    const furnitureInfoTitle=document.getElementById("furnitureInfoTitle");
+    const furnitureInfoLocation=document.getElementById("furnitureInfoLocation");
+    const furnitureInfoWidth=document.getElementById("furnitureInfoWidth");
+    const furnitureInfoDepth=document.getElementById("furnitureInfoDepth");
+    const furnitureInfoHeight=document.getElementById("furnitureInfoHeight");
+    const furnitureInfoHeightLabel=document.getElementById("furnitureInfoHeightLabel");
+    const furnitureInfoSections=document.getElementById("furnitureInfoSections");
+    const furnitureInfoSectionsValue=document.getElementById("furnitureInfoSectionsValue");
+    const furnitureInfoDetails=document.getElementById("furnitureInfoDetails");
+    const furnitureInfoStatus=document.getElementById("furnitureInfoStatus");
+    const furnitureInfoNote=document.getElementById("furnitureInfoNote");
+    const furnitureById=new Map((data.furniture||[]).map(item=>[item.id,item]));
+    const formatFurnitureCm=value=>Number(value).toLocaleString("ru-RU",{maximumFractionDigits:1})+" см";
+    function closeFurnitureInfo(){
+      if(furnitureInfoPanel)furnitureInfoPanel.hidden=true;
+    }
+    function showFurnitureInfo(furnitureId){
+      const item=furnitureById.get(furnitureId);
+      const card=item?.infoCard;
+      if(!item||!card||!furnitureInfoPanel)return;
+      setAreaPanelOpen(false);
+      closeDoorInfo();
+      if(furnitureInfoTitle)furnitureInfoTitle.textContent=card.title||item.name||"Мебель";
+      if(furnitureInfoLocation)furnitureInfoLocation.textContent=(card.roomName?card.roomName+" · ":"")+(card.location||"Расположение не указано");
+      if(furnitureInfoWidth)furnitureInfoWidth.textContent=formatFurnitureCm(item.widthCm);
+      if(furnitureInfoDepth)furnitureInfoDepth.textContent=formatFurnitureCm(item.depthCm);
+      if(furnitureInfoHeight)furnitureInfoHeight.textContent=formatFurnitureCm(item.heightCm);
+      if(furnitureInfoHeightLabel)furnitureInfoHeightLabel.textContent=item.catalogId==="wardrobe"?"Высота":"Высота спинки от пола";
+      if(furnitureInfoSections){
+        furnitureInfoSections.hidden=!(item.sectionWidthsCm&&item.sectionWidthsCm.length);
+        if(furnitureInfoSectionsValue)furnitureInfoSectionsValue.textContent=(item.sectionWidthsCm||[]).map((value,index)=>(index+1)+": "+formatFurnitureCm(value)).join(" · ");
+      }
+      if(furnitureInfoDetails)furnitureInfoDetails.textContent=(card.details||[]).join(" ");
+      if(furnitureInfoStatus)furnitureInfoStatus.textContent=card.status==="needs_check"?"Требует контрольной проверки на объекте":"Статус: "+(card.status||"не указан");
+      if(furnitureInfoNote)furnitureInfoNote.textContent=[card.source,card.note].filter(Boolean).join(" ");
+      furnitureInfoPanel.hidden=false;
+    }
+    document.querySelector(".furniture-info-close")?.addEventListener("click",closeFurnitureInfo);
     const formatArea=value=>Number(value).toFixed(2).replace(".",",");
     const roomById=new Map((data.rooms||[]).map(room=>[room.id,room]));
     let selectedRoomIds=[];
@@ -1987,7 +2071,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
     areaToggle?.addEventListener("click",toggleAreaPanel);
     areaToggleMobile?.addEventListener("click",toggleAreaPanel);
     document.querySelector(".viewer-area-close")?.addEventListener("click",()=>setAreaPanelOpen(false));
-    window.addEventListener("keydown",event=>{if(event.key==="Escape"){setAreaPanelOpen(false);closeDoorInfo();}});
+    window.addEventListener("keydown",event=>{if(event.key==="Escape"){setAreaPanelOpen(false);closeDoorInfo();closeFurnitureInfo();}});
     const designDoorRaycaster=new THREE.Raycaster();
     const designDoorPointer=new THREE.Vector2();
     let designDoorPointerDown=null;
@@ -2040,6 +2124,13 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
       areaPointer.y=-((event.clientY-rect.top)/rect.height)*2+1;
       areaRaycaster.setFromCamera(areaPointer,camera);
       const hits=[];
+      if(furnitureGroup.visible){
+        for(const furnitureHit of areaRaycaster.intersectObjects(furnitureGroup.children,true)){
+          let owner=furnitureHit.object;
+          while(owner&&!owner.userData?.furnitureId)owner=owner.parent;
+          if(owner?.userData?.furnitureId)hits.push({distance:furnitureHit.distance,type:"furniture",furnitureId:owner.userData.furnitureId});
+        }
+      }
       const wallPickingEnabled=wallGroup.visible&&(!wallOpacityInput||Number(wallOpacityInput.value)>0);
       if(wallPickingEnabled){
         for(const hit of areaRaycaster.intersectObjects(wallGroup.children,false)){
@@ -2060,10 +2151,12 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
       }
       hits.sort((a,b)=>a.distance-b.distance);
       const hit=hits[0];
-      if(!hit){clearAreaSelection();closeDoorInfo();return;}
-      if(hit.type==="door"){showDoorInfo(hit.doorId);return;}
-      if(hit.type==="blocker"){closeDoorInfo();return;}
+      if(!hit){clearAreaSelection();closeDoorInfo();closeFurnitureInfo();return;}
+      if(hit.type==="furniture"){closeDoorInfo();showFurnitureInfo(hit.furnitureId);return;}
+      if(hit.type==="door"){closeFurnitureInfo();showDoorInfo(hit.doorId);return;}
+      if(hit.type==="blocker"){closeDoorInfo();closeFurnitureInfo();return;}
       closeDoorInfo();
+      closeFurnitureInfo();
       if(hit.type==="wall")selectWallArea(hit.wallId,hit.point);
       else selectRoomAreas("floor",[hit.roomId]);
     });
