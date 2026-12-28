@@ -6,7 +6,7 @@
     "orientation": "North is up on plan. The source Y-axis is mirrored so north-side windows stay at the top. +X east.",
     "wallHeightMm": 2350,
     "wallHeightStatus": "default 235 cm for rooms without a measured override; living room ceiling confirmed at 250 cm on 2026-12-25",
-    "note": "Schematic visualization model, not a construction drawing. Default room height is 235 cm; the living room is set to 250 cm from the user's measurement dated 2026-12-25. Other room heights still need on-site verification before material takeoffs or construction.",
+    "note": "Schematic visualization model, not a construction drawing. Default room height is 235 cm; the living room is set to 250 cm from the user's measurement dated 2026-12-25. Other room heights still need on-site verification before material takeoffs or construction. Лоджия: подтверждены размеры 100 × 372 см и потолок 242 см; общая стена с гостиной — 40 см. Замеры гостиной не изменялись.",
     "sourceFloorId": "0268k7u5",
     "sourceFloorName": "Ground Floor",
     "sourceWallHeightsCm": {
@@ -28,7 +28,8 @@
     "applianceDataUpdatedAt": "2026-12-24",
     "verifiedInteriorMeasurementsUpdatedAt": "2026-12-24",
     "verifiedEntranceElectricalMeasurementsUpdatedAt": "2026-12-24",
-    "asBuiltFurnitureUpdatedAt": "2026-12-28"
+    "asBuiltFurnitureUpdatedAt": "2026-12-28",
+    "loggiaMeasurementsUpdatedAt": "2026-12-28"
   },
   "bounds": {
     "minX": -708,
@@ -277,10 +278,13 @@
         "x": -310,
         "y": -152
       },
-      "thicknessCm": 10,
+      "thicknessCm": 40,
       "sourceHeightCm": 235,
       "startHeightCm": 235,
-      "endHeightCm": 235
+      "endHeightCm": 235,
+      "thicknessStatus": "verified",
+      "thicknessMeasuredOn": "2026-12-28",
+      "thicknessSource": "Пользователь подтвердил толщину стены между лоджией и гостиной 40 см."
     },
     {
       "id": "862C4359-67F2-49F3-8CA7-627E56F4ED16",
@@ -847,7 +851,7 @@
     {
       "id": "room-1-1797881411156",
       "name": "Лоджия",
-      "areaM2": 3.867,
+      "areaM2": 3.72,
       "walls": [
         "8BA63B59-E8F3-4717-BD87-16BB9FC27F94",
         "1qbbyxqw",
@@ -858,7 +862,17 @@
         "x": -509.00000000000006,
         "y": -200.5787169559209
       },
-      "labelOffset": null
+      "labelOffset": null,
+      "widthCm": 100,
+      "lengthCm": 372,
+      "ceilingHeightCm": 242,
+      "ceilingHeightStatus": "verified",
+      "ceilingHeightMeasuredOn": "2026-12-28",
+      "ceilingHeightSource": "Пользователь подтвердил высоту потолка лоджии 2,42 м.",
+      "dimensionsStatus": "verified",
+      "dimensionsMeasuredOn": "2026-12-28",
+      "dimensionsSource": "Пользователь подтвердил ширину 1,00 м и длину 3,72 м.",
+      "note": "Подтверждённые размеры лоджии: 100 × 372 см, потолок 242 см. Гостиная сохраняет прежние обмеры. Геометрия исходного OpenPlan3D-контура пока не перерисовывалась; размеры сохранены как подтверждённые обмерные параметры помещения."
     }
   ],
   "furniture": [
