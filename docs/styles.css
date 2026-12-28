@@ -167,3 +167,17 @@ html[data-theme="light"] .symbol-room{background:#467657}
 
 .model-dimension-note{margin:0;padding:0 17px 11px;color:var(--muted);font-size:10px;line-height:1.5}
 @media(max-width:700px){.model-dimension-note{padding:0 10px 10px;font-size:9px}}
+
+
+/* Selectable furniture information card in the as-built model */
+.furniture-info-body{display:grid;gap:12px;padding:12px 2px 2px}
+.furniture-info-location{color:var(--ink);font-size:11px;font-weight:650;line-height:1.5}
+.furniture-info-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.furniture-info-grid span{display:grid;gap:5px;padding:10px 11px;border:1px solid var(--line);border-radius:7px;background:var(--paper2)}
+.furniture-info-grid small,.furniture-info-sections small{color:var(--muted);font-size:9px}
+.furniture-info-grid b,.furniture-info-sections b{color:var(--ink);font-size:12px;font-variant-numeric:tabular-nums}
+.furniture-info-sections{display:grid;gap:5px;padding:0 2px}
+.furniture-info-details{margin:0;color:var(--ink);font-size:10px;line-height:1.55}
+.furniture-info-status{color:var(--green2);font-size:10px;font-weight:800}
+.furniture-info-body p{margin:0;color:var(--muted);font-size:10px;line-height:1.55}
+@media(max-width:700px){.furniture-info-body{gap:9px;padding-top:9px}.furniture-info-grid{gap:5px}.furniture-info-grid span{padding:8px 7px}.furniture-info-grid b{font-size:11px}}
