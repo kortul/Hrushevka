@@ -1878,6 +1878,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
     const furnitureInfoHeight=document.getElementById("furnitureInfoHeight");
     const furnitureInfoHeightLabel=document.getElementById("furnitureInfoHeightLabel");
     const furnitureInfoSections=document.getElementById("furnitureInfoSections");
+    const furnitureInfoSectionsValue=document.getElementById("furnitureInfoSectionsValue");
     const furnitureInfoDetails=document.getElementById("furnitureInfoDetails");
     const furnitureInfoStatus=document.getElementById("furnitureInfoStatus");
     const furnitureInfoNote=document.getElementById("furnitureInfoNote");
@@ -1900,7 +1901,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
       if(furnitureInfoHeightLabel)furnitureInfoHeightLabel.textContent=item.catalogId==="wardrobe"?"Высота":"Высота спинки от пола";
       if(furnitureInfoSections){
         furnitureInfoSections.hidden=!(item.sectionWidthsCm&&item.sectionWidthsCm.length);
-        furnitureInfoSections.textContent=(item.sectionWidthsCm||[]).map((value,index)=>(index+1)+": "+formatFurnitureCm(value)).join(" · ");
+        if(furnitureInfoSectionsValue)furnitureInfoSectionsValue.textContent=(item.sectionWidthsCm||[]).map((value,index)=>(index+1)+": "+formatFurnitureCm(value)).join(" · ");
       }
       if(furnitureInfoDetails)furnitureInfoDetails.textContent=(card.details||[]).join(" ");
       if(furnitureInfoStatus)furnitureInfoStatus.textContent=card.status==="needs_check"?"Требует контрольной проверки на объекте":"Статус: "+(card.status||"не указан");
