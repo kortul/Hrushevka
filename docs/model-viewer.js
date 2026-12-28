@@ -58,13 +58,13 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
     const minX=b.minX*10,maxX=b.maxX*10,minZ=b.minY*10,maxZ=b.maxY*10;
     const center=new THREE.Vector3((minX+maxX)/2,0,(minZ+maxZ)/2);
     const width=maxX-minX,depth=maxZ-minZ;
-    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group(),roomFloorGroup=new THREE.Group(),kitchenFocusFloorGroup=new THREE.Group(),dimension3DGroup=new THREE.Group(),dimension2DGroup=new THREE.Group(),wallSelectionHighlightGroup=new THREE.Group();
+    const floorGroup=new THREE.Group(),wallGroup=new THREE.Group(),windowGroup=new THREE.Group(),doorGroup=new THREE.Group(),furnitureGroup=new THREE.Group(),ceilingBeamGroup=new THREE.Group(),roomGroup=new THREE.Group(),markerGroup=new THREE.Group(),roomFloorGroup=new THREE.Group(),kitchenFocusFloorGroup=new THREE.Group(),dimension3DGroup=new THREE.Group(),dimension2DGroup=new THREE.Group(),wallSelectionHighlightGroup=new THREE.Group();
     wallSelectionHighlightGroup.name="selected-wall-highlight";
     roomGroup.visible=false;
     dimension3DGroup.visible=false;
     dimension2DGroup.visible=false;
     const asBuiltGroup=new THREE.Group();
-    asBuiltGroup.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,roomGroup,markerGroup,roomFloorGroup,kitchenFocusFloorGroup,dimension3DGroup,dimension2DGroup,wallSelectionHighlightGroup);
+    asBuiltGroup.add(floorGroup,wallGroup,windowGroup,doorGroup,furnitureGroup,ceilingBeamGroup,roomGroup,markerGroup,roomFloorGroup,kitchenFocusFloorGroup,dimension3DGroup,dimension2DGroup,wallSelectionHighlightGroup);
     kitchenFocusFloorGroup.visible=false;
     asBuiltGroup.visible=!isDesignMode;
     scene.add(asBuiltGroup);
@@ -182,6 +182,27 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
       if(along<2||height<2||thick<2)return;
       const mesh=new THREE.Mesh(new THREE.BoxGeometry(along,height,thick),material);
       mesh.position.set(x,y,z);mesh.rotation.y=angle;group.add(mesh);
+    }
+
+    // Ceiling beams are independent 3D solids: the top face meets the measured ceiling,
+    // while the lower face shows the reported drop into the room.
+    const ceilingBeamMaterial=new THREE.MeshStandardMaterial({color:0xd5d3c9,roughness:0.93,metalness:0});
+    for(const beamData of data.ceilingBeams||[]){
+      const x1=beamData.start.x*10,z1=beamData.start.y*10;
+      const x2=beamData.end.x*10,z2=beamData.end.y*10;
+      const dx=x2-x1,dz=z2-z1,len=Math.hypot(dx,dz);
+      const drop=Math.max(1,Number(beamData.dropCm)||0)*10;
+      const beamWidth=Math.max(1,Number(beamData.widthCm)||0)*10;
+      const topHeight=Math.max(1,Number(beamData.ceilingHeightCm)||wallHeightMm/10)*10;
+      if(len<1||drop<1||beamWidth<1)continue;
+      const angle=-Math.atan2(dz,dx);
+      const mesh=new THREE.Mesh(new THREE.BoxGeometry(len,drop,beamWidth),ceilingBeamMaterial);
+      mesh.position.set((x1+x2)/2,topHeight-drop/2,(z1+z2)/2);
+      mesh.rotation.y=angle;
+      mesh.name=beamData.id||"ceiling-beam";
+      mesh.userData.roomIds=[beamData.roomId].filter(Boolean);
+      mesh.userData.ceilingBeam=beamData;
+      ceilingBeamGroup.add(mesh);
     }
 
     // OpenPlan3D source Y is mirrored for the v0.3 north-up plan; north is -Z in this scene.
@@ -1466,7 +1487,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
       updateOrthographicFrustum();
     }
     resize();
-    const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup,rooms:roomGroup,markers:markerGroup,...kitchenOptionLayers.layers};
+    const groups={walls:wallGroup,floor:floorGroup,windows:windowGroup,doors:doorGroup,furniture:furnitureGroup,ceilingBeams:ceilingBeamGroup,rooms:roomGroup,markers:markerGroup,...kitchenOptionLayers.layers};
     const kitchenOptionIds=["kitchen_marta","kitchen_helmer","kitchen_kelli","kitchen_lacha","kitchen_provans"];
     let selectedKitchenId="kitchen_marta";
     let kitchenModeActive=false;

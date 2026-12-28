@@ -5,8 +5,8 @@
     "sourceUpdatedAt": "2026-12-21T19:33:22.337Z",
     "orientation": "North is up on plan. The source Y-axis is mirrored so north-side windows stay at the top. +X east.",
     "wallHeightMm": 2350,
-    "wallHeightStatus": "default 235 cm for rooms without a measured override; living room ceiling confirmed at 250 cm on 2026-12-25",
-    "note": "Schematic visualization model, not a construction drawing. Default room height is 235 cm; the living room is set to 250 cm from the user's measurement dated 2026-12-25. Other room heights still need on-site verification before material takeoffs or construction. Лоджия: подтверждены размеры 100 × 372 см и потолок 242 см; общая стена с гостиной — 40 см. Замеры гостиной не изменялись.",
+    "wallHeightStatus": "default 235 cm for rooms without a measured override; living room 250 cm, bedroom 258 cm, bathroom 256 cm, loggia 242 cm are measured room overrides",
+    "note": "Schematic visualization model, not a construction drawing. Default room height is 235 cm; measured overrides: living room 250 cm, bedroom 258 cm, bathroom 256 cm, loggia 242 cm. Ceiling beams in the bedroom and bathroom are modeled from user measurements dated 2026-12-28. Other rooms still need on-site verification before material takeoffs or construction. Loggia: 100 × 372 cm, 242 cm ceiling; shared wall with living room 40 cm.",
     "sourceFloorId": "0268k7u5",
     "sourceFloorName": "Ground Floor",
     "sourceWallHeightsCm": {
@@ -30,7 +30,9 @@
     "verifiedEntranceElectricalMeasurementsUpdatedAt": "2026-12-24",
     "asBuiltFurnitureUpdatedAt": "2026-12-28",
     "loggiaMeasurementsUpdatedAt": "2026-12-28",
-    "bathroomMeasurementsUpdatedAt": "2026-12-28"
+    "bathroomMeasurementsUpdatedAt": "2026-12-28",
+    "bedroomCeilingMeasurementsUpdatedAt": "2026-12-28",
+    "ceilingBeamsModeledAt": "2026-12-28"
   },
   "bounds": {
     "minX": -708,
@@ -753,7 +755,10 @@
         "y": 90.05968797267872
       },
       "labelOffset": null,
-      "ceilingHeightCm": 256
+      "ceilingHeightCm": 256,
+      "tileTopHeightCm": 200,
+      "tileTopHeightStatus": "reported",
+      "tileTopHeightSource": "56 см от потолка 256 см до верхнего края плитки."
     },
     {
       "id": "room-4-1797881411156",
@@ -848,7 +853,11 @@
         "x": -180.10488131975046,
         "y": -48.25107088590397
       },
-      "labelOffset": null
+      "labelOffset": null,
+      "ceilingHeightCm": 258,
+      "ceilingHeightStatus": "verified",
+      "ceilingHeightMeasuredOn": "2026-12-28",
+      "ceilingHeightSource": "Пользователь подтвердил высоту потолка спальни 2,58 м."
     },
     {
       "id": "room-1-1797881411156",
@@ -944,10 +953,10 @@
       "catalogId": "wardrobe",
       "name": "Трёхсекционный шкаф",
       "position": {
-        "x": -509,
-        "y": 269
+        "x": -677,
+        "y": 74
       },
-      "rotation": 0,
+      "rotation": 270,
       "widthCm": 350,
       "depthCm": 50,
       "heightCm": 222,
@@ -959,13 +968,13 @@
       "infoCard": {
         "title": "Трёхсекционный шкаф",
         "roomName": "Гостиная",
-        "location": "По центру стены длиной 3,98 м без дверных и оконных проёмов.",
+        "location": "Вдоль другой глухой стены гостиной длиной 4,52 м; шкаф смещён от стены на глубину корпуса, фасады обращены в комнату.",
         "status": "needs_check",
         "source": "Параметры переданы пользователем 28.12.2026.",
         "details": [
           "Секции: 100 + 150 + 100 см."
         ],
-        "note": "Глубина в сообщении указана как «0,5 см»; для 3D принято 50 см (0,5 м). Глубину и положение проверить на объекте."
+        "note": "Положение перенесено на другую глухую стену по просьбе пользователя 28.12.2026. Проверить точную посадку и зазоры на объекте."
       }
     },
     {
@@ -973,10 +982,10 @@
       "catalogId": "sofa",
       "name": "Диван",
       "position": {
-        "x": -652,
-        "y": 74
+        "x": -509,
+        "y": 249
       },
-      "rotation": 270,
+      "rotation": 180,
       "widthCm": 200,
       "depthCm": 90,
       "heightCm": 85,
@@ -985,7 +994,7 @@
       "infoCard": {
         "title": "Диван",
         "roomName": "Гостиная",
-        "location": "Вдоль левой глухой стены гостиной; положение в модели предварительное.",
+        "location": "Вдоль противоположной глухой стены гостиной; переставлен, чтобы освободить место для шкафа на другой стене.",
         "status": "needs_check",
         "source": "Габариты переданы пользователем 28.12.2026.",
         "details": [
@@ -993,7 +1002,7 @@
           "Глубина спинки: 25 см.",
           "Высота сиденья в 3D: 42 см — визуальное допущение."
         ],
-        "note": "Расположение и высоту сиденья проверить на объекте."
+        "note": "Расположение предварительное; переставлен в 3D вместе со шкафом 28.12.2026, чтобы предметы не пересекались. Проверить на объекте."
       }
     },
     {
@@ -1527,10 +1536,15 @@
         "heightCm": 256,
         "status": "verified",
         "measuredOn": "2026-12-28",
-        "source": "Замер пользователя на объекте.",
-        "notes": [
-          "Высота потолка в ванной — 256 см."
-        ]
+        "source": "Замер пользователя на объекте."
+      },
+      {
+        "roomId": "room-5-1797881411156",
+        "roomName": "Спальня",
+        "heightCm": 258,
+        "status": "verified",
+        "measuredOn": "2026-12-28",
+        "source": "Пользователь подтвердил высоту потолка спальни 2,58 м."
       }
     ],
     "bedroomWindowSillRadiatorNiche": {
@@ -1602,7 +1616,7 @@
       "knowledgePath": "../Renovation_DB/knowledge/doors/lead-paint-inspection.md"
     },
     "bathroomCeilingMeasurements": {
-      "status": "partially_verified",
+      "status": "verified_and_modeled_with_interpretation",
       "measuredOn": "2026-12-28",
       "source": "Замеры пользователя на объекте.",
       "roomId": "room-3-1797881411156",
@@ -1615,20 +1629,118 @@
       "ceilingBeamAlongWallOppositeEntrance": {
         "wallReference": "стена напротив входа",
         "projectionFromWallCm": 10,
-        "status": "partially_reported"
+        "dropFromCeilingCm": 34,
+        "undersideHeightAboveFloorCm": 222,
+        "status": "modeled_with_interpretation",
+        "interpretation": "34 см трактуются как опускание нижней плоскости балки от основного потолка."
       },
-      "unresolvedStatement": {
-        "reportedText": "«на 34 см ниже стенка»",
-        "reportedValueCm": 34,
-        "status": "needs_clarification",
-        "note": "Неясно, означает ли 34 см опускание потолочной балки от потолка, перепад уровня самой стены или другой размер. Не использовать для 3D-геометрии до уточнения."
-      },
-      "geometryStatus": "measurements_recorded_beam_geometry_pending",
+      "geometryStatus": "ceiling_beam_modeled",
       "notes": [
-        "Верхний край плитки предварительно интерпретирован как расположенный на 56 см ниже потолка (примерная отметка 200 см от пола).",
-        "Для балки подтверждён только выступ 10 см вдоль стены напротив входа; вертикальный размер 34 см пока не привязан однозначно.",
-        "3D-геометрия балки и границы плитки пока не создавались."
+        "Верхний край плитки предварительно задан на 200 см от пола: 56 см ниже потолка 256 см.",
+        "Балка вдоль стены напротив входа выступает на 10 см и опускается на 34 см от основного потолка.",
+        "Значение 34 см принято как вертикальное опускание балки, поскольку пользователь попросил смоделировать её по наиболее вероятной трактовке."
+      ],
+      "interpretationNote": "Указанные пользователем 34 см смоделированы как вертикальное опускание нижней плоскости балки от основного потолка."
+    },
+    "bedroomCeilingMeasurements": {
+      "status": "verified_and_modeled",
+      "measuredOn": "2026-12-28",
+      "source": "Замеры пользователя на объекте.",
+      "roomId": "room-5-1797881411156",
+      "ceilingHeightCm": 258,
+      "roomWidthCm": 250,
+      "sideBeams": {
+        "projectionFromWallsCm": 10,
+        "dropFromCeilingCm": 21
+      },
+      "clearDistanceBetweenSideBeamsCm": 230,
+      "windowWallBeam": {
+        "projectionFromWallCm": 5,
+        "dropFromCeilingCm": 21
+      },
+      "notes": [
+        "Две боковые балки выступают внутрь спальни на 10 см каждая; нижняя плоскость на 21 см ниже потолка.",
+        "Между внутренними краями боковых балок остаётся 230 см при ширине комнаты 250 см.",
+        "У стены с окном смоделирована третья балка с выступом 5 см и тем же опусканием 21 см."
       ]
     }
-  }
+  },
+  "ceilingBeams": [
+    {
+      "id": "bedroom-left-side-beam",
+      "roomId": "room-5-1797881411156",
+      "roomName": "Спальня",
+      "start": {
+        "x": -300,
+        "y": -249.15743391184182
+      },
+      "end": {
+        "x": -300,
+        "y": 152.5
+      },
+      "widthCm": 10,
+      "dropCm": 21,
+      "ceilingHeightCm": 258,
+      "wallReference": "левая боковая стена спальни",
+      "projectionFromWallCm": 10,
+      "status": "modeled_from_user_measurements"
+    },
+    {
+      "id": "bedroom-right-side-beam",
+      "roomId": "room-5-1797881411156",
+      "roomName": "Спальня",
+      "start": {
+        "x": -60,
+        "y": -249.15743391184182
+      },
+      "end": {
+        "x": -60,
+        "y": 152.5
+      },
+      "widthCm": 10,
+      "dropCm": 21,
+      "ceilingHeightCm": 258,
+      "wallReference": "правая боковая стена спальни",
+      "projectionFromWallCm": 10,
+      "status": "modeled_from_user_measurements"
+    },
+    {
+      "id": "bedroom-window-wall-beam",
+      "roomId": "room-5-1797881411156",
+      "roomName": "Спальня",
+      "start": {
+        "x": -310,
+        "y": -240.65743391184182
+      },
+      "end": {
+        "x": -50.53667816431184,
+        "y": -240.65743391184182
+      },
+      "widthCm": 5,
+      "dropCm": 21,
+      "ceilingHeightCm": 258,
+      "wallReference": "стена спальни с окном",
+      "projectionFromWallCm": 5,
+      "status": "modeled_from_user_measurements"
+    },
+    {
+      "id": "bathroom-opposite-entry-beam",
+      "roomId": "room-3-1797881411156",
+      "roomName": "Ванна",
+      "start": {
+        "x": 34.16596549833672,
+        "y": 23.84124362561278
+      },
+      "end": {
+        "x": 199.16596549833673,
+        "y": 23.84124362561278
+      },
+      "widthCm": 10,
+      "dropCm": 34,
+      "ceilingHeightCm": 256,
+      "wallReference": "стена ванной напротив входа",
+      "projectionFromWallCm": 10,
+      "status": "modeled_with_interpretation"
+    }
+  ]
 }
