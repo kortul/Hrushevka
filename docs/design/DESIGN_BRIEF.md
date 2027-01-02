@@ -134,6 +134,13 @@ The source assets are by vinish.dev and are licensed CC BY 4.0. The viewer fits 
 
 The Design-tab procedural preview must contain a corner shower enclosure measuring **800 × 800 mm**, placed in the far-left corner as seen when entering the bathroom. Determine the corner from the bathroom polygon and existing entrance-door position in docs/model-data.json; do not alter the measured source geometry.
 
-For the current 2.23 m² room, this proposal replaces the existing bathtub rather than attempting to fit both fixtures. Retain the basin but relocate it to the clear south-west area so that it does not overlap the shower or the doorway. Mark the new basin position as an estimate and verify access, door swing and actual fitting dimensions on site.
+For the current 2.23 m² room, this proposal replaces the existing bathtub rather than attempting to fit both fixtures. Retain the basin at its exact original model-data.json coordinates and rotation, even if it visually overlaps or crowds the shower. Do not move it to force a fit; show the conflict for review.
 
 Keep the shower as a visual planning object, not a construction specification. Confirm water supply, drain location and fall, waterproofing, ventilation, electrical zones and all installation clearances with appropriate specialists before construction. The As-built model remains unchanged.
+
+
+## Design preview correction — 2027-01-02
+
+The bathroom's "left when entering" direction must be derived in the OpenPlan3D coordinate convention, where plan Y increases south/down. The shower enclosure must occupy the far-left corner from the entrant's viewpoint, with glass panels and entry facing back into the room. Keep the existing basin at its original source coordinates and rotation even if the two footprints conflict; the user wants to review the actual fit rather than conceal the clash by relocating the basin.
+
+In Design mode hide the source/as-built living-room furniture objects before adding the separate proposed living-room furniture arrangement. Do not change the As-built view or source data.
