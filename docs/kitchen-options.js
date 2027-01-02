@@ -138,7 +138,13 @@ export function createKitchenOptionLayers(THREE,modelData={}){
   const longWall=kitchenWalls
     .filter(w=>Math.abs(w.start.x-w.end.x)<2)
     .sort((a,b)=>Math.max(b.start.x,b.end.x)-Math.max(a.start.x,a.end.x))[0];
-  const wallX=longWall?((longWall.start.x+longWall.end.x)/2)*10:2000;
+  // Kitchen modules must stop at the room-side face of the wall, not its centreline.
+  // The selected wall is 120 mm thick; placing cabinets on its centreline embeds them by 60 mm.
+  const wallCenterlineX=longWall?((longWall.start.x+longWall.end.x)/2)*10:2000;
+  const roomSideSign=longWall&&kitchenRoom
+    ?Math.sign(kitchenRoom.center.x-(longWall.start.x+longWall.end.x)/2)||-1
+    :-1;
+  const wallX=wallCenterlineX+roomSideSign*(Math.max(0,Number(longWall?.thicknessCm)||0)*5);
   const wallZs=longWall?[longWall.start.y,longWall.end.y].map(v=>v*10):[-2491.6,138.4];
   const bathroomSideZ=Math.max(...wallZs);
   const gasSideZ=Math.min(...wallZs);
