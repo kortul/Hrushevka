@@ -25,7 +25,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
     data.metadata=data.metadata||{};
     const wallHeightMm=Number(data.metadata.wallHeightMm)||2350;
     data.metadata.wallHeightMm=wallHeightMm;
-    const {createKitchenOptionLayers,deriveKitchenWindowFeature,deriveBedroomWindowFeature}=await import("./kitchen-options.js?v=20261227-bedroom-sill-1");
+    const {createKitchenOptionLayers,deriveKitchenWindowFeature,deriveBedroomWindowFeature}=await import("./kitchen-options.js?v=20270102-kitchen-wall-face-1");
     const kitchenWindowFeature=deriveKitchenWindowFeature(data);
     const bedroomWindowFeature=deriveBedroomWindowFeature(data);
     const windowNicheFeatures=[kitchenWindowFeature,bedroomWindowFeature].filter(Boolean);
