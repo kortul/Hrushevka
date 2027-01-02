@@ -1490,10 +1490,6 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         designPreviewActive=true;
         document.body.dataset.viewMode="design-preview";
         if(designNotice)designNotice.hidden=true;
-        const changeNote=document.getElementById("designChangeNote");
-        if(changeNote)changeNote.hidden=false;
-        const doorStatus=document.getElementById("designDoorStatus");
-        if(doorStatus)doorStatus.textContent="Закрыта · нажмите на дверь, чтобы открыть";
       }
     }
 
@@ -2242,11 +2238,6 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         if(!designDoorRaycaster.intersectObjects(designDoorHitMeshes,false).length)return;
         designDoorOpen=!designDoorOpen;
         designDoorTargetX=designDoorOpen?designDoorOpenOffset:0;
-        const doorStatus=document.getElementById("designDoorStatus");
-        if(doorStatus)doorStatus.textContent=designDoorOpen?"Открывается · нажмите, чтобы закрыть":"Закрывается · нажмите, чтобы открыть";
-        window.setTimeout(()=>{
-          if(doorStatus)doorStatus.textContent=designDoorOpen?"Открыта · нажмите на дверь, чтобы закрыть":"Закрыта · нажмите на дверь, чтобы открыть";
-        },700);
       });
       canvas.addEventListener("pointercancel",()=>{designDoorPointerDown=null;});
     }
