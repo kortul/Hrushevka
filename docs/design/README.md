@@ -35,3 +35,11 @@ The procedural preview places the sliding door at the actual rendered corridor/l
 ## Living-room layout preview — revised 2026-12-26
 
 The Design preview follows the user's latest corrections: the sofa is aligned lengthwise with the sliding-door wall, with its back facing the wall and a 250–300 mm estimated clearance for the sliding panel; the oval/rounded coffee table is centred on the sofa; both lounge chairs are individually aimed at the table and shifted closer. A low sideboard with a flat-screen TV remains opposite the sofa. The 50 × 60 × 220 cm unit nearest the desk is open shelving turned toward the desktop; the 70 × 60 × 220 cm wardrobe is pushed into the end corner opposite the corridor/living-room entrance. The 140 × 65 cm desk remains centred below the actual living-room window. The initial Design 3D and Plan 2D views remain rotated 180° to match the sketch orientation. The viewer now loads dimension-fitted GLB assets for the sofa, two armchairs, coffee table, desk, office chair, open bookshelf and wardrobe; a procedural fallback remains if the asset host is unavailable. The actual GLB proportions are adapted to the requested estimated furniture envelopes, not treated as verified product dimensions. The As-built model-data is untouched.
+
+
+## Bathroom layout preview — 2027-01-02
+
+- The procedural Design preview now shows an **800 × 800 mm corner shower** in the far-left corner when viewed from the bathroom entrance. Its corner is derived from the measured room boundary and the existing bathroom door position.
+- The existing bathtub is hidden in Design mode because its footprint conflicts with the requested shower in this 2.23 m² room. The existing basin is retained but moved into the clear south-west area of the room.
+- This is a proposed layout only. The basin's new position, door clearance, shower enclosure dimensions, water supply, drainage, waterproofing and ventilation need on-site and specialist verification.
+- The As-built model-data.json geometry and furniture remain unchanged. The separate GLB scene is still the future full-design deliverable; include this bathroom arrangement when authoring scene.glb.
