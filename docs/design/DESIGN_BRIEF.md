@@ -128,3 +128,12 @@ The source assets are by vinish.dev and are licensed CC BY 4.0. The viewer fits 
 - The TV is now seated on the existing sideboard using two visible support feet. The feet rest on the top surface; the display is pulled back over the cabinet so its support footprint remains on the sideboard.
 - The two lounge chairs are moved apart: their centres are now 1750 mm apart (previously 900 mm). Both remain individually aimed toward the coffee table.
 - The bedroom window gets the same sill board, fascia, side overhang, wall setback, reveal and height parameters as the verified kitchen window, using the existing `bedroomWindowSillRadiatorNiche` feature. No apartment as-built measurements are altered.
+
+
+## Bathroom layout proposal — 2027-01-02
+
+The Design-tab procedural preview must contain a corner shower enclosure measuring **800 × 800 mm**, placed in the far-left corner as seen when entering the bathroom. Determine the corner from the bathroom polygon and existing entrance-door position in docs/model-data.json; do not alter the measured source geometry.
+
+For the current 2.23 m² room, this proposal replaces the existing bathtub rather than attempting to fit both fixtures. Retain the basin but relocate it to the clear south-west area so that it does not overlap the shower or the doorway. Mark the new basin position as an estimate and verify access, door swing and actual fitting dimensions on site.
+
+Keep the shower as a visual planning object, not a construction specification. Confirm water supply, drain location and fall, waterproofing, ventilation, electrical zones and all installation clearances with appropriate specialists before construction. The As-built model remains unchanged.
