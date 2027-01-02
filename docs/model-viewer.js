@@ -895,6 +895,13 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
         const transitionDoor=data.doors.find(door=>door.id===transitionDoorId);
         const livingRoom=(data.rooms||[]).find(room=>room.name==="Гостиная");
         if(!transitionWall||!transitionDoor||!livingRoom)throw new Error("Не найдена геометрия входа из коридора в гостиную для дизайн-проёма.");
+        // Do not show the source/as-built living-room furniture under the separate Design layout.
+        for(const sourceItem of furnitureGroup.children){
+          if((sourceItem.userData.roomIds||[]).includes(livingRoom.id)){
+            sourceItem.visible=false;
+            sourceItem.userData.hiddenForDesign=true;
+          }
+        }
         asBuiltGroup.visible=true;
         for(const mesh of wallGroup.children){
           if(mesh.userData.wallId===transitionWallId)mesh.visible=false;
@@ -1050,7 +1057,7 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
             const inwardLength = Math.hypot(inwardVector.x, inwardVector.y) || 1;
             inwardVector.x /= inwardLength;
             inwardVector.y /= inwardLength;
-            const leftVector = { x: -inwardVector.y, y: inwardVector.x };
+            const leftVector = { x: inwardVector.y, y: -inwardVector.x };
             const farLeftCorner = bathroomPoints.reduce((best, point) => {
               const dx = point.x - entryPlanPoint.x;
               const dy = point.y - entryPlanPoint.y;
@@ -1088,13 +1095,6 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
               existingBathtub.visible = false;
               existingBathtub.userData.designReplacedBy = "design-bathroom-corner-shower-800x800";
             }
-            const bathroomBasin = bathroomFurniture.find(item => item.name === "sink_b");
-            if (bathroomBasin) {
-              // Keep the basin, moving it to the clear south-west zone in this proposed layout.
-              bathroomBasin.position.set(800, 0, 450);
-              bathroomBasin.userData.designOnlyPosition = true;
-            }
-
             const shower = new THREE.Group();
             shower.name = "design-bathroom-corner-shower-800x800";
             shower.userData.designOnly = true;
@@ -1122,32 +1122,38 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
             addDesignBox(shower, { x: 760, y: 12, z: 760 }, showerInnerMaterial, { x: 0, y: 70, z: 0 });
             const glassHeight = 1860;
             const glassCenterY = 70 + glassHeight / 2;
-            // Two exposed sides: the west panel and a pair of overlapping sliding front panels.
+            // The glass fronts face into the room, opposite the two selected corner walls.
+            const glassSideX = -cornerSignX * 394;
+            const glassSideZ = -cornerSignY * 394;
             addDesignBox(shower, { x: 12, y: glassHeight, z: 780 }, showerGlassMaterial,
-              { x: -394, y: glassCenterY, z: 0 });
+              { x: glassSideX, y: glassCenterY, z: 0 });
             addDesignBox(shower, { x: 400, y: glassHeight, z: 12 }, showerGlassMaterial,
-              { x: -190, y: glassCenterY, z: -394 });
+              { x: -cornerSignX * 190, y: glassCenterY, z: glassSideZ });
             addDesignBox(shower, { x: 400, y: glassHeight, z: 12 }, showerGlassMaterial,
-              { x: 190, y: glassCenterY, z: -394 });
-            for (const [postX, postZ] of [[-394, -394], [394, -394], [-394, 394], [394, 394]]) {
+              { x: cornerSignX * 190, y: glassCenterY, z: glassSideZ });
+            for (const [postX, postZ] of [
+              [glassSideX, glassSideZ],
+              [cornerSignX * 394, glassSideZ],
+              [glassSideX, cornerSignY * 394]
+            ]) {
               addDesignBox(shower, { x: 26, y: glassHeight, z: 26 }, showerFrameMaterial,
                 { x: postX, y: glassCenterY, z: postZ });
             }
             addDesignBox(shower, { x: 800, y: 18, z: 18 }, showerFrameMaterial,
-              { x: 0, y: 70 + glassHeight, z: -394 });
+              { x: 0, y: 70 + glassHeight, z: glassSideZ });
             addDesignBox(shower, { x: 18, y: 18, z: 800 }, showerFrameMaterial,
-              { x: -394, y: 70 + glassHeight, z: 0 });
+              { x: glassSideX, y: 70 + glassHeight, z: 0 });
             // Sliding-door pull, shower column, mixer and overhead shower head.
             addDesignBox(shower, { x: 18, y: 250, z: 20 }, showerChromeMaterial,
-              { x: 145, y: 1000, z: -410 });
+              { x: -cornerSignX * 145, y: 1000, z: glassSideZ + Math.sign(glassSideZ) * 16 });
             addDesignBox(shower, { x: 22, y: 1320, z: 22 }, showerChromeMaterial,
-              { x: 315, y: 730, z: 300 });
+              { x: cornerSignX * 315, y: 730, z: cornerSignY * 300 });
             addDesignBox(shower, { x: 205, y: 18, z: 18 }, showerChromeMaterial,
-              { x: 210, y: 1390, z: 300 });
+              { x: cornerSignX * 210, y: 1390, z: cornerSignY * 300 });
             addDesignCylinder(shower, new THREE.CylinderGeometry(88, 88, 18, 24),
-              showerChromeMaterial, { x: 112, y: 1390, z: 300 });
+              showerChromeMaterial, { x: cornerSignX * 112, y: 1390, z: cornerSignY * 300 });
             addDesignCylinder(shower, new THREE.CylinderGeometry(34, 34, 8, 24),
-              showerChromeMaterial, { x: -230, y: 69, z: 230 });
+              showerChromeMaterial, { x: 0, y: 69, z: 0 });
           }
         }
 
