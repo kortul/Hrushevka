@@ -1030,6 +1030,127 @@ import { GLTFLoader } from "./vendor/GLTFLoader.js";
           return mesh;
         };
 
+        // Design-only bathroom conversion: an 800 x 800 mm corner shower replaces the existing bath.
+        // The measured/as-built furniture stays untouched outside this Design preview.
+        if (bathroomRoomData) {
+          const bathroomPoints = roomPointsById.get(bathroomRoomData.id) || [];
+          const bathroomEntryDoor = (data.doors || []).find(door =>
+            (bathroomRoomData.walls || []).includes(door.wallId)
+          );
+          const bathroomEntryWall = bathroomEntryDoor ? wallById.get(bathroomEntryDoor.wallId) : null;
+          if (bathroomPoints.length >= 3 && bathroomEntryDoor && bathroomEntryWall) {
+            const entryPlanPoint = {
+              x: bathroomEntryWall.start.x + (bathroomEntryWall.end.x - bathroomEntryWall.start.x) * Number(bathroomEntryDoor.position),
+              y: bathroomEntryWall.start.y + (bathroomEntryWall.end.y - bathroomEntryWall.start.y) * Number(bathroomEntryDoor.position)
+            };
+            const inwardVector = {
+              x: bathroomRoomData.center.x - entryPlanPoint.x,
+              y: bathroomRoomData.center.y - entryPlanPoint.y
+            };
+            const inwardLength = Math.hypot(inwardVector.x, inwardVector.y) || 1;
+            inwardVector.x /= inwardLength;
+            inwardVector.y /= inwardLength;
+            const leftVector = { x: -inwardVector.y, y: inwardVector.x };
+            const farLeftCorner = bathroomPoints.reduce((best, point) => {
+              const dx = point.x - entryPlanPoint.x;
+              const dy = point.y - entryPlanPoint.y;
+              const score = dx * (inwardVector.x + leftVector.x) + dy * (inwardVector.y + leftVector.y);
+              if (!best || score > best.score) return { point, score };
+              return best;
+            }, null).point;
+            const sameCorner = point => Math.hypot(point.x - farLeftCorner.x, point.y - farLeftCorner.y) < 0.08;
+            const cornerWalls = (bathroomRoomData.walls || [])
+              .map(id => wallById.get(id))
+              .filter(wall => wall && (sameCorner(wall.start) || sameCorner(wall.end)));
+            const verticalCornerWall = cornerWalls.find(wall =>
+              Math.abs(wall.end.x - wall.start.x) < Math.abs(wall.end.y - wall.start.y)
+            );
+            const horizontalCornerWall = cornerWalls.find(wall =>
+              Math.abs(wall.end.x - wall.start.x) >= Math.abs(wall.end.y - wall.start.y)
+            );
+            const verticalThicknessCm = Number(verticalCornerWall?.thicknessCm) || 5;
+            const horizontalThicknessCm = Number(horizontalCornerWall?.thicknessCm) || 5;
+            // Wall centre-lines are offset by half their thickness; leave a 10 mm fitting gap.
+            const insetXcm = (400 + verticalThicknessCm * 5 + 10) / 10;
+            const insetYcm = (400 + horizontalThicknessCm * 5 + 10) / 10;
+            const cornerSignX = Math.sign(farLeftCorner.x - bathroomRoomData.center.x) || 1;
+            const cornerSignY = Math.sign(farLeftCorner.y - bathroomRoomData.center.y) || 1;
+            const showerCenterPlan = {
+              x: farLeftCorner.x - cornerSignX * insetXcm,
+              y: farLeftCorner.y - cornerSignY * insetYcm
+            };
+
+            const bathroomFurniture = furnitureGroup.children.filter(item =>
+              (item.userData.roomIds || []).includes(bathroomRoomData.id)
+            );
+            const existingBathtub = bathroomFurniture.find(item => item.name === "bathtub");
+            if (existingBathtub) {
+              existingBathtub.visible = false;
+              existingBathtub.userData.designReplacedBy = "design-bathroom-corner-shower-800x800";
+            }
+            const bathroomBasin = bathroomFurniture.find(item => item.name === "sink_b");
+            if (bathroomBasin) {
+              // Keep the basin, moving it to the clear south-west zone in this proposed layout.
+              bathroomBasin.position.set(800, 0, 450);
+              bathroomBasin.userData.designOnlyPosition = true;
+            }
+
+            const shower = new THREE.Group();
+            shower.name = "design-bathroom-corner-shower-800x800";
+            shower.userData.designOnly = true;
+            shower.userData.dimensionsMm = { width: 800, depth: 800 };
+            shower.userData.locationDescription = "Дальний левый угол от входа";
+            shower.position.set(showerCenterPlan.x * 10, 0, showerCenterPlan.y * 10);
+            scene.add(shower);
+
+            const showerTrayMaterial = new THREE.MeshStandardMaterial({ color: 0xe4e8e4, roughness: 0.34 });
+            const showerInnerMaterial = new THREE.MeshStandardMaterial({ color: 0xf4f5f1, roughness: 0.48 });
+            const showerGlassMaterial = new THREE.MeshPhysicalMaterial({
+              color: 0xc9dfe0, metalness: 0.02, roughness: 0.14,
+              transparent: true, opacity: 0.34, transmission: 0.16,
+              side: THREE.DoubleSide, depthWrite: false
+            });
+            const showerFrameMaterial = new THREE.MeshStandardMaterial({
+              color: 0x343d3c, metalness: 0.62, roughness: 0.34
+            });
+            const showerChromeMaterial = new THREE.MeshStandardMaterial({
+              color: 0xb7c2bf, metalness: 0.82, roughness: 0.22
+            });
+
+            // 800 x 800 mm tray; the glass fronts face back into the bathroom.
+            addDesignBox(shower, { x: 800, y: 64, z: 800 }, showerTrayMaterial, { x: 0, y: 32, z: 0 });
+            addDesignBox(shower, { x: 760, y: 12, z: 760 }, showerInnerMaterial, { x: 0, y: 70, z: 0 });
+            const glassHeight = 1860;
+            const glassCenterY = 70 + glassHeight / 2;
+            // Two exposed sides: the west panel and a pair of overlapping sliding front panels.
+            addDesignBox(shower, { x: 12, y: glassHeight, z: 780 }, showerGlassMaterial,
+              { x: -394, y: glassCenterY, z: 0 });
+            addDesignBox(shower, { x: 400, y: glassHeight, z: 12 }, showerGlassMaterial,
+              { x: -190, y: glassCenterY, z: -394 });
+            addDesignBox(shower, { x: 400, y: glassHeight, z: 12 }, showerGlassMaterial,
+              { x: 190, y: glassCenterY, z: -394 });
+            for (const [postX, postZ] of [[-394, -394], [394, -394], [-394, 394], [394, 394]]) {
+              addDesignBox(shower, { x: 26, y: glassHeight, z: 26 }, showerFrameMaterial,
+                { x: postX, y: glassCenterY, z: postZ });
+            }
+            addDesignBox(shower, { x: 800, y: 18, z: 18 }, showerFrameMaterial,
+              { x: 0, y: 70 + glassHeight, z: -394 });
+            addDesignBox(shower, { x: 18, y: 18, z: 800 }, showerFrameMaterial,
+              { x: -394, y: 70 + glassHeight, z: 0 });
+            // Sliding-door pull, shower column, mixer and overhead shower head.
+            addDesignBox(shower, { x: 18, y: 250, z: 20 }, showerChromeMaterial,
+              { x: 145, y: 1000, z: -410 });
+            addDesignBox(shower, { x: 22, y: 1320, z: 22 }, showerChromeMaterial,
+              { x: 315, y: 730, z: 300 });
+            addDesignBox(shower, { x: 205, y: 18, z: 18 }, showerChromeMaterial,
+              { x: 210, y: 1390, z: 300 });
+            addDesignCylinder(shower, new THREE.CylinderGeometry(88, 88, 18, 24),
+              showerChromeMaterial, { x: 112, y: 1390, z: 300 });
+            addDesignCylinder(shower, new THREE.CylinderGeometry(34, 34, 8, 24),
+              showerChromeMaterial, { x: -230, y: 69, z: 230 });
+          }
+        }
+
         // Large rug anchors the seating group.
         const rugBorder=new THREE.Mesh(new THREE.PlaneGeometry(2580,2920),designFurnitureMat.rugEdge);
         rugBorder.rotation.x=-Math.PI/2;
