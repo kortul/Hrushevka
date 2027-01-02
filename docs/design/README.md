@@ -43,3 +43,12 @@ The Design preview follows the user's latest corrections: the sofa is aligned le
 - The existing bathtub is hidden in Design mode because its footprint conflicts with the requested shower in this 2.23 m² room. The existing basin is retained but moved into the clear south-west area of the room.
 - This is a proposed layout only. The basin's new position, door clearance, shower enclosure dimensions, water supply, drainage, waterproofing and ventilation need on-site and specialist verification.
 - The As-built model-data.json geometry and furniture remain unchanged. The separate GLB scene is still the future full-design deliverable; include this bathroom arrangement when authoring scene.glb.
+
+
+## Design preview correction — 2027-01-02
+
+- Corrected the left/right calculation in the bathroom to use the plan's south-positive Y axis. The shower now occupies the far-left corner from the viewpoint of a person entering the bathroom, not the opposite far corner.
+- Corrected the enclosure's glass sides and opening to face the room from that corner.
+- Restored the basin to its exact source coordinates and rotation. It is intentionally not moved to force a fit.
+- Hide the as-built living-room furniture layer in Design mode so only the separate proposed living-room furniture arrangement is visible.
+- The As-built model remains unchanged.
