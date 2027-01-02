@@ -52,3 +52,8 @@ The Design preview follows the user's latest corrections: the sofa is aligned le
 - Restored the basin to its exact source coordinates and rotation. It is intentionally not moved to force a fit.
 - Hide the as-built living-room furniture layer in Design mode so only the separate proposed living-room furniture arrangement is visible.
 - The As-built model remains unchanged.
+
+
+## Viewer UI cleanup — 2027-01-02
+
+Removed the persistent Design-change overlay from the 3D viewport. The sliding door remains interactive by clicking/tapping the glass panel; its open/closed state is shown by the panel position, without a text overlay obscuring the apartment.
